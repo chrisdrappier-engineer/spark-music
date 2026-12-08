@@ -10,8 +10,28 @@ bibliography for the whole dataset, not just two pilots.
   (a local copy is in `data/raw/papers/`, gitignored)
 - **What it doesn't contain:** the stage or trajectory each music went
   through. That's in the article's later pages (706–718, missing from our
-  copy) and in Lena's book *Banding Together* (Princeton, 2012). Getting one of
-  those is the next step for stage labels.
+  copy) and in chapter 3 of Lena's book *Banding Together* (Princeton, 2012).
+
+**What we know so far** (from Princeton's free sample of chapter 1 of
+*Banding Together*, https://assets.press.princeton.edu/chapters/s9617.pdf,
+pp. 24–25, paraphrased):
+- 51 of the 60 musics follow the AgSIT trajectory (Avant-garde → Scene →
+  Industry → Traditionalist). Eight of those are a variant that started as a
+  Scene, with no Avant-garde phase.
+- 9 started as Industry-based, then grew Scene and Traditionalist forms (IST).
+- About 58% never passed through every form on their path. Lena gives three
+  causes: absorption into other styles, racist exclusion, and factors that
+  stop a scene from reaching new audiences.
+- Named examples: bluegrass, bebop and rap are full AgSIT. Grunge rock is AgSI
+  (no Traditionalist form; absorbed). Laurel Canyon, house, techno, New Orleans
+  jazz, South Texas polka and tango are discussed as incomplete. Gospel and
+  funk illustrate the trajectories (which one each follows isn't stated in the
+  sample).
+
+**Access rule:** use only legitimately hosted copies (publisher samples,
+author-posted, archives, libraries, JSTOR's free registered reading). Not
+pirate ebook sites or unauthorized uploads. Facts and ideas from these works
+are free to use with citation. Don't copy their text beyond short quotes.
 
 **Zoom.** Their list is finer than our data's labels. Rap alone is six musics
 (Old School, Conscious, East Coast Gangsta, West Coast Gangsta, Humor, New Jack
