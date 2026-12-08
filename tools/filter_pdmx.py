@@ -42,6 +42,8 @@ TRAD = re.compile(
     r"canción popular|chanson populaire|melodia popolare)\b", re.I)
 PREFIX = re.compile(r"^(after|arr\.?|arranged by|music by|comp\.?|composed by|by|von|de|di)\s+", re.I)
 YEARS = re.compile(r"[\(\[]\s*(?:c\.?\s*)?(1[0-9]{3})\s*[-–]\s*(?:c\.?\s*)?(1[0-9]{3})\s*[\)\]]")
+# GM programs that are keyboards: pianos, e-pianos, harpsichord, clavinet, organs.
+KEYBOARD_PROGRAMS = {str(p) for p in (*range(0, 8), 16, 17, 18, 19, 20)}
 MODERN_GENRES = {"rock", "pop", "hiphop", "electronic", "metal", "rbfunksoul"}
 # Spot checks found these leaking through name matches and "trad" tags:
 # franchise/game/film music, covers and mixes, jazz arrangements.
@@ -217,14 +219,16 @@ def main(pdmx_csv, composers_json, out_csv, summary_json):
     top = defaultdict(Counter)
     with open(pdmx_csv) as f, open(out_csv, "w", newline="") as g:
         w = csv.writer(g)
-        w.writerow(["mxl", "status", "composer", "detail", "qid", "died", "piano", "genres", "n_tokens",
+        w.writerow(["mxl", "status", "composer", "detail", "qid", "died", "piano", "keyboard", "genres", "n_tokens",
                     "metadata", "title"])
         for r in csv.DictReader(f):
             if r["subset:no_license_conflict"] != "True" or r["subset:deduplicated"] != "True":
                 continue
             name = composer_string(r)
             status, detail, qid, died = classify_row(name, r["title"], r["genres"], cached)
-            piano = set(r["tracks"].split("-")) == {"0"}
+            tracks = r["tracks"].split("-")
+            piano = set(tracks) == {"0"}
+            keyboard = set(tracks) <= KEYBOARD_PROGRAMS and len(tracks) <= 2
             n = int(r["n_tokens"] or 0)
             counts[status] += 1
             tokens[status] += n
@@ -232,7 +236,7 @@ def main(pdmx_csv, composers_json, out_csv, summary_json):
                 piano_counts[status] += 1
                 piano_tokens[status] += n
             top[status][name] += 1
-            w.writerow([r["mxl"], status, name, detail, qid, died, int(piano), r["genres"], n,
+            w.writerow([r["mxl"], status, name, detail, qid, died, int(piano), int(keyboard), r["genres"], n,
                         r["metadata"], r["title"][:120]])
     summary = {
         "rule": f"safe = composer died before {SAFE_DIED}; eu_only = died {SAFE_DIED}-{PD_DIED - 1}; "
