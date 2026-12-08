@@ -15,6 +15,7 @@ stage/knob generator is retired, so the page has no "make one" form.
 from __future__ import annotations
 
 import json
+import sys
 import re
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -93,7 +94,9 @@ def make_handler(root: Path):
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
-            pass
+            if not self.path.startswith("/files/"):
+                sys.stderr.write(f"{self.address_string()} {time.strftime('%H:%M:%S')} {fmt % args}\n")
+                sys.stderr.flush()
 
         def _send(self, code: int, body: bytes, ctype: str, extra: dict | None = None):
             self.send_response(code)
@@ -115,7 +118,10 @@ def make_handler(root: Path):
         def do_GET(self):
             path = self.path.split("?", 1)[0]
             if path in ("/", "/index.html"):
-                self._send(200, PAGE.encode(), "text/html; charset=utf-8")
+                # The piece list goes into the page itself, so the page works even where
+                # a browser or extension blocks its follow-up fetch to a tailnet address.
+                data = json.dumps(list_renders(root)).replace("</", "<\\/")
+                self._send(200, PAGE.replace("/*INITIAL*/null", data).encode(), "text/html; charset=utf-8")
             elif path == "/api/renders":
                 self._json(list_renders(root))
             elif path.startswith("/files/"):
@@ -209,12 +215,12 @@ audio { width: 100%; margin-top: 8px; height: 36px; }
 (PDMX, composers who died before 1931, plus traditional tunes). Tags say what the model was asked for, not who wrote it:
 every piece here is new music by the model.</p>
 <div class="filters" id="filters"></div>
-<div id="list"></div>
+<div id="list"><div class="empty">Loading…</div></div>
 </main>
 <script>
 const $ = s => document.querySelector(s);
 let all = [], era = "", known = "";
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mmss = t => `${Math.floor(t/60)}:${String(Math.round(t%60)).padStart(2,"0")}`;
 
 function card(r) {
@@ -270,13 +276,31 @@ $("#filters").onclick = e => { const b = e.target.closest("button"); if (!b) ret
   if ([...document.querySelectorAll("audio")].some(a => !a.paused)) return;
   era = b.dataset.e; draw(); };
 
-async function load() {
-  const rs = await (await fetch("/api/renders")).json();
+function oops(msg) {
+  $("#list").innerHTML = `<div class="empty">The player hit an error: ${esc(msg)}<br>Reload to try again.</div>`;
+}
+window.addEventListener("error", e => oops(e.message + (e.lineno ? ` (line ${e.lineno})` : "")));
+window.addEventListener("unhandledrejection", e => oops(String(e.reason)));
+
+function show(rs) {
   const sig = rs.map(r => r.id).join("|");
   if (sig === known) return; known = sig;
   if ([...document.querySelectorAll("audio")].some(a => !a.paused)) { known = ""; return; }
   all = rs; draw();
 }
-load(); setInterval(load, 15000);
+
+async function load() {
+  // Refresh in the background; if the browser blocks it, keep what the page came with.
+  let rs;
+  try {
+    const res = await fetch("/api/renders", {cache: "no-store"});
+    if (!res.ok) return;
+    rs = await res.json();
+  } catch (e) { console.warn("piece list refresh failed:", e); return; }
+  return show(rs);
+}
+const INITIAL = /*INITIAL*/null;
+if (INITIAL) show(INITIAL); else load();
+setInterval(load, 15000);
 </script></body></html>
 """
