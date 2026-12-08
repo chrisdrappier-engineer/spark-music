@@ -11,7 +11,7 @@ import json
 import os
 import urllib.request
 
-from .settings import RANGES, SCALES, STAGES, NOTE_NAMES, Settings
+from .settings import NOTE_NAMES, RANGES, SCALES, STAGES, VOICES, Settings
 
 DEFAULT_URL = "http://127.0.0.1:18002/v1"
 DEFAULT_MODEL = "gemma-4-26b-a4b-nvfp4"
@@ -23,6 +23,9 @@ def _schema() -> dict:
         "key": {"type": "string", "enum": NOTE_NAMES},
         "scale": {"type": "string", "enum": list(SCALES)},
         "bars": {"type": "integer", "minimum": 2, "maximum": 32},
+        "lead_voice": {"type": "string", "enum": VOICES["lead"]},
+        "chord_voice": {"type": "string", "enum": VOICES["chords"]},
+        "bass_voice": {"type": "string", "enum": VOICES["bass"]},
         "reason": {"type": "string"},
     }
     for name, (lo, hi) in RANGES.items():
@@ -32,12 +35,15 @@ def _schema() -> dict:
 
 
 SYSTEM = f"""You set the controls of a procedural music generator. It makes short
-loops (drums, bass, chords, FM lead) from pure synthesis; it cannot imitate
+loops (drums, bass, chords, lead) from pure synthesis and physical models; it cannot imitate
 specific artists or songs, so translate any such reference into general traits.
 
 Pick the closest stage, start from its preset, then set EVERY knob, moving
 the ones the description calls for. Knob ranges:
 {json.dumps({k: list(v) for k, v in RANGES.items()})}
+instrument voices: {json.dumps(VOICES)}
+(pluck = plucked string; epiano = electric piano; organ = tonewheel organ;
+acid = squelchy resonant bass; sub = deep round bass; bowed = bowed string)
 scales: {list(SCALES)}  ("neutral" has quarter-tone thirds/sevenths)
 
 Stages follow Lena & Peterson's genre life cycle:
@@ -49,7 +55,7 @@ Meanings: syncopation = off-beat emphasis; swing = late off-beat eighths;
 tempo_drift = how much the tempo wanders; microtonal_drift_cents = pitch
 looseness; brightness = filter openness; fm_index = metallic/bell harshness of
 the lead; grit = distortion and hiss; compression = loudness/polish;
-melody_wander = leapiness. Put a one-sentence rationale in "reason" naming the knobs you moved."""
+melody_wander = leapiness; reverb = room size and wetness. Put a one-sentence rationale in "reason" naming the knobs you moved."""
 
 
 def describe(text: str, seed: int = 1, timeout: float = 120) -> tuple[Settings, str]:

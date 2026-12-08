@@ -23,6 +23,13 @@ SCALES: dict[str, list[float]] = {
     "neutral": [0, 2, 3.5, 5, 7, 8.5, 10.5],
 }
 
+# Instrument choices per part. All are synthesis or physical models; no samples.
+VOICES: dict[str, list[str]] = {
+    "lead": ["fm", "pluck", "clarinet", "flute", "bowed"],
+    "chords": ["pad", "epiano", "organ", "pluck"],
+    "bass": ["sub", "acid", "pluck"],
+}
+
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
 # (min, max) for every numeric knob.
@@ -39,6 +46,7 @@ RANGES: dict[str, tuple[float, float]] = {
     "grit": (0, 1),
     "compression": (0, 1),
     "melody_wander": (0, 1),
+    "reverb": (0, 1),
 }
 
 # Lena & Peterson's four stages, read as sound: early stages are loose and raw,
@@ -49,24 +57,28 @@ STAGES: dict[int, dict] = {
         "tempo_drift": 0.6, "microtonal_drift_cents": 30, "brightness": 0.75,
         "fm_index": 5.0, "grit": 0.6, "compression": 0.1, "melody_wander": 0.9,
         "scale": "neutral",
+        "lead_voice": "fm", "chord_voice": "pluck", "bass_voice": "acid", "reverb": 0.6,
     },
     2: {  # Scene-based: local, raw, energetic, played live
         "tempo_bpm": 120, "syncopation": 0.55, "swing": 0.25, "density": 0.7,
         "tempo_drift": 0.3, "microtonal_drift_cents": 12, "brightness": 0.6,
         "fm_index": 3.0, "grit": 0.5, "compression": 0.35, "melody_wander": 0.6,
         "scale": "blues",
+        "lead_voice": "pluck", "chord_voice": "organ", "bass_voice": "pluck", "reverb": 0.25,
     },
     3: {  # Industry-based: commercial polish, on the grid
         "tempo_bpm": 118, "syncopation": 0.3, "swing": 0.0, "density": 0.65,
         "tempo_drift": 0.0, "microtonal_drift_cents": 0, "brightness": 0.55,
         "fm_index": 1.5, "grit": 0.1, "compression": 0.85, "melody_wander": 0.3,
         "scale": "major",
+        "lead_voice": "fm", "chord_voice": "pad", "bass_voice": "sub", "reverb": 0.35,
     },
     4: {  # Traditionalist: heritage canon, conservative, warm
         "tempo_bpm": 92, "syncopation": 0.15, "swing": 0.35, "density": 0.45,
         "tempo_drift": 0.1, "microtonal_drift_cents": 3, "brightness": 0.35,
         "fm_index": 1.0, "grit": 0.15, "compression": 0.4, "melody_wander": 0.25,
         "scale": "mixolydian",
+        "lead_voice": "flute", "chord_voice": "epiano", "bass_voice": "pluck", "reverb": 0.4,
     },
 }
 
@@ -89,6 +101,10 @@ class Settings:
     grit: float = 0.1
     compression: float = 0.85
     melody_wander: float = 0.3
+    reverb: float = 0.35
+    lead_voice: str = "fm"
+    chord_voice: str = "pad"
+    bass_voice: str = "sub"
 
     @classmethod
     def from_dict(cls, data: dict) -> "Settings":
@@ -111,6 +127,10 @@ class Settings:
             setattr(self, name, min(max(v, lo), hi))
         self.bars = int(round(self.bars))
         self.seed = int(self.seed)
+        for part, choices in VOICES.items():
+            attr = {"lead": "lead_voice", "chords": "chord_voice", "bass": "bass_voice"}[part]
+            if getattr(self, attr) not in choices:
+                setattr(self, attr, STAGES[self.stage][attr])
         if self.scale not in SCALES:
             self.scale = STAGES[self.stage]["scale"]
         key = str(self.key).strip().upper().replace("♯", "#")

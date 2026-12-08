@@ -1,3 +1,4 @@
+import shutil
 import struct
 import tempfile
 import unittest
@@ -7,7 +8,7 @@ import numpy as np
 
 from spark_music.compose import compose, euclid
 from spark_music.export import write_midi
-from spark_music.settings import Settings
+from spark_music.settings import VOICES, Settings
 from spark_music.synth import render
 
 
@@ -18,6 +19,9 @@ class TestSettings(unittest.TestCase):
         self.assertEqual(s.tempo_bpm, 200)
         self.assertEqual(s.scale, "mixolydian")
         self.assertEqual(s.key, "A#")
+
+    def test_bad_voice_falls_back_to_stage_default(self):
+        self.assertEqual(Settings.from_dict({"stage": 4, "lead_voice": "kazoo"}).lead_voice, "flute")
 
     def test_explicit_overrides_preset(self):
         self.assertEqual(Settings.from_dict({"stage": 1, "swing": 0.9}).swing, 0.9)
@@ -35,6 +39,17 @@ class TestCompose(unittest.TestCase):
 
 
 class TestRenderAndMidi(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("csound"), "csound not installed")
+    def test_every_voice_renders(self):
+        for part, voices in VOICES.items():
+            attr = {"lead": "lead_voice", "chords": "chord_voice", "bass": "bass_voice"}[part]
+            for v in voices:
+                s = Settings.from_dict({"bars": 2, attr: v})
+                stems, _ = render(compose(s), s)
+                rms = np.sqrt(np.mean(stems[part] ** 2))
+                self.assertGreater(rms, 0.003, f"{part} voice {v} is near-silent")
+
+    @unittest.skipUnless(shutil.which("csound"), "csound not installed")
     def test_every_stage_renders_finite_audio(self):
         for stage in range(1, 5):
             s = Settings.from_dict({"stage": stage, "bars": 2})

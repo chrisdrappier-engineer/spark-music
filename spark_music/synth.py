@@ -1,20 +1,47 @@
-"""Turn Note events into audio with plain DSP: oscillators, FM, filtered
-noise, envelopes. Timing feel (swing, tempo drift) and microtonal drift are
-applied here.
+"""Turn Note events into audio with Csound (see orchestra.orc).
+
+Python keeps timing feel (swing, tempo drift, jitter) and microtonal drift, so
+a render is fully determined by the settings. Csound renders each part on its
+own channel plus a stereo reverb return. Python pans and mixes the parts, adds
+hiss and compression.
 """
 
 from __future__ import annotations
 
+import shutil
+import subprocess
+import tempfile
+import warnings
+from pathlib import Path
+
 import numpy as np
-from scipy.signal import butter, sosfilt
+from scipy.io import wavfile
+from scipy.signal import butter, lfilter, sosfilt
 
 from .compose import Note
 from .settings import Settings
 
 SR = 44100
 PARTS = ["kick", "snare", "hat", "bass", "chords", "lead"]
+CHANNEL = {p: i + 1 for i, p in enumerate(PARTS)}
 LEVELS = {"kick": 0.7, "snare": 0.55, "hat": 0.3, "bass": 0.45, "chords": 0.4, "lead": 0.4}
 PANS = {"kick": 0.0, "snare": 0.05, "hat": 0.35, "bass": 0.0, "chords": -0.2, "lead": 0.15}
+SENDS = {"kick": 0.03, "snare": 0.25, "hat": 0.1, "bass": 0.0, "chords": 0.5, "lead": 0.35}
+
+# Per-instrument gain so every voice for a part sits at about the same
+# loudness (-12 dBFS RMS on a held A3). Measured with calibrate().
+VOICE_GAIN = {
+    "kick": 1.0, "snare": 1.0, "hat": 4.0,
+    "bass_sub": 0.69, "bass_acid": 0.7, "bass_pluck": 0.45,
+    "chords_pad": 2.45, "chords_epiano": 1.2, "chords_organ": 1.38, "chords_pluck": 0.64,
+    "lead_fm": 0.64, "lead_pluck": 0.48, "lead_clarinet": 0.47, "lead_flute": 0.6, "lead_bowed": 0.64,
+}
+
+ORCHESTRA = (Path(__file__).parent / "orchestra.orc").read_text()
+
+
+class CsoundMissing(RuntimeError):
+    pass
 
 
 # ---------------------------------------------------------------- timing
@@ -33,162 +60,103 @@ class TimeMap:
     def __call__(self, beat: float) -> float:
         whole = int(beat)
         frac = beat - whole
-        # Piecewise-linear warp: the off-beat eighth moves later (towards a triplet).
         mid = 0.5 + self.swing / 6
         frac = frac / 0.5 * mid if frac < 0.5 else mid + (frac - 0.5) / 0.5 * (1 - mid)
         a, b = self.beat_starts[whole], self.beat_starts[whole + 1]
         return float(a + frac * (b - a))
 
 
-# ---------------------------------------------------------------- helpers
-
 def mtof(m: float) -> float:
     return 440.0 * 2 ** ((m - 69) / 12)
 
 
-def env_adsr(n: int, a: float, d: float, sus: float, r: float) -> np.ndarray:
-    a_n, d_n, r_n = int(a * SR), int(d * SR), int(r * SR)
-    hold = max(n - a_n - d_n, 0)
-    e = np.concatenate([
-        np.linspace(0, 1, max(a_n, 1), endpoint=False),
-        np.linspace(1, sus, max(d_n, 1), endpoint=False),
-        np.full(hold, sus),
-        np.linspace(sus, 0, max(r_n, 1)),
-    ])
-    return e[: n + r_n]
+def instrument_for(part: str, s: Settings) -> str:
+    return {"bass": f"bass_{s.bass_voice}", "chords": f"chords_{s.chord_voice}",
+            "lead": f"lead_{s.lead_voice}"}.get(part, part)
 
 
-def lowpass(x: np.ndarray, cutoff: float, order: int = 2) -> np.ndarray:
-    cutoff = min(cutoff, SR * 0.45)
-    return sosfilt(butter(order, cutoff, "low", fs=SR, output="sos"), x)
+# ---------------------------------------------------------------- csound
+
+def _orchestra(s: Settings) -> str:
+    values = {"SEED": s.seed % 2**31, "BRIGHT": f"{s.brightness:.4f}",
+              "GRIT": f"{s.grit:.4f}", "FM": f"{s.fm_index:.4f}",
+              "ROOM": f"{0.6 + 0.32 * s.reverb:.4f}"}
+    orc = ORCHESTRA
+    for k, v in values.items():
+        orc = orc.replace(f"@{k}@", str(v))
+    return orc
 
 
-def highpass(x: np.ndarray, cutoff: float, order: int = 2) -> np.ndarray:
-    return sosfilt(butter(order, cutoff, "high", fs=SR, output="sos"), x)
+def run_csound(orc: str, score: str) -> np.ndarray:
+    """Render an orchestra + score; returns float frames x 8 channels."""
+    exe = shutil.which("csound")
+    if not exe:
+        raise CsoundMissing("csound not found; install it with: sudo apt install csound")
+    with tempfile.TemporaryDirectory() as d:
+        csd = Path(d) / "piece.csd"
+        out = Path(d) / "out.wav"
+        csd.write_text(f"<CsoundSynthesizer>\n<CsOptions>\n-d -m0 -W -f -o {out}\n</CsOptions>\n"
+                       f"<CsInstruments>\n{orc}\n</CsInstruments>\n"
+                       f"<CsScore>\n{score}\ne\n</CsScore>\n</CsoundSynthesizer>\n")
+        proc = subprocess.run([exe, str(csd)], capture_output=True, text=True, timeout=600)
+        if proc.returncode != 0 or not out.exists():
+            raise RuntimeError("csound failed:\n" + proc.stderr[-3000:])
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", wavfile.WavFileWarning)
+            _, data = wavfile.read(out)
+    return np.asarray(data, dtype=float)
 
 
-def drive(x: np.ndarray, amount: float) -> np.ndarray:
-    if amount <= 0:
-        return x
-    g = 1 + amount * 8
-    return np.tanh(x * g) / np.tanh(g)
-
-
-# ---------------------------------------------------------------- voices
-
-def v_kick(dur: float, rng) -> np.ndarray:
-    n = int(0.45 * SR)
-    t = np.arange(n) / SR
-    f = 45 + 110 * np.exp(-t * 28)
-    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 7)
-    x[:200] += rng.normal(0, 0.3, 200) * np.linspace(1, 0, 200)  # beater click
-    return x
-
-
-def v_snare(dur: float, rng) -> np.ndarray:
-    n = int(0.25 * SR)
-    t = np.arange(n) / SR
-    noise = highpass(rng.normal(0, 1, n), 1200) * np.exp(-t * 18)
-    tone = np.sin(2 * np.pi * 185 * t) * np.exp(-t * 30)
-    return 0.7 * noise + 0.5 * tone
-
-
-def v_hat(dur: float, rng) -> np.ndarray:
-    n = int(0.08 * SR)
-    t = np.arange(n) / SR
-    return highpass(rng.normal(0, 1, n), 7000, 4) * np.exp(-t * 60)
-
-
-def v_bass(freq: float, dur: float, s: Settings) -> np.ndarray:
-    e = env_adsr(int(dur * SR), 0.005, 0.12, 0.7, 0.04)
-    t = np.arange(len(e)) / SR
-    harmonics = 2 + int(s.brightness * 8)
-    x = sum(np.sin(2 * np.pi * freq * k * t) / k for k in range(1, harmonics + 1))
-    x = drive(x * 0.6, s.grit * 0.8)
-    return lowpass(x, 200 + s.brightness ** 2 * 2500) * e
-
-
-def v_chord(freq: float, dur: float, s: Settings) -> np.ndarray:
-    e = env_adsr(int(dur * SR), 0.25, 0.4, 0.6, 0.5)
-    t = np.arange(len(e)) / SR
-    det = 1.003 + 0.004 * s.microtonal_drift_cents / 50
-    x = np.zeros_like(t)
-    for f in (freq, freq * det, freq / det):
-        ph = 2 * np.pi * f * t
-        x += (2 / np.pi) * np.arcsin(np.sin(ph))  # triangle
-    return lowpass(x / 3, 600 + s.brightness ** 2 * 5000) * e
-
-
-def v_lead(freq: float, dur: float, s: Settings) -> np.ndarray:
-    e = env_adsr(int(dur * SR), 0.01, 0.15, 0.6, 0.08)
-    t = np.arange(len(e)) / SR
-    vib = 1 + 0.004 * np.sin(2 * np.pi * 5.2 * t) * np.clip(t / 0.3, 0, 1)
-    mod_env = 0.3 + 0.7 * np.exp(-t * 6)
-    mod = s.fm_index * mod_env * np.sin(2 * np.pi * freq * 2 * t)
-    x = np.sin(2 * np.pi * np.cumsum(freq * vib) / SR + mod)
-    x = drive(x, s.grit)
-    return lowpass(x, 1200 + s.brightness ** 2 * 9000) * e
+def score_lines(notes: list[Note], s: Settings) -> tuple[list[str], float]:
+    rng = np.random.default_rng(s.seed + 1000)
+    total_beats = s.bars * 4.0
+    tm = TimeMap(s, total_beats, rng)
+    drift = {p: 0.0 for p in PARTS}
+    lines = []
+    for note in sorted(notes, key=lambda n: (n.start, n.part)):
+        start = tm(note.start)
+        dur = max(tm(note.start + note.length) - start, 0.02)
+        start = max(start + rng.normal(0, 0.004 * s.tempo_drift), 0.0)
+        freq = 0.0
+        if note.part in ("bass", "chords", "lead"):
+            d = drift[note.part] + rng.normal(0, 0.35) * s.microtonal_drift_cents
+            d = float(np.clip(d * 0.8, -s.microtonal_drift_cents, s.microtonal_drift_cents))
+            drift[note.part] = d
+            freq = mtof(note.pitch + d / 100)
+        instr = instrument_for(note.part, s)
+        amp = note.velocity * LEVELS[note.part] * VOICE_GAIN[instr]
+        lines.append(f'i "{instr}" {start:.5f} {dur:.5f} {amp:.5f} {freq:.4f} '
+                     f'{CHANNEL[note.part]} {SENDS[note.part]}')
+    return lines, tm(total_beats)
 
 
 # ---------------------------------------------------------------- render
 
 def render(notes: list[Note], s: Settings) -> tuple[dict[str, np.ndarray], np.ndarray]:
-    """Return (mono stems by part, stereo master mix)."""
-    rng = np.random.default_rng(s.seed + 1000)
-    total_beats = s.bars * 4.0
-    tm = TimeMap(s, total_beats, rng)
-    length = int((tm(total_beats) + 2.0) * SR)
-    stems = {p: np.zeros(length) for p in PARTS}
+    """Return (stems by name, stereo master mix). Stems are the six dry parts
+    (mono) plus 'reverb' (stereo), all at one shared gain."""
+    lines, end = score_lines(notes, s)
+    tail = 1.5 + 3 * s.reverb
+    lines.insert(0, f'i "reverb" 0 {end + tail:.3f}')
+    audio = run_csound(_orchestra(s), "\n".join(lines))
 
-    # Per-part slow pitch drift in cents (a random walk sampled per note).
-    drift_state = {p: 0.0 for p in PARTS}
+    stems = {p: audio[:, CHANNEL[p] - 1] for p in PARTS}
+    stems["reverb"] = audio[:, 6:8] * (0.15 + 1.0 * s.reverb)
 
-    for note in sorted(notes, key=lambda n: n.start):
-        start = tm(note.start)
-        end = tm(note.start + note.length)
-        dur = max(end - start, 0.02)
-        # Loose stages also get small human timing jitter.
-        start += rng.normal(0, 0.004 * s.tempo_drift)
-        start = max(start, 0.0)
-        if note.part in ("bass", "chords", "lead"):
-            d = drift_state[note.part] + rng.normal(0, 0.35) * s.microtonal_drift_cents
-            d = float(np.clip(d * 0.8, -s.microtonal_drift_cents, s.microtonal_drift_cents))
-            drift_state[note.part] = d
-            freq = mtof(note.pitch + d / 100)
-        if note.part == "kick":
-            x = v_kick(dur, rng)
-        elif note.part == "snare":
-            x = v_snare(dur, rng)
-        elif note.part == "hat":
-            x = v_hat(dur, rng)
-        elif note.part == "bass":
-            x = v_bass(freq, dur, s)
-        elif note.part == "chords":
-            x = v_chord(freq, dur, s)
-        else:
-            x = v_lead(freq, dur, s)
-        i = int(start * SR)
-        seg = x[: max(length - i, 0)] * note.velocity
-        stems[note.part][i : i + len(seg)] += seg
+    rng = np.random.default_rng(s.seed + 2000)
+    n = len(audio)
+    hiss = sosfilt(butter(2, 3000, "high", fs=SR, output="sos"), rng.normal(0, 1, n)) * 0.004 * s.grit
 
+    left = stems["reverb"][:, 0] + hiss
+    right = stems["reverb"][:, 1] + hiss
     for p in PARTS:
-        stems[p] *= LEVELS[p]
-
-    # Lo-fi hiss rides along with grit, on its own "room" stem-free layer.
-    hiss = highpass(rng.normal(0, 1, length), 3000) * 0.004 * s.grit
-
-    left = np.zeros(length)
-    right = np.zeros(length)
-    for p, x in stems.items():
         pan = PANS[p]
-        left += x * np.sqrt((1 - pan) / 2) * np.sqrt(2)
-        right += x * np.sqrt((1 + pan) / 2) * np.sqrt(2)
-    mix = np.stack([left + hiss, right + hiss], axis=1)
-    mix = compress(mix, s.compression)
+        left = left + stems[p] * np.sqrt(1 - pan)
+        right = right + stems[p] * np.sqrt(1 + pan)
+    mix = compress(np.stack([left, right], axis=1), s.compression)
 
-    # One gain for stems so they stay in the same proportion to each other.
-    stem_peak = max(np.max(np.abs(x)) for x in stems.values()) or 1.0
-    stems = {p: x / stem_peak * 0.89 for p, x in stems.items()}
+    peak = max(np.max(np.abs(x)) for x in stems.values()) or 1.0
+    stems = {k: v / peak * 0.89 for k, v in stems.items()}
     return stems, mix
 
 
@@ -199,7 +167,6 @@ def compress(mix: np.ndarray, amount: float) -> np.ndarray:
     limiter the kick's peaks would set the normalisation and undo the gain
     reduction. More `amount` = more of both = louder and denser.
     """
-    from scipy.signal import lfilter
     mix = mix / (np.max(np.abs(mix)) or 1.0)
     if amount > 0:
         mono = np.abs(mix).max(axis=1)
@@ -211,7 +178,21 @@ def compress(mix: np.ndarray, amount: float) -> np.ndarray:
         gain_db = -np.maximum(level_db - thresh, 0) * (1 - 1 / ratio)
         mix = mix * (10 ** (gain_db / 20))[:, None]
         mix = mix / (np.max(np.abs(mix)) or 1.0)
-        g = 1 + amount * 4  # soft clip: shaves peaks so the body can come up
+        g = 1 + amount * 4
         mix = np.tanh(mix * g) / np.tanh(g)
     peak = np.max(np.abs(mix)) or 1.0
     return mix / peak * 0.89
+
+
+def calibrate() -> dict[str, float]:
+    """RMS (dBFS) of each melodic instrument playing a 1 s A3 at amp 1 with
+    default brightness/grit: used to set VOICE_GAIN."""
+    s = Settings.from_dict({"stage": 3, "grit": 0, "brightness": 0.55})
+    instrs = [k for k in VOICE_GAIN if "_" in k]
+    lines = [f'i "{name}" {i * 2} 1 1 220 1 0' for i, name in enumerate(instrs)]
+    audio = run_csound(_orchestra(s), "\n".join(lines))[:, 0]
+    out = {}
+    for i, name in enumerate(instrs):
+        seg = audio[int(i * 2 * SR): int((i * 2 + 1.5) * SR)]
+        out[name] = float(20 * np.log10(np.sqrt(np.mean(seg ** 2)) + 1e-12))
+    return out
