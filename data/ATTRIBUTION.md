@@ -76,6 +76,13 @@ MusicBrainz releases under CC0. Tags, genres and ratings are supplementary
 data under CC BY-NC-SA 3.0 and are never fetched. Per-track lookups stay in
 `data/raw/musicbrainz/` (gitignored).
 
+## Wikidata (CC0)
+
+`data/wikidata_genre_summary.json` aggregates genres (property P136) for
+Billboard and Harmonix songs and their artists, from Wikidata
+(https://www.wikidata.org/). Wikidata's structured data is released under
+CC0. Per-song lookups stay in `data/raw/wikidata/` (gitignored).
+
 ## Genre life cycle (reference, not data)
 
 Jennifer C. Lena and Richard A. Peterson, "Classification as Culture: Types

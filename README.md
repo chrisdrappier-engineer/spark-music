@@ -72,4 +72,7 @@ python3 -I tools/extract_form_stats.py data/raw data/form_stats.json
 # ~1 request/s, cached in data/raw/musicbrainz/)
 python3 -I tools/probe_musicbrainz.py data/raw/harmonix/x/harmonixset-main/dataset/metadata.csv \
     data/raw/musicbrainz data/musicbrainz_summary.json
+
+# Wikidata genres for Billboard + Harmonix, mapped to Lena & Peterson's musics (CC0; run after the above)
+python3 -I tools/probe_wikidata.py data/raw data/raw/wikidata data/wikidata_genre_summary.json
 ```

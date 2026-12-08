@@ -1,0 +1,734 @@
+{
+ "source": "Wikidata (CC0): song genres (P136 on items with P4404 or P175 + title), else artist genres",
+ "mapping": "Wikidata genre labels mapped to Lena & Peterson (2008) musics by tools/probe_wikidata.py",
+ "sources": {
+  "billboard": {
+   "songs": 742,
+   "artist_found": 701,
+   "song_level_genres": 344,
+   "artist_level_genres": 341,
+   "mapped_to_a_music": 270,
+   "musics": {
+    "Soul": 94,
+    "Rock-n-Roll": 52,
+    "Funk": 44,
+    "Folk Rock": 36,
+    "Gospel": 28,
+    "Psychedelic Rock": 24,
+    "DooWop": 21,
+    "Disco": 21,
+    "Rockabilly": 18,
+    "Heavy Metal": 10,
+    "Jazz Fusion": 10,
+    "Reggae": 4,
+    "Swing": 4,
+    "House": 4,
+    "Garage": 4,
+    "Outlaw Country": 3,
+    "New Jack Swing": 2,
+    "Alternative Country": 2,
+    "Nashville Sound": 2,
+    "East Coast Gangsta Rap": 2,
+    "Contemporary Christian": 2,
+    "Bluegrass": 1,
+    "Movie Cowboy": 1,
+    "Western Swing": 1,
+    "West Coast Gangsta Rap": 1,
+    "Jungle": 1,
+    "Free Jazz": 1,
+    "Hard Bop": 1,
+    "Honky Tonk": 1,
+    "Thrash Metal": 1
+   },
+   "musics_song_level": {
+    "Soul": 28,
+    "Folk Rock": 15,
+    "Rock-n-Roll": 15,
+    "Funk": 15,
+    "Disco": 14,
+    "Psychedelic Rock": 3,
+    "New Jack Swing": 2,
+    "Heavy Metal": 2,
+    "Rockabilly": 2,
+    "Bluegrass": 1,
+    "Reggae": 1,
+    "DooWop": 1,
+    "Garage": 1,
+    "Nashville Sound": 1,
+    "Jazz Fusion": 1,
+    "Thrash Metal": 1
+   },
+   "groups": {
+    "1950s": {
+     "songs": 21,
+     "mapped": 9,
+     "musics": {
+      "Rock-n-Roll": 7,
+      "Gospel": 2,
+      "Soul": 1,
+      "Outlaw Country": 1,
+      "Rockabilly": 1,
+      "Swing": 1
+     },
+     "musics_song_level": {
+      "Rock-n-Roll": 4
+     },
+     "top_genres": {
+      "rock and roll": 7,
+      "country music": 6,
+      "jazz": 5,
+      "blues": 4,
+      "pop music": 4,
+      "rhythm and blues": 4,
+      "gospel music": 2,
+      "rock music": 1,
+      "ballad": 1,
+      "instrumental rock": 1,
+      "surf music": 1,
+      "traditional pop": 1
+     }
+    },
+    "1960s": {
+     "songs": 217,
+     "mapped": 97,
+     "musics": {
+      "Soul": 35,
+      "Rock-n-Roll": 28,
+      "Gospel": 16,
+      "DooWop": 15,
+      "Psychedelic Rock": 14,
+      "Funk": 12,
+      "Folk Rock": 12,
+      "Rockabilly": 7,
+      "Swing": 3,
+      "Garage": 3,
+      "Heavy Metal": 2,
+      "Nashville Sound": 2
+     },
+     "musics_song_level": {
+      "Rock-n-Roll": 10,
+      "Soul": 10,
+      "Folk Rock": 5,
+      "Psychedelic Rock": 3,
+      "Funk": 2,
+      "Bluegrass": 1,
+      "DooWop": 1,
+      "Garage": 1,
+      "Nashville Sound": 1
+     },
+     "top_genres": {
+      "pop music": 57,
+      "rock music": 46,
+      "country music": 37,
+      "soul": 35,
+      "rhythm and blues": 32,
+      "rock and roll": 28,
+      "blues": 24,
+      "gospel music": 16,
+      "jazz": 16,
+      "doo-wop": 15,
+      "pop rock": 15,
+      "psychedelic rock": 14
+     }
+    },
+    "1970s": {
+     "songs": 262,
+     "mapped": 103,
+     "musics": {
+      "Soul": 40,
+      "Funk": 21,
+      "Folk Rock": 16,
+      "Disco": 15,
+      "Rock-n-Roll": 13,
+      "Gospel": 9,
+      "Rockabilly": 6,
+      "Psychedelic Rock": 6,
+      "Jazz Fusion": 5,
+      "DooWop": 5,
+      "Heavy Metal": 4,
+      "Alternative Country": 2
+     },
+     "musics_song_level": {
+      "Soul": 14,
+      "Disco": 11,
+      "Folk Rock": 9,
+      "Funk": 8,
+      "Rock-n-Roll": 1,
+      "Rockabilly": 1,
+      "Jazz Fusion": 1
+     },
+     "top_genres": {
+      "rock music": 71,
+      "country music": 40,
+      "soul": 38,
+      "rhythm and blues": 37,
+      "pop music": 33,
+      "pop rock": 28,
+      "hard rock": 21,
+      "funk": 21,
+      "soft rock": 20,
+      "folk rock": 16,
+      "blues": 16,
+      "disco": 15
+     }
+    },
+    "1980s": {
+     "songs": 211,
+     "mapped": 50,
+     "musics": {
+      "Soul": 15,
+      "Funk": 9,
+      "Folk Rock": 6,
+      "Disco": 6,
+      "Rock-n-Roll": 4,
+      "Jazz Fusion": 4,
+      "Psychedelic Rock": 4,
+      "Rockabilly": 4,
+      "Heavy Metal": 3,
+      "House": 2,
+      "East Coast Gangsta Rap": 2,
+      "Reggae": 1
+     },
+     "musics_song_level": {
+      "Funk": 5,
+      "Soul": 4,
+      "Disco": 3,
+      "Reggae": 1,
+      "Folk Rock": 1,
+      "Heavy Metal": 1,
+      "Thrash Metal": 1,
+      "New Jack Swing": 1,
+      "Rockabilly": 1
+     },
+     "top_genres": {
+      "rock music": 59,
+      "pop music": 40,
+      "new wave": 37,
+      "pop rock": 30,
+      "country music": 23,
+      "hard rock": 16,
+      "soul": 15,
+      "rhythm and blues": 12,
+      "synth-pop": 11,
+      "soft rock": 11,
+      "progressive rock": 9,
+      "dance-pop": 9
+     }
+    },
+    "1990s": {
+     "songs": 31,
+     "mapped": 11,
+     "musics": {
+      "Soul": 3,
+      "Funk": 2,
+      "Folk Rock": 2,
+      "New Jack Swing": 1,
+      "Reggae": 1,
+      "West Coast Gangsta Rap": 1,
+      "Jungle": 1,
+      "House": 1,
+      "Heavy Metal": 1
+     },
+     "musics_song_level": {
+      "New Jack Swing": 1,
+      "Heavy Metal": 1
+     },
+     "top_genres": {
+      "alternative rock": 5,
+      "pop music": 4,
+      "hip-hop": 3,
+      "pop rock": 3,
+      "soul": 3,
+      "funk": 2,
+      "alternative dance": 2,
+      "new wave": 2,
+      "synth-pop": 2,
+      "hard rock": 2,
+      "folk rock": 2,
+      "new jack swing": 1
+     }
+    }
+   }
+  },
+  "harmonix": {
+   "songs": 912,
+   "artist_found": 902,
+   "song_level_genres": 622,
+   "artist_level_genres": 270,
+   "mapped_to_a_music": 169,
+   "musics": {
+    "House": 30,
+    "Soul": 27,
+    "Heavy Metal": 25,
+    "Funk": 21,
+    "Disco": 14,
+    "Reggae": 11,
+    "Thrash Metal": 10,
+    "Grunge Rock": 10,
+    "Psychedelic Rock": 8,
+    "Gangsta Rap (coast unknown)": 8,
+    "Nu Metal": 6,
+    "East Coast Gangsta Rap": 6,
+    "West Coast Gangsta Rap": 6,
+    "New Jack Swing": 5,
+    "Techno": 4,
+    "Gospel": 4,
+    "Folk Rock": 3,
+    "Jazz Fusion": 3,
+    "Garage": 2,
+    "Old-School Rap": 2,
+    "Punk Rock": 1,
+    "Soca": 1,
+    "Conscious Rap": 1,
+    "Contemporary Christian": 1,
+    "Salsa": 1,
+    "Alternative Country": 1,
+    "Swing": 1
+   },
+   "musics_song_level": {
+    "House": 21,
+    "Disco": 11,
+    "Soul": 9,
+    "Funk": 9,
+    "Heavy Metal": 8,
+    "Reggae": 7,
+    "Psychedelic Rock": 6,
+    "Grunge Rock": 4,
+    "New Jack Swing": 3,
+    "East Coast Gangsta Rap": 2,
+    "Nu Metal": 1,
+    "Garage": 1,
+    "Gangsta Rap (coast unknown)": 1,
+    "Jazz Fusion": 1,
+    "Old-School Rap": 1,
+    "Soca": 1,
+    "Thrash Metal": 1,
+    "Gospel": 1,
+    "Contemporary Christian": 1,
+    "Folk Rock": 1,
+    "Salsa": 1,
+    "West Coast Gangsta Rap": 1
+   },
+   "groups": {
+    "(none)": {
+     "songs": 1,
+     "mapped": 0,
+     "musics": {},
+     "musics_song_level": {},
+     "top_genres": {
+      "pop music": 1
+     }
+    },
+    "Alternative": {
+     "songs": 33,
+     "mapped": 4,
+     "musics": {
+      "Grunge Rock": 1,
+      "Garage": 1,
+      "Folk Rock": 1,
+      "Psychedelic Rock": 1
+     },
+     "musics_song_level": {
+      "Psychedelic Rock": 1
+     },
+     "top_genres": {
+      "alternative rock": 11,
+      "pop rock": 8,
+      "post-grunge": 5,
+      "power pop": 4,
+      "rock music": 3,
+      "indie pop": 3,
+      "indie rock": 2,
+      "alternative metal": 2,
+      "folk punk": 1,
+      "new wave": 1,
+      "post-punk": 1,
+      "acoustic music": 1
+     }
+    },
+    "Blues": {
+     "songs": 2,
+     "mapped": 0,
+     "musics": {},
+     "musics_song_level": {},
+     "top_genres": {}
+    },
+    "Classic Rock": {
+     "songs": 8,
+     "mapped": 6,
+     "musics": {
+      "Psychedelic Rock": 6,
+      "Heavy Metal": 1
+     },
+     "musics_song_level": {
+      "Psychedelic Rock": 5
+     },
+     "top_genres": {
+      "psychedelic rock": 6,
+      "hard rock": 2,
+      "rock music": 2,
+      "art rock": 1,
+      "acid rock": 1,
+      "heavy metal music": 1,
+      "occult rock": 1,
+      "progressive rock": 1,
+      "traditional heavy metal": 1
+     }
+    },
+    "Country": {
+     "songs": 39,
+     "mapped": 0,
+     "musics": {},
+     "musics_song_level": {},
+     "top_genres": {
+      "country music": 30,
+      "country rock": 4,
+      "rock music": 2,
+      "country pop": 2,
+      "pop music": 2,
+      "Americana": 1,
+      "folk music": 1,
+      "indie rock": 1,
+      "country rap": 1,
+      "power ballad": 1,
+      "sentimental ballad": 1,
+      "art pop": 1
+     }
+    },
+    "Dance/Electronic": {
+     "songs": 129,
+     "mapped": 18,
+     "musics": {
+      "House": 12,
+      "Disco": 3,
+      "Funk": 2,
+      "Techno": 2,
+      "Alternative Country": 1
+     },
+     "musics_song_level": {
+      "House": 7,
+      "Disco": 3,
+      "Funk": 1
+     },
+     "top_genres": {
+      "dance-pop": 25,
+      "synth-pop": 16,
+      "electro house": 14,
+      "pop music": 14,
+      "house music": 12,
+      "dance music": 9,
+      "electropop": 9,
+      "electronic dance music": 9,
+      "Eurodance": 8,
+      "rhythm and blues": 8,
+      "electronic music": 7,
+      "contemporary R&B": 7
+     }
+    },
+    "Funk/Disco": {
+     "songs": 14,
+     "mapped": 11,
+     "musics": {
+      "Disco": 7,
+      "Funk": 5,
+      "Soul": 2
+     },
+     "musics_song_level": {
+      "Disco": 5,
+      "Funk": 4
+     },
+     "top_genres": {
+      "disco": 7,
+      "funk": 5,
+      "rhythm and blues": 2,
+      "soul": 2,
+      "post-disco": 1,
+      "rock music": 1,
+      "Eurodisco": 1,
+      "dance music": 1,
+      "jazz": 1,
+      "pop music": 1,
+      "electro": 1,
+      "hip-hop": 1
+     }
+    },
+    "Grunge": {
+     "songs": 6,
+     "mapped": 6,
+     "musics": {
+      "Grunge Rock": 6,
+      "Heavy Metal": 1
+     },
+     "musics_song_level": {
+      "Grunge Rock": 4
+     },
+     "top_genres": {
+      "grunge": 6,
+      "hard rock": 3,
+      "alternative metal": 1,
+      "alternative rock": 1,
+      "heavy metal music": 1,
+      "stoner metal": 1
+     }
+    },
+    "Hip-Hop": {
+     "songs": 140,
+     "mapped": 25,
+     "musics": {
+      "Gangsta Rap (coast unknown)": 8,
+      "East Coast Gangsta Rap": 6,
+      "West Coast Gangsta Rap": 6,
+      "Funk": 5,
+      "Reggae": 4,
+      "Grunge Rock": 3,
+      "New Jack Swing": 2,
+      "Old-School Rap": 2,
+      "Punk Rock": 1,
+      "Conscious Rap": 1,
+      "House": 1
+     },
+     "musics_song_level": {
+      "East Coast Gangsta Rap": 2,
+      "Reggae": 1,
+      "Gangsta Rap (coast unknown)": 1,
+      "Old-School Rap": 1,
+      "New Jack Swing": 1,
+      "West Coast Gangsta Rap": 1
+     },
+     "top_genres": {
+      "hip-hop": 61,
+      "pop rap": 29,
+      "contemporary R&B": 28,
+      "pop music": 14,
+      "alternative hip-hop": 13,
+      "Southern hip-hop": 11,
+      "dirty rap": 10,
+      "gangsta rap": 8,
+      "electro": 7,
+      "dirty south": 7,
+      "dance-pop": 7,
+      "East Coast hip-hop": 6
+     }
+    },
+    "Indie Rock": {
+     "songs": 2,
+     "mapped": 1,
+     "musics": {
+      "Folk Rock": 1
+     },
+     "musics_song_level": {},
+     "top_genres": {
+      "art rock": 1,
+      "folk rock": 1,
+      "indie pop": 1,
+      "indie rock": 1
+     }
+    },
+    "Metal": {
+     "songs": 32,
+     "mapped": 24,
+     "musics": {
+      "Heavy Metal": 21,
+      "Thrash Metal": 10
+     },
+     "musics_song_level": {
+      "Heavy Metal": 7,
+      "Thrash Metal": 1
+     },
+     "top_genres": {
+      "heavy metal music": 21,
+      "thrash metal": 10,
+      "traditional heavy metal": 8,
+      "hard rock": 7,
+      "comedy rock": 4,
+      "doom metal": 2,
+      "glam metal": 2,
+      "alternative rock": 1,
+      "alternative metal": 1,
+      "shock rock": 1,
+      "groove metal": 1,
+      "metalcore": 1
+     }
+    },
+    "Pop": {
+     "songs": 422,
+     "mapped": 56,
+     "musics": {
+      "Soul": 20,
+      "House": 16,
+      "Funk": 7,
+      "Reggae": 5,
+      "Nu Metal": 5,
+      "Disco": 4,
+      "Gospel": 4,
+      "Techno": 2,
+      "Jazz Fusion": 2,
+      "Folk Rock": 1,
+      "Salsa": 1,
+      "Swing": 1
+     },
+     "musics_song_level": {
+      "House": 13,
+      "Soul": 7,
+      "Reggae": 5,
+      "Disco": 3,
+      "Funk": 3,
+      "Gospel": 1,
+      "Folk Rock": 1,
+      "Salsa": 1
+     },
+     "top_genres": {
+      "pop music": 108,
+      "pop rock": 74,
+      "contemporary R&B": 66,
+      "dance-pop": 54,
+      "electropop": 43,
+      "synth-pop": 38,
+      "indie pop": 37,
+      "indie rock": 27,
+      "alternative rock": 26,
+      "electronic dance music": 20,
+      "soul": 20,
+      "hip-hop": 19
+     }
+    },
+    "Pop-Rock": {
+     "songs": 1,
+     "mapped": 0,
+     "musics": {},
+     "musics_song_level": {},
+     "top_genres": {
+      "bubblegum music": 1,
+      "pop music": 1,
+      "rhythm and blues": 1,
+      "rock music": 1
+     }
+    },
+    "Prog": {
+     "songs": 5,
+     "mapped": 1,
+     "musics": {
+      "Heavy Metal": 1
+     },
+     "musics_song_level": {},
+     "top_genres": {
+      "progressive rock": 4,
+      "alternative rock": 1,
+      "hard rock": 1,
+      "heavy metal music": 1,
+      "progressive metal": 1
+     }
+    },
+    "Punk": {
+     "songs": 1,
+     "mapped": 0,
+     "musics": {},
+     "musics_song_level": {},
+     "top_genres": {
+      "indie rock": 1
+     }
+    },
+    "R&B": {
+     "songs": 25,
+     "mapped": 6,
+     "musics": {
+      "Soul": 4,
+      "New Jack Swing": 3,
+      "Funk": 1
+     },
+     "musics_song_level": {
+      "Soul": 2,
+      "New Jack Swing": 2,
+      "Funk": 1
+     },
+     "top_genres": {
+      "contemporary R&B": 12,
+      "pop music": 6,
+      "rhythm and blues": 5,
+      "hip-hop": 4,
+      "soul": 4,
+      "new jack swing": 3,
+      "dance-pop": 2,
+      "pop rap": 2,
+      "crunk": 1,
+      "crunk&B": 1,
+      "dance music": 1,
+      "Southern hip-hop": 1
+     }
+    },
+    "Reggaeton": {
+     "songs": 15,
+     "mapped": 4,
+     "musics": {
+      "Reggae": 2,
+      "Funk": 1,
+      "Soca": 1
+     },
+     "musics_song_level": {
+      "Reggae": 1,
+      "Soca": 1
+     },
+     "top_genres": {
+      "dancehall": 5,
+      "dance music": 3,
+      "pop music": 2,
+      "reggaeton": 2,
+      "hip-hop": 2,
+      "reggae": 2,
+      "freestyle music": 1,
+      "alternative hip-hop": 1,
+      "alternative rock": 1,
+      "electronica": 1,
+      "experimental hip-hop": 1,
+      "pop rap": 1
+     }
+    },
+    "Rock": {
+     "songs": 36,
+     "mapped": 7,
+     "musics": {
+      "Nu Metal": 1,
+      "Garage": 1,
+      "House": 1,
+      "Heavy Metal": 1,
+      "Jazz Fusion": 1,
+      "Contemporary Christian": 1,
+      "Psychedelic Rock": 1,
+      "Soul": 1
+     },
+     "musics_song_level": {
+      "Nu Metal": 1,
+      "Garage": 1,
+      "House": 1,
+      "Heavy Metal": 1,
+      "Jazz Fusion": 1,
+      "Contemporary Christian": 1
+     },
+     "top_genres": {
+      "alternative rock": 11,
+      "rock music": 9,
+      "hard rock": 4,
+      "pop-punk": 4,
+      "pop rock": 4,
+      "industrial metal": 2,
+      "indie rock": 2,
+      "Southern rock": 1,
+      "heartland rock": 1,
+      "alternative metal": 1,
+      "nu metal": 1,
+      "ambient music": 1
+     }
+    },
+    "World": {
+     "songs": 1,
+     "mapped": 0,
+     "musics": {},
+     "musics_song_level": {},
+     "top_genres": {
+      "electronica": 1
+     }
+    }
+   }
+  }
+ }
+}

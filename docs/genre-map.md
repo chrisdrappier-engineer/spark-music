@@ -159,6 +159,61 @@ earliest across the Harmonix ID and a title+artist search, which corrected
 - Artist origin cities are birthplaces or founding places, which is too
   coarse to split East Coast from West Coast Gangsta Rap by itself.
 
+## Wikidata genres for Billboard and Harmonix
+
+`tools/probe_wikidata.py` attaches Wikidata genres (CC0) to all 1,654 songs
+and maps the genre names onto the 60 musics (aggregates in
+`data/wikidata_genre_summary.json`; per-song rows gitignored). Artists were
+found for 701 of 742 Billboard songs (by name) and 902 of 912 Harmonix
+tracks (by MusicBrainz artist ID).
+
+**Two levels, very different reliability:**
+- **Song-level** genres (Wikidata has a genre on the song itself): 344
+  Billboard and 622 Harmonix songs. These are specific to the recording.
+- **Artist-level** genres stand in for the rest. They cover a whole career,
+  so they mislabel individual songs: Johnny Cash's 1958 single picks up
+  "outlaw country" (a 1970s genre), James Brown's 1967 hits pick up
+  "doo-wop", Kid Cudi's rap picks up "grunge". Treat artist-level counts as
+  rough.
+
+Most genre names don't map to any of the 60 musics, because Wikidata uses
+broad or newer labels ("pop music", "rock music", "contemporary R&B",
+"dance-pop", "Southern hip-hop", "crunk"). Mapped songs: 270 Billboard
+(102 song-level), 169 Harmonix (91 song-level).
+
+**Song-level matches only** (the trustworthy part):
+
+| Music | Billboard | Harmonix | Where they fall |
+|---|---|---|---|
+| Soul | 28 | 9 | Billboard 1960s–70s |
+| Disco | 14 | 11 | Billboard 1970s; Harmonix Funk/Disco and Dance |
+| Funk | 15 | 9 | Billboard 1970s–80s |
+| House | 0 | 21 | Harmonix Pop and Dance, 2000s+ |
+| Rock-n-Roll | 15 | 0 | Billboard 1950s–60s |
+| Folk Rock | 15 | 1 | Billboard 1960s–70s |
+| Heavy Metal / Thrash | 3 | 9 | Mostly Harmonix Metal |
+| Psychedelic Rock | 3 | 6 | Billboard 1960s; Harmonix Classic Rock |
+| Reggae | 1 | 7 | Harmonix Pop and "Reggaeton" |
+| Grunge Rock | 0 | 4 | Harmonix Grunge |
+| New Jack Swing | 2 | 3 | |
+| Rap musics (all six) | 0 | 6 | 1 Old-School, 2 East Coast, 1 West Coast, 1 coast unknown, plus NJS above |
+| Everything else | ≤ 2 each | ≤ 1 each | Bluegrass, DooWop, Garage, Nashville Sound, Rockabilly, Jazz Fusion, Gospel, Salsa, Soca… |
+
+**What this tells us:**
+- Billboard fills the pre-1995 gap for the **Black-pop and rock streams**:
+  soul, funk, disco, rock-n-roll and folk rock each have 15–37 songs with
+  dates *and* bar-level form. Those are all in their industry years, as
+  expected for a chart.
+- **Rap stays thin** in both sources: 6 song-level matches across the six
+  rap musics. Wikidata mostly tags rap songs "hip-hop" or "pop rap", which
+  doesn't split by music.
+- **Country barely maps**: Wikidata says "country music" or "country pop",
+  rarely honky-tonk or Nashville Sound. All 39 Harmonix country tracks map
+  to nothing.
+- So genre-level form statistics are realistic for about five musics (Soul,
+  Funk, Disco, Rock-n-Roll, Folk Rock; House with Harmonix), all at the
+  industry stage. Everything else would rest on a handful of songs.
+
 ## Their musics with no data from us (yet)
 
 Bluegrass, Gospel, Contemporary Gospel, Southern Gospel, Contemporary

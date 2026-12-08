@@ -113,6 +113,7 @@ def probe(row, cache):
         if y:
             years.append(y)
         artist_id = first_artist(rec)
+        out["recording_mbid"] = rec.get("id", "")
 
     q = 'recording:"%s" AND artist:"%s"' % (
         re.sub(r'(["\\])', r"\\\1", re.sub(r"\(.*?\)", "", row["Title"]).strip()),
@@ -134,6 +135,7 @@ def probe(row, cache):
         artist_id = first_artist(hits[0])
 
     out["year"] = min(years) if years else None
+    out["artist_mbid"] = artist_id or ""
     if artist_id:
         a = fetch(cache, "artist/" + artist_id, {}) or {}
         out["artist_country"] = a.get("country") or ""
@@ -186,7 +188,8 @@ def main(meta, cache, summary_path):
         if i % 50 == 0:
             print(f"{i}/{len(rows)}", file=sys.stderr, flush=True)
     cols = ["file", "genre", "title", "artist", "year", "id_found", "id_year", "search_hits", "search_year",
-            "artist_country", "artist_area", "artist_begin_area", "artist_begin", "artist_type"]
+            "artist_country", "artist_area", "artist_begin_area", "artist_begin", "artist_type",
+            "artist_mbid", "recording_mbid"]
     with open(os.path.join(cache, "tracks.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, cols)
         w.writeheader()
