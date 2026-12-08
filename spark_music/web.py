@@ -94,9 +94,10 @@ def make_handler(root: Path):
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
-            if not self.path.startswith("/files/"):
-                sys.stderr.write(f"{self.address_string()} {time.strftime('%H:%M:%S')} {fmt % args}\n")
-                sys.stderr.flush()
+            rng = self.headers.get("Range", "") if hasattr(self, "headers") and self.headers else ""
+            sys.stderr.write(f"{self.address_string()} {time.strftime('%H:%M:%S')} {fmt % args}"
+                             f"{' ' + rng if rng else ''}\n")
+            sys.stderr.flush()
 
         def _send(self, code: int, body: bytes, ctype: str, extra: dict | None = None):
             self.send_response(code)
@@ -198,6 +199,7 @@ h1 { font-size: 20px; margin: 0 0 2px; letter-spacing: -.01em; }
 .mute { color: var(--mute); font-size: 12px; }
 .note { margin: 6px 0; font-size: 13px; color: var(--mute); font-style: italic; }
 audio { width: 100%; margin-top: 8px; height: 36px; }
+audio[hidden] { display: none; }
 .timeline { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin-top: 8px; cursor: pointer; gap: 1px; }
 .timeline div { background: var(--seg); font-size: 11px; line-height: 22px; padding: 0 4px; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; color: var(--mute); }
@@ -236,8 +238,9 @@ function card(r) {
     ${r.summary ? `<div class="facts">${esc(r.summary)}</div>` : ""}
     ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
     ${r.takes.length > 1 ? `<div class="takes">${r.takes.map((t, i) =>
-      `<button data-src="${esc(t.url)}" title="${esc(t.label)}" class="${i === r.takes.length - 1 ? "on" : ""}">${esc(t.short)}</button>`).join("")}</div>` : ""}
-    <audio controls preload="none" src="${esc(r.takes.length ? r.takes[r.takes.length - 1].url : r.files.mix)}"></audio>
+      `<button data-i="${i}" title="${esc(t.label)}" class="${i === r.takes.length - 1 ? "on" : ""}">${esc(t.short)}</button>`).join("")}</div>` : ""}
+    ${(r.takes.length ? r.takes : [{url: r.files.mix}]).map((t, i, a) =>
+      `<audio controls preload="none" src="${esc(t.url)}"${i === a.length - 1 ? "" : " hidden"}></audio>`).join("")}
     ${tl ? `<div class="timeline">${tl}</div>` : ""}
     <div class="mute" style="margin-top:6px">${esc(r.model)}${r.sampling ? " · " + esc(r.sampling) : ""}</div>
     <div class="links">${r.files.midi ? `<a href="${esc(r.files.midi)}">MIDI</a>` : ""}${r.files.meta ? `<a href="${esc(r.files.meta)}" target="_blank">meta.json</a>` : ""}</div>
@@ -245,23 +248,29 @@ function card(r) {
 }
 
 function wire(el) {
-  const audio = el.querySelector("audio"), tl = el.querySelector(".timeline");
-  audio.onplay = () => document.querySelectorAll("audio").forEach(a => a !== audio && a.pause());
+  const players = [...el.querySelectorAll("audio")], tl = el.querySelector(".timeline");
+  let audio = players.find(a => !a.hidden) || players[0];
+  const segs = tl ? [...tl.children] : [];
+  players.forEach(p => {
+    // Playing anything stops every other player on the page.
+    p.onplay = () => document.querySelectorAll("audio").forEach(a => a !== p && a.pause());
+    p.ontimeupdate = () => { if (p !== audio) return; const t = p.currentTime;
+      segs.forEach(d => { const s = +d.dataset.t, n = d.nextElementSibling;
+        d.classList.toggle("now", t >= s && (!n || t < +n.dataset.t)); }); };
+  });
   const takes = el.querySelector(".takes");
-  if (takes) takes.onclick = e => { const b = e.target.closest("button"); if (!b || b.classList.contains("on")) return;
+  if (takes) takes.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const next = players[+b.dataset.i]; if (!next || next === audio) return;
     const t = audio.currentTime, playing = !audio.paused;
+    audio.pause();
     takes.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-    audio.src = b.dataset.src;
-    audio.addEventListener("loadedmetadata", () => { audio.currentTime = Math.min(t, audio.duration || t);
-      if (playing) audio.play(); }, {once: true});
-    audio.load(); };
-  if (!tl) return;
-  const segs = [...tl.children];
-  tl.onclick = e => { const d = e.target.closest("[data-t]"); if (!d) return;
-    audio.currentTime = +d.dataset.t; audio.play(); };
-  audio.ontimeupdate = () => { const t = audio.currentTime;
-    segs.forEach(d => { const s = +d.dataset.t, n = d.nextElementSibling;
-      d.classList.toggle("now", t >= s && (!n || t < +n.dataset.t)); }); };
+    audio.hidden = true; next.hidden = false; audio = next;
+    if (t > 0) { try { next.currentTime = t; } catch (_) {} }
+    if (playing) next.play().catch(() => {});
+  };
+  if (tl) tl.onclick = e => { const d = e.target.closest("[data-t]"); if (!d) return;
+    audio.currentTime = +d.dataset.t; audio.play().catch(() => {}); };
 }
 
 function draw() {
@@ -291,9 +300,9 @@ window.addEventListener("unhandledrejection", e => { const st = String(e.reason 
 
 function show(rs) {
   const sig = rs.map(r => r.id).join("|");
-  if (sig === known) return; known = sig;
-  if ([...document.querySelectorAll("audio")].some(a => !a.paused)) { known = ""; return; }
-  all = rs; draw();
+  if (sig === known) return;
+  if ([...document.querySelectorAll("audio")].some(a => !a.paused)) return;  // try again next refresh
+  known = sig; all = rs; draw();
 }
 
 async function load() {
