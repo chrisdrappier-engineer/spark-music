@@ -26,6 +26,23 @@ metadata id, composer string, status, Wikidata id) is written to
 `tools/build_dataset.py`). Scores, tokens and model checkpoints are not
 committed.
 
+## Piano samples
+
+Renders can use these sample sets (downloaded to `data/raw/samples/`, not
+committed; see README "Piano samples"):
+
+- **Upright Piano KW** by FreePats (recorded by Gonzalo and Roberto from a
+  Kawai upright), CC0 1.0 public domain dedication.
+  https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html
+- **University of Iowa Electronic Music Studios, Musical Instrument Samples**,
+  piano (Steinway & Sons model B, recorded 2001). The site says the recordings
+  "may be downloaded and used for any projects, without restrictions".
+  https://theremin.music.uiowa.edu/MIS.html
+- **Salamander Grand Piano V3** by Alexander Holm (Yamaha C5), CC BY 3.0.
+  Downloaded but not used yet; if it is used, renders must credit
+  "Salamander Grand Piano by Alexander Holm, CC BY 3.0".
+  https://github.com/sfzinstruments/SalamanderGrandPiano
+
 ## Wikidata composers (CC0)
 
 `tools/fetch_composers.py` downloads every human on Wikidata with occupation

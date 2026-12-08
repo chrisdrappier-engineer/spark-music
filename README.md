@@ -72,9 +72,31 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -I tools/generate_pieces.py data/raw/models/piano-25m/best.pt data/raw/dataset renders \
     --plan baroque:Johann_Sebastian_Bach:90 romantic:Frederic_Chopin:100 folk::70
 
+# the same pieces on other pianos (samples in data/raw/samples/, see "Piano samples" below)
+.venv/bin/python -I tools/rerender_pianos.py renders
+
 .venv/bin/python -m spark_music serve --host 100.117.217.58   # web player on the tailnet, port 8770
 .venv/bin/python -m unittest discover tests
 ```
+
+### Piano samples
+
+`spark_music/sampler.py` plays pieces on multi-layer piano samples (numpy,
+not Csound): nearest loudness layer by velocity, one loudness curve, dampers
+(none above E6), a sustain pedal re-taken at bar lines and new bass notes
+(none for baroque, light for classical, full for romantic and later), and a
+synthetic hall. The samples are not committed; download them into
+`data/raw/samples/`:
+
+| bank | instrument | licence | source |
+|---|---|---|---|
+| `upright_kw` | Kawai upright, 2 layers | CC0 1.0 | FreePats `UprightPianoKW-SFZ+FLAC-20220221.7z`, extracted to `upright_kw/sfz/` |
+| `iowa_steinway` | Steinway model B, pp/mf/ff per key | "used for any projects, without restrictions" | the AIFFs linked from theremin.music.uiowa.edu/MISpiano.html, in `iowa_steinway/aiff/` |
+| (not used yet) | Salamander Grand, Yamaha C5, 16 layers | CC BY 3.0 (credit Alexander Holm) | FreePats `SalamanderGrandPiano-SFZ+FLAC-V3+20200602.tar.gz` and the SF2, in `salamander/` |
+
+`tools/rerender_pianos.py` writes `mix_<bank>.wav` next to each piece's
+`mix.wav` (FluidR3) and lists the takes in `meta.json`; the player shows a
+button per piano.
 
 The web player lists every piece with its era and composer tags, length,
 key, metre and the checkpoint that wrote it, with an 8-bar timeline you can

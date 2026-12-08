@@ -96,8 +96,43 @@ def perform(piece: dict, seed: int = 0) -> list[dict]:
     return out
 
 
-def render(piece: dict, seed: int = 0, reverb: float = 0.35) -> tuple[np.ndarray, list[dict]]:
+# How much sustain pedal each era gets on a modern piano.
+ERA_PEDAL = {"baroque": 0.0, "classical": 0.4, "romantic": 1.0, "modern": 1.0, "folk": 0.5}
+
+
+def pedal_changes(piece: dict, seed: int = 0) -> list[float]:
+    """Seconds at which the pedal is re-taken: every bar line and every new bass note."""
+    perf = Performance(piece, seed=seed)
+    beats = {b["beat"] for b in piece["bars"]} | {n["start"] for n in piece["notes"] if n["pitch"] < 55}
+    return [perf(b) + 0.03 for b in sorted(beats)]
+
+
+def level(mix: np.ndarray, target_db: float = -20.0, max_gain_db: float = 9.0) -> np.ndarray:
+    """Bring the median half-second loudness to target_db (pieces with one loud
+    peak otherwise come out quiet), then soft-limit what goes over 0.9."""
+    m = mix.mean(axis=1)
+    win = int(0.5 * SR)
+    r = [np.sqrt(np.mean(m[i:i + win] ** 2)) for i in range(0, max(len(m) - win, 1), win)]
+    med = 20 * np.log10(np.median(r) + 1e-9)
+    out = mix * 10 ** (min(target_db - med, max_gain_db) / 20)
+    over = np.abs(out) > 0.9
+    out[over] = np.sign(out[over]) * (0.9 + 0.09 * np.tanh((np.abs(out[over]) - 0.9) / 0.09))
+    return out
+
+
+def render(piece: dict, seed: int = 0, reverb: float = 0.35, bank: str = "fluid",
+           era: str | None = None) -> tuple[np.ndarray, list[dict]]:
+    """bank: "fluid" (FluidR3 through Csound) or a spark_music.sampler bank name."""
     played = perform(piece, seed)
+    if bank != "fluid":
+        from . import sampler
+        b = sampler.bank(bank, SR)
+        dry = sampler.play(b, played, pedal_changes(piece, seed), ERA_PEDAL.get(era or "", 0.6))
+        mix = level(compress(sampler.room(dry, SR, wet=0.16 + 0.2 * reverb), 0.0))
+        loud = np.where(np.abs(mix).max(axis=1) > 1e-3)[0]
+        if len(loud):
+            mix = mix[: min(len(mix), loud[-1] + int(0.5 * SR))]
+        return mix, played
     orc = ORCHESTRA
     for k, val in {"SEED": seed % 2**31, "BRIGHT": "0.45", "GRIT": "0", "FM": "1",
                    "ROOM": f"{0.6 + 0.32 * reverb:.4f}"}.items():

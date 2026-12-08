@@ -26,6 +26,10 @@ ERA_WORDS = {"baroque": "Baroque", "classical": "Classical", "romantic": "Romant
              "modern": "Early modern", "folk": "Folk / traditional"}
 
 
+SHORT = {"fluid": "FluidR3 (old)", "upright_kw": "Kawai upright", "iowa_steinway": "Steinway B",
+         "salamander": "Yamaha C5"}
+
+
 def describe_render(d: Path, root: Path) -> dict | None:
     if not (d / "mix.wav").exists():
         return None
@@ -56,6 +60,9 @@ def describe_render(d: Path, root: Path) -> dict | None:
         "sampling": ", ".join(f"{k} {v}" for k, v in sampling.items()),
         "note": meta.get("note", ""),
         "sections": sections,
+        "takes": [{"label": t.get("label", t["bank"]), "short": SHORT.get(t["bank"], t["bank"]),
+                   "url": f"/files/{rel}/{t['file']}"}
+                  for t in (meta.get("render", {}).get("takes") or []) if (d / t["file"]).exists()],
         "files": {
             "mix": f"/files/{rel}/mix.wav",
             "midi": f"/files/{rel}/piece.mid" if (d / "piece.mid").exists() else None,
@@ -192,6 +199,10 @@ audio { width: 100%; margin-top: 8px; height: 36px; }
 .links { margin-top: 8px; font-size: 12px; }
 .links a { color: var(--accent); margin-right: 10px; text-decoration: none; }
 .empty { color: var(--mute); text-align: center; padding: 40px 0; }
+.takes{display:flex;gap:6px;margin:8px 0 2px;flex-wrap:wrap}
+.takes button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.takes button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 </style></head><body><main>
 <h1>spark-music</h1>
 <p class="sub">Solo piano pieces written by a small transformer trained only on public-domain scores
@@ -218,7 +229,9 @@ function card(r) {
     <div class="tags">${tags}</div>
     ${r.summary ? `<div class="facts">${esc(r.summary)}</div>` : ""}
     ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
-    <audio controls preload="none" src="${esc(r.files.mix)}"></audio>
+    ${r.takes.length > 1 ? `<div class="takes">${r.takes.map((t, i) =>
+      `<button data-src="${esc(t.url)}" title="${esc(t.label)}" class="${i === r.takes.length - 1 ? "on" : ""}">${esc(t.short)}</button>`).join("")}</div>` : ""}
+    <audio controls preload="none" src="${esc(r.takes.length ? r.takes[r.takes.length - 1].url : r.files.mix)}"></audio>
     ${tl ? `<div class="timeline">${tl}</div>` : ""}
     <div class="mute" style="margin-top:6px">${esc(r.model)}${r.sampling ? " · " + esc(r.sampling) : ""}</div>
     <div class="links">${r.files.midi ? `<a href="${esc(r.files.midi)}">MIDI</a>` : ""}${r.files.meta ? `<a href="${esc(r.files.meta)}" target="_blank">meta.json</a>` : ""}</div>
@@ -228,6 +241,14 @@ function card(r) {
 function wire(el) {
   const audio = el.querySelector("audio"), tl = el.querySelector(".timeline");
   audio.onplay = () => document.querySelectorAll("audio").forEach(a => a !== audio && a.pause());
+  const takes = el.querySelector(".takes");
+  if (takes) takes.onclick = e => { const b = e.target.closest("button"); if (!b || b.classList.contains("on")) return;
+    const t = audio.currentTime, playing = !audio.paused;
+    takes.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    audio.src = b.dataset.src;
+    audio.addEventListener("loadedmetadata", () => { audio.currentTime = Math.min(t, audio.duration || t);
+      if (playing) audio.play(); }, {once: true});
+    audio.load(); };
   if (!tl) return;
   const segs = [...tl.children];
   tl.onclick = e => { const d = e.target.closest("[data-t]"); if (!d) return;
