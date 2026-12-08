@@ -109,7 +109,8 @@ def run_csound(orc: str, score: str) -> np.ndarray:
 
 def score_lines(notes: list[Note], s: Settings) -> tuple[list[str], float]:
     rng = np.random.default_rng(s.seed + 1000)
-    total_beats = s.bars * 4.0
+    end = max((n.start + n.length for n in notes), default=4.0)
+    total_beats = float(np.ceil(end / 4) * 4)
     tm = TimeMap(s, total_beats, rng)
     drift = {p: 0.0 for p in PARTS}
     lines = []

@@ -11,7 +11,7 @@ import json
 import os
 import urllib.request
 
-from .settings import NOTE_NAMES, RANGES, SCALES, STAGES, VOICES, Settings
+from .settings import FORM_NAMES, NOTE_NAMES, RANGES, SCALES, STAGES, VOICES, Settings
 
 DEFAULT_URL = "http://127.0.0.1:18002/v1"
 DEFAULT_MODEL = "gemma-4-26b-a4b-nvfp4"
@@ -23,24 +23,31 @@ def _schema() -> dict:
         "key": {"type": "string", "enum": NOTE_NAMES},
         "scale": {"type": "string", "enum": list(SCALES)},
         "bars": {"type": "integer", "minimum": 2, "maximum": 32},
+        "form": {"type": "string", "enum": FORM_NAMES},
+        "section_bars": {"type": "integer", "minimum": 4, "maximum": 16},
         "lead_voice": {"type": "string", "enum": VOICES["lead"]},
         "chord_voice": {"type": "string", "enum": VOICES["chords"]},
         "bass_voice": {"type": "string", "enum": VOICES["bass"]},
         "reason": {"type": "string"},
     }
     for name, (lo, hi) in RANGES.items():
-        if name != "bars":
+        if name not in ("bars", "section_bars"):
             props[name] = {"type": "number", "minimum": lo, "maximum": hi}
     return {"type": "object", "properties": props, "required": list(props)}
 
 
 SYSTEM = f"""You set the controls of a procedural music generator. It makes short
-loops (drums, bass, chords, lead) from pure synthesis and physical models; it cannot imitate
+pieces (drums, bass, chords, lead) from pure synthesis and physical models; it cannot imitate
 specific artists or songs, so translate any such reference into general traits.
 
 Pick the closest stage, start from its preset, then set EVERY knob, moving
 the ones the description calls for. Knob ranges:
 {json.dumps({k: list(v) for k, v in RANGES.items()})}
+forms: loop (one section of `bars` bars, no structure), aaba (32-bar standard),
+pop (verse/chorus/bridge), jam (head, solos, breakdown), blues (12-bar choruses),
+through (through-composed, no repeats). section_bars = length of a main section;
+repetition = how literally motifs come back (high = hooky); arc = how much the
+arrangement builds and drops between sections.
 instrument voices: {json.dumps(VOICES)}
 (pluck = plucked string; epiano = electric piano; organ = tonewheel organ;
 acid = squelchy resonant bass; sub = deep round bass; bowed = bowed string)

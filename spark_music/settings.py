@@ -30,6 +30,9 @@ VOICES: dict[str, list[str]] = {
     "bass": ["sub", "acid", "pluck"],
 }
 
+# Song forms (see compose.FORMS). "loop" is one continuous section of `bars`.
+FORM_NAMES = ["loop", "aaba", "pop", "jam", "blues", "through"]
+
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
 # (min, max) for every numeric knob.
@@ -47,6 +50,9 @@ RANGES: dict[str, tuple[float, float]] = {
     "compression": (0, 1),
     "melody_wander": (0, 1),
     "reverb": (0, 1),
+    "section_bars": (4, 16),
+    "repetition": (0, 1),
+    "arc": (0, 1),
 }
 
 # Lena & Peterson's four stages, read as sound: early stages are loose and raw,
@@ -58,6 +64,7 @@ STAGES: dict[int, dict] = {
         "fm_index": 5.0, "grit": 0.6, "compression": 0.1, "melody_wander": 0.9,
         "scale": "neutral",
         "lead_voice": "fm", "chord_voice": "pluck", "bass_voice": "acid", "reverb": 0.6,
+        "form": "through", "section_bars": 6, "repetition": 0.2, "arc": 0.7,
     },
     2: {  # Scene-based: local, raw, energetic, played live
         "tempo_bpm": 120, "syncopation": 0.55, "swing": 0.25, "density": 0.7,
@@ -65,6 +72,7 @@ STAGES: dict[int, dict] = {
         "fm_index": 3.0, "grit": 0.5, "compression": 0.35, "melody_wander": 0.6,
         "scale": "blues",
         "lead_voice": "pluck", "chord_voice": "organ", "bass_voice": "pluck", "reverb": 0.25,
+        "form": "jam", "section_bars": 8, "repetition": 0.5, "arc": 0.5,
     },
     3: {  # Industry-based: commercial polish, on the grid
         "tempo_bpm": 118, "syncopation": 0.3, "swing": 0.0, "density": 0.65,
@@ -72,6 +80,7 @@ STAGES: dict[int, dict] = {
         "fm_index": 1.5, "grit": 0.1, "compression": 0.85, "melody_wander": 0.3,
         "scale": "major",
         "lead_voice": "fm", "chord_voice": "pad", "bass_voice": "sub", "reverb": 0.35,
+        "form": "pop", "section_bars": 8, "repetition": 0.8, "arc": 0.9,
     },
     4: {  # Traditionalist: heritage canon, conservative, warm
         "tempo_bpm": 92, "syncopation": 0.15, "swing": 0.35, "density": 0.45,
@@ -79,6 +88,7 @@ STAGES: dict[int, dict] = {
         "fm_index": 1.0, "grit": 0.15, "compression": 0.4, "melody_wander": 0.25,
         "scale": "mixolydian",
         "lead_voice": "flute", "chord_voice": "epiano", "bass_voice": "pluck", "reverb": 0.4,
+        "form": "aaba", "section_bars": 8, "repetition": 0.6, "arc": 0.4,
     },
 }
 
@@ -105,6 +115,10 @@ class Settings:
     lead_voice: str = "fm"
     chord_voice: str = "pad"
     bass_voice: str = "sub"
+    form: str = "pop"
+    section_bars: int = 8
+    repetition: float = 0.8
+    arc: float = 0.9
 
     @classmethod
     def from_dict(cls, data: dict) -> "Settings":
@@ -126,6 +140,9 @@ class Settings:
             v = float(getattr(self, name))
             setattr(self, name, min(max(v, lo), hi))
         self.bars = int(round(self.bars))
+        self.section_bars = int(round(self.section_bars))
+        if self.form not in FORM_NAMES:  # includes "auto"
+            self.form = STAGES[self.stage]["form"]
         self.seed = int(self.seed)
         for part, choices in VOICES.items():
             attr = {"lead": "lead_voice", "chords": "chord_voice", "bass": "bass_voice"}[part]

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from spark_music.compose import compose, euclid
+from spark_music.compose import FORMS, compose, compose_song, euclid
 from spark_music.export import write_midi
 from spark_music.settings import VOICES, Settings
 from spark_music.synth import render
@@ -37,6 +37,45 @@ class TestCompose(unittest.TestCase):
         self.assertEqual(compose(s), compose(s))
         self.assertNotEqual(compose(s), compose(Settings.from_dict({"stage": 2, "seed": 5})))
 
+    def test_chords_use_a_seven_note_scale_for_gapped_melodies(self):
+        s = Settings.from_dict({"scale": "blues", "form": "loop", "seed": 1})
+        chord_pcs = {round(n.pitch - s.root_midi()) % 12 for n in compose(s) if n.part == "chords"}
+        self.assertTrue(chord_pcs <= {0, 2, 4, 5, 7, 9, 10})  # mixolydian
+
+
+class TestStructure(unittest.TestCase):
+    def test_every_form_composes_contiguous_sections(self):
+        for form in FORMS:
+            s = Settings.from_dict({"form": form, "seed": 3})
+            notes, secs = compose_song(s)
+            self.assertTrue(notes, form)
+            for a, b in zip(secs, secs[1:]):
+                self.assertEqual(a.start_bar + a.bars, b.start_bar, form)
+            end = (secs[-1].start_bar + secs[-1].bars) * 4
+            self.assertTrue(all(n.start < end for n in notes), form)
+
+    def test_song_ends_on_tonic(self):
+        for form in ("aaba", "pop", "blues"):
+            s = Settings.from_dict({"form": form, "seed": 2})
+            notes, _ = compose_song(s)
+            last = max(n.start for n in notes if n.part == "bass")
+            bass = [n for n in notes if n.part == "bass" and n.start == last][0]
+            self.assertEqual(round(bass.pitch) % 12, s.root_midi() % 12, form)
+
+    def test_full_repetition_repeats_the_motif_exactly(self):
+        s = Settings.from_dict({"form": "aaba", "repetition": 1.0, "seed": 4})
+        notes, secs = compose_song(s)
+
+        def lead(sec):
+            a = sec.start_bar * 4
+            return [(n.start - a, n.pitch) for n in notes
+                    if n.part == "lead" and a <= n.start < a + 4 * 4]
+        a1, a2 = [x for x in secs if x.label in ("A1", "A2")]
+        self.assertEqual(lead(a1), lead(a2))
+
+    def test_auto_form_follows_stage(self):
+        self.assertEqual(Settings.from_dict({"stage": 4, "form": "auto"}).form, "aaba")
+
 
 class TestRenderAndMidi(unittest.TestCase):
     @unittest.skipUnless(shutil.which("csound"), "csound not installed")
@@ -44,7 +83,7 @@ class TestRenderAndMidi(unittest.TestCase):
         for part, voices in VOICES.items():
             attr = {"lead": "lead_voice", "chords": "chord_voice", "bass": "bass_voice"}[part]
             for v in voices:
-                s = Settings.from_dict({"bars": 2, attr: v})
+                s = Settings.from_dict({"form": "loop", "bars": 2, attr: v})
                 stems, _ = render(compose(s), s)
                 rms = np.sqrt(np.mean(stems[part] ** 2))
                 self.assertGreater(rms, 0.003, f"{part} voice {v} is near-silent")
@@ -52,17 +91,18 @@ class TestRenderAndMidi(unittest.TestCase):
     @unittest.skipUnless(shutil.which("csound"), "csound not installed")
     def test_every_stage_renders_finite_audio(self):
         for stage in range(1, 5):
-            s = Settings.from_dict({"stage": stage, "bars": 2})
+            s = Settings.from_dict({"stage": stage, "form": "loop", "bars": 2})
             stems, mix = render(compose(s), s)
             self.assertTrue(np.isfinite(mix).all())
             self.assertLessEqual(np.abs(mix).max(), 0.9)
             self.assertGreater(np.abs(mix).max(), 0.5)
 
     def test_midi_chunks_are_well_formed(self):
-        s = Settings.from_dict({"bars": 2})
+        s = Settings.from_dict({"form": "aaba"})
+        notes, secs = compose_song(s)
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "x.mid"
-            write_midi(p, compose(s), s)
+            write_midi(p, notes, s, secs)
             data = p.read_bytes()
         self.assertEqual(data[:4], b"MThd")
         _, fmt, ntracks, ppq = struct.unpack(">IHHH", data[4:14])
@@ -74,6 +114,7 @@ class TestRenderAndMidi(unittest.TestCase):
             pos += 8 + n
             seen += 1
         self.assertEqual((fmt, seen, ppq), (1, ntracks, 480))
+        self.assertIn(b"\xff\x06\x02A2", data)  # section marker
 
 
 if __name__ == "__main__":

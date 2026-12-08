@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .compose import Note
+from .compose import Note, Section
 from .settings import Settings
 from .synth import SR
 
@@ -48,12 +48,17 @@ def _track(events: list[tuple[int, bytes]]) -> bytes:
     return b"MTrk" + struct.pack(">I", len(body)) + body
 
 
-def write_midi(path: Path, notes: list[Note], s: Settings) -> None:
+def write_midi(path: Path, notes: list[Note], s: Settings,
+               sections: list[Section] | None = None) -> None:
     """Grid-quantised MIDI, one track per part. Pitches are rounded to the
     nearest semitone; swing, tempo drift and microtones live only in the audio."""
     tempo = int(60_000_000 / s.tempo_bpm)
-    tracks = [_track([(0, b"\xff\x51\x03" + tempo.to_bytes(3, "big")),
-                      (0, b"\xff\x58\x04\x04\x02\x18\x08")])]
+    meta = [(0, b"\xff\x51\x03" + tempo.to_bytes(3, "big")),
+            (0, b"\xff\x58\x04\x04\x02\x18\x08")]
+    for sec in sections or []:  # section markers show up in a DAW's timeline
+        text = sec.label.encode()
+        meta.append((sec.start_bar * 4 * PPQ, b"\xff\x06" + _vlq(len(text)) + text))
+    tracks = [_track(meta)]
     parts: dict[str, list[Note]] = {}
     for n in notes:
         parts.setdefault(n.part, []).append(n)

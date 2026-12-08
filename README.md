@@ -16,9 +16,22 @@ This is a standalone project. It is not part of spark-voice or the Assistant.
    output channel per part plus a stereo reverb. Then it pans, mixes and compresses.
    Voices: lead `fm | pluck | clarinet | flute | bowed`, chords
    `pad | epiano | organ | pluck`, bass `sub | acid | pluck`.
+1b. **Structure** (`compose.FORMS`): a form is a list of sections. Each names
+   its material (A, B, C: a 4-bar chord phrase plus a melodic motif, made once)
+   and its role (intro, verse, chorus, bridge, solo, breakdown, outro: drum feel,
+   energy, which parts play). Returning material comes back varied by
+   `1 - repetition`. Fills and turnaround chords mark section changes, and songs
+   end on the tonic. Forms: `loop` (old behaviour, `bars` long), `aaba`, `pop`,
+   `jam`, `blues`, `through`.
+   **These forms are hand-designed** from common Western conventions. They are
+   not derived from data, and the stage→form mapping is our own assumption.
+   Lena & Peterson's research codes genres' social traits, not song form.
+   Don't treat this output as a training distribution without widening it first.
 2. **Controls** (`settings.py`, `describe.py`): about a dozen knobs (syncopation,
    swing, tempo drift, microtonal drift, brightness, FM index, grit,
-   compression, reverb…) plus the three voice choices. Presets follow Lena & Peterson's genre life cycle:
+   compression, reverb…), the three voice choices, and `form`, `section_bars`,
+   `repetition` (how literally motifs return) and `arc` (how much the arrangement
+   builds and drops). Presets follow Lena & Peterson's genre life cycle:
    1 avant-garde, 2 scene, 3 industry, 4 traditionalist. `describe` asks
    a local LLM to set the knobs from a plain-English description.
 3. **You**: each render writes stems and a MIDI file, so you can arrange and edit it in a DAW.
@@ -39,8 +52,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 Each render goes to `renders/<timestamp>-<tag>/` and contains:
 `mix.wav` (stereo), `stems/*.wav` (six dry mono parts plus a stereo `reverb.wav`, all at one gain), `piece.mid`
-(on the grid, rounded to semitones; swing, drift and microtones exist only in
-the audio), `settings.json` (re-renders exactly), and `reason.txt` (for `describe`).
+(on the grid, with section markers, rounded to semitones; swing, drift and microtones exist only in
+the audio), `sections.txt` (the song map), `settings.json` (re-renders exactly), and `reason.txt` (for `describe`).
 
 `describe` calls an OpenAI-compatible endpoint. The default is the Spark's local vLLM
 (`http://127.0.0.1:18002/v1`, `gemma-4-26b-a4b-nvfp4`). Override it with

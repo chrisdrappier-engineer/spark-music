@@ -1,7 +1,7 @@
 """spark-music command line.
 
   python -m spark_music render settings.json [-o DIR]
-  python -m spark_music stage 2 [--seed 7] [--set key=E tempo_bpm=140] [-o DIR]
+  python -m spark_music stage 2 [--seed 7] [--set key=E form=blues] [-o DIR]
   python -m spark_music describe "dusty late-night blues, a bit out of tune" [-o DIR]
 """
 
@@ -13,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-from .compose import compose
+from .compose import compose_song
 from .export import write_midi, write_wav
 from .settings import STAGES, Settings
 from .synth import render
@@ -21,18 +21,21 @@ from .synth import render
 
 def build(s: Settings, out: Path, note: str = "") -> Path:
     out.mkdir(parents=True, exist_ok=True)
-    notes = compose(s)
+    notes, sections = compose_song(s)
     stems, mix = render(notes, s)
     write_wav(out / "mix.wav", mix)
     (out / "stems").mkdir(exist_ok=True)
     for part, audio in stems.items():
         write_wav(out / "stems" / f"{part}.wav", audio)
-    write_midi(out / "piece.mid", notes, s)
+    write_midi(out / "piece.mid", notes, s, sections)
+    (out / "sections.txt").write_text("".join(
+        f"bar {x.start_bar + 1:>3}  {x.bars:>2} bars  {x.label} ({x.role})\n" for x in sections))
     (out / "settings.json").write_text(s.to_json() + "\n")
     if note:
         (out / "reason.txt").write_text(note + "\n")
     secs = len(mix) / 44100
-    print(f"{out}/mix.wav  ({secs:.1f}s, stage {s.stage}, {s.key} {s.scale}, "
+    form = " ".join(x.label.replace(" ", "") for x in sections)
+    print(f"{out}/mix.wav  ({secs:.1f}s, stage {s.stage}, {s.form}: {form}, {s.key} {s.scale}, "
           f"{s.tempo_bpm:.0f} bpm, {len(notes)} notes)")
     return out
 
