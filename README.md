@@ -21,18 +21,23 @@ This is a standalone project. It is not part of spark-voice or the Assistant.
    and its role (intro, verse, chorus, bridge, solo, breakdown, outro: drum feel,
    energy, which parts play). Returning material comes back varied by
    `1 - repetition`. Fills and turnaround chords mark section changes, and songs
-   end on the tonic. Forms: `loop` (old behaviour, `bars` long), `aaba`, `pop`,
-   `jam`, `blues`, `through`.
-   **These forms are hand-designed** from common Western conventions. They are
-   not derived from data, and the stage→form mapping is our own assumption.
-   Lena & Peterson's research codes genres' social traits, not song form.
-   Don't treat this output as a training distribution without widening it first.
-   `data/form_stats.json` has measured form statistics from 2,907 annotated songs
-   (Billboard 1958–1991 by decade, SALAMI by class, Harmonix by genre). See
-   `data/ATTRIBUTION.md`. The composer doesn't use them yet.
+   end on the tonic.
+   **The default form is `sampled`** (`forms.py`): a walk through measured
+   section-to-section transitions, with section lengths drawn from measured
+   bar-length histograms and song length from the measured sections-per-song
+   range. The source is `data/form_stats.json`, aggregate statistics from 2,907
+   annotated songs (Billboard 1958–1991, SALAMI, Harmonix; see
+   `data/ATTRIBUTION.md`). Stage picks the corpus and `form_temperature` sets
+   how strictly it is followed: avant-garde pools everything, flattened;
+   scene leans on live recordings and jazz; industry on recent pop and 1980s
+   charts, sharpened; traditionalist on 1950s–60s charts, sharpest. That
+   stage mapping is our reading of Lena & Peterson's Table 1 (codification),
+   not something the data shows.
+   Hand-written templates remain available: `loop` (`bars` long), `aaba`,
+   `pop`, `jam`, `blues`, `through`.
 2. **Controls** (`settings.py`, `describe.py`): about a dozen knobs (syncopation,
    swing, tempo drift, microtonal drift, brightness, FM index, grit,
-   compression, reverb…), the three voice choices, and `form`, `section_bars`,
+   compression, reverb…), the three voice choices, and `form`, `form_temperature`, `section_bars`,
    `repetition` (how literally motifs return) and `arc` (how much the arrangement
    builds and drops). Presets follow Lena & Peterson's genre life cycle:
    1 avant-garde, 2 scene, 3 industry, 4 traditionalist. `describe` asks
@@ -51,12 +56,20 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m spark_music describe "dusty late-night blues, a bit out of tune"
 .venv/bin/python -m spark_music render renders/<dir>/settings.json
 .venv/bin/python -m unittest discover tests
+.venv/bin/python -m spark_music serve --host 100.117.217.58   # web player on the tailnet, port 8770
 ```
+
+The web player lists every render, newest first, with what made it (stage
+preset or your prompt plus the model's reasoning), a plain-language summary
+of the sound, and a clickable section timeline. It can also make new clips.
+It binds to 127.0.0.1 unless `--host` is given; it has no login, so keep it on
+localhost or the tailnet.
 
 Each render goes to `renders/<timestamp>-<tag>/` and contains:
 `mix.wav` (stereo), `stems/*.wav` (six dry mono parts plus a stereo `reverb.wav`, all at one gain), `piece.mid`
 (on the grid, with section markers, rounded to semitones; swing, drift and microtones exist only in
-the audio), `sections.txt` (the song map), `settings.json` (re-renders exactly), and `reason.txt` (for `describe`).
+the audio), `sections.txt` / `sections.json` (the song map), `settings.json` (re-renders exactly), `meta.json`
+(how it was made, for the player), and `reason.txt` (for `describe`).
 
 `describe` calls an OpenAI-compatible endpoint. The default is the Spark's local vLLM
 (`http://127.0.0.1:18002/v1`, `gemma-4-26b-a4b-nvfp4`). Override it with

@@ -30,8 +30,9 @@ VOICES: dict[str, list[str]] = {
     "bass": ["sub", "acid", "pluck"],
 }
 
-# Song forms (see compose.FORMS). "loop" is one continuous section of `bars`.
-FORM_NAMES = ["loop", "aaba", "pop", "jam", "blues", "through"]
+# Song forms. "sampled" draws a form from measured statistics (forms.py); the
+# rest are hand-written templates (compose.FORMS). "loop" is one section of `bars`.
+FORM_NAMES = ["sampled", "loop", "aaba", "pop", "jam", "blues", "through"]
 
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
@@ -53,6 +54,7 @@ RANGES: dict[str, tuple[float, float]] = {
     "section_bars": (4, 16),
     "repetition": (0, 1),
     "arc": (0, 1),
+    "form_temperature": (0.3, 2.5),
 }
 
 # Lena & Peterson's four stages, read as sound: early stages are loose and raw,
@@ -64,7 +66,7 @@ STAGES: dict[int, dict] = {
         "fm_index": 5.0, "grit": 0.6, "compression": 0.1, "melody_wander": 0.9,
         "scale": "neutral",
         "lead_voice": "fm", "chord_voice": "pluck", "bass_voice": "acid", "reverb": 0.6,
-        "form": "through", "section_bars": 6, "repetition": 0.2, "arc": 0.7,
+        "form": "sampled", "form_temperature": 2.0, "section_bars": 6, "repetition": 0.2, "arc": 0.7,
     },
     2: {  # Scene-based: local, raw, energetic, played live
         "tempo_bpm": 120, "syncopation": 0.55, "swing": 0.25, "density": 0.7,
@@ -72,7 +74,7 @@ STAGES: dict[int, dict] = {
         "fm_index": 3.0, "grit": 0.5, "compression": 0.35, "melody_wander": 0.6,
         "scale": "blues",
         "lead_voice": "pluck", "chord_voice": "organ", "bass_voice": "pluck", "reverb": 0.25,
-        "form": "jam", "section_bars": 8, "repetition": 0.5, "arc": 0.5,
+        "form": "sampled", "form_temperature": 1.1, "section_bars": 8, "repetition": 0.5, "arc": 0.5,
     },
     3: {  # Industry-based: commercial polish, on the grid
         "tempo_bpm": 118, "syncopation": 0.3, "swing": 0.0, "density": 0.65,
@@ -80,7 +82,7 @@ STAGES: dict[int, dict] = {
         "fm_index": 1.5, "grit": 0.1, "compression": 0.85, "melody_wander": 0.3,
         "scale": "major",
         "lead_voice": "fm", "chord_voice": "pad", "bass_voice": "sub", "reverb": 0.35,
-        "form": "pop", "section_bars": 8, "repetition": 0.8, "arc": 0.9,
+        "form": "sampled", "form_temperature": 0.6, "section_bars": 8, "repetition": 0.8, "arc": 0.9,
     },
     4: {  # Traditionalist: heritage canon, conservative, warm
         "tempo_bpm": 92, "syncopation": 0.15, "swing": 0.35, "density": 0.45,
@@ -88,7 +90,7 @@ STAGES: dict[int, dict] = {
         "fm_index": 1.0, "grit": 0.15, "compression": 0.4, "melody_wander": 0.25,
         "scale": "mixolydian",
         "lead_voice": "flute", "chord_voice": "epiano", "bass_voice": "pluck", "reverb": 0.4,
-        "form": "aaba", "section_bars": 8, "repetition": 0.6, "arc": 0.4,
+        "form": "sampled", "form_temperature": 0.45, "section_bars": 8, "repetition": 0.6, "arc": 0.4,
     },
 }
 
@@ -115,7 +117,8 @@ class Settings:
     lead_voice: str = "fm"
     chord_voice: str = "pad"
     bass_voice: str = "sub"
-    form: str = "pop"
+    form: str = "sampled"
+    form_temperature: float = 0.6
     section_bars: int = 8
     repetition: float = 0.8
     arc: float = 0.9

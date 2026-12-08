@@ -43,7 +43,10 @@ specific artists or songs, so translate any such reference into general traits.
 Pick the closest stage, start from its preset, then set EVERY knob, moving
 the ones the description calls for. Knob ranges:
 {json.dumps({k: list(v) for k, v in RANGES.items()})}
-forms: loop (one section of `bars` bars, no structure), aaba (32-bar standard),
+forms: sampled (drawn from measured song-form statistics for the stage; the default,
+use it unless the description asks for a specific form; form_temperature sets how
+unusual: 0.3 = the most common forms, 2.5 = anything goes), loop (one section of
+`bars` bars, no structure), aaba (32-bar standard),
 pop (verse/chorus/bridge), jam (head, solos, breakdown), blues (12-bar choruses),
 through (through-composed, no repeats). section_bars = length of a main section;
 repetition = how literally motifs come back (high = hooky); arc = how much the

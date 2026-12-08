@@ -1,7 +1,8 @@
 """Symbolic composition from first principles: Euclidean rhythms, a chord
 Markov chain, melodic random walks, and a song-structure layer on top.
 
-Structure: a form (FORMS) is a list of sections. Each section names its
+Structure: a form is a list of sections, either sampled from measured
+statistics (form "sampled", see forms.py) or one of the templates in FORMS. Each section names its
 material (A, B, C…: chord phrase + melodic motif, generated once and reused)
 and its role (verse, chorus, bridge…: energy, drum feel, which parts play).
 When material comes back, its motif returns varied by (1 - repetition).
@@ -17,6 +18,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from .forms import sample_form
 from .settings import SCALES, Settings
 
 STEPS_PER_BAR = 16  # sixteenth notes in 4/4
@@ -60,8 +62,8 @@ FORMS: dict[str, list[tuple[str, str, str]]] = {
 }
 
 # How much is going on in each role, 0..1. `arc` scales how far below 1 it goes.
-ROLE_ENERGY = {"loop": 1.0, "intro": 0.3, "verse": 0.65, "chorus": 1.0, "bridge": 0.45,
-               "solo": 0.85, "breakdown": 0.35, "outro": 0.4}
+ROLE_ENERGY = {"loop": 1.0, "intro": 0.3, "verse": 0.65, "prechorus": 0.8, "chorus": 1.0,
+               "bridge": 0.45, "transition": 0.5, "solo": 0.85, "breakdown": 0.35, "outro": 0.4}
 # A part plays in a section when the section's energy reaches its threshold.
 PART_THRESHOLD = {"chords": 0.0, "hat": 0.25, "lead": 0.4, "bass": 0.45, "kick": 0.5, "snare": 0.6}
 
@@ -268,8 +270,11 @@ def compose_song(s: Settings) -> tuple[list[Note], list[Section]]:
     # --- layout ---
     sections: list[Section] = []
     bar = 0
-    for label, mat, role in FORMS[s.form]:
-        n = _section_bars(rng, s, role)
+    if s.form == "sampled":
+        layout = sample_form(np.random.default_rng([s.seed, 7]), s.stage, s.form_temperature)
+    else:
+        layout = [(label, mat, role, _section_bars(rng, s, role)) for label, mat, role in FORMS[s.form]]
+    for label, mat, role, n in layout:
         sections.append(Section(label, mat, role, bar, n))
         bar += n
 

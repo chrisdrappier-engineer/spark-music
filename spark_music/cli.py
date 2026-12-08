@@ -3,6 +3,7 @@
   python -m spark_music render settings.json [-o DIR]
   python -m spark_music stage 2 [--seed 7] [--set key=E form=blues] [-o DIR]
   python -m spark_music describe "dusty late-night blues, a bit out of tune" [-o DIR]
+  python -m spark_music serve [--host 127.0.0.1] [--port 8770]   (web player)
 """
 
 from __future__ import annotations
@@ -19,7 +20,9 @@ from .settings import STAGES, Settings
 from .synth import render
 
 
-def build(s: Settings, out: Path, note: str = "") -> Path:
+def build(s: Settings, out: Path, note: str = "", meta: dict | None = None) -> Path:
+    """Render one piece into `out`. `meta` (how it was made: prompt, model
+    reasoning...) is saved to meta.json for the web player."""
     out.mkdir(parents=True, exist_ok=True)
     notes, sections = compose_song(s)
     stems, mix = render(notes, s)
@@ -31,9 +34,15 @@ def build(s: Settings, out: Path, note: str = "") -> Path:
     (out / "sections.txt").write_text("".join(
         f"bar {x.start_bar + 1:>3}  {x.bars:>2} bars  {x.label} ({x.role})\n" for x in sections))
     (out / "settings.json").write_text(s.to_json() + "\n")
+    (out / "sections.json").write_text(json.dumps(
+        [{"label": x.label, "role": x.role, "material": x.material,
+          "start_bar": x.start_bar, "bars": x.bars} for x in sections], indent=1) + "\n")
     if note:
         (out / "reason.txt").write_text(note + "\n")
     secs = len(mix) / 44100
+    (out / "meta.json").write_text(json.dumps(
+        {"created": time.strftime("%Y-%m-%dT%H:%M:%S"), "seconds": round(secs, 2), **(meta or {})},
+        indent=1) + "\n")
     form = " ".join(x.label.replace(" ", "") for x in sections)
     print(f"{out}/mix.wav  ({secs:.1f}s, stage {s.stage}, {s.form}: {form}, {s.key} {s.scale}, "
           f"{s.tempo_bpm:.0f} bpm, {len(notes)} notes)")
@@ -74,19 +83,31 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--seed", type=int, default=1)
     d.add_argument("-o", "--out")
 
+    sv = sub.add_parser("serve", help="web player for renders/")
+    sv.add_argument("--host", default="127.0.0.1")
+    sv.add_argument("--port", type=int, default=8770)
+    sv.add_argument("--renders", default="renders")
+
     a = ap.parse_args(argv)
+    if a.cmd == "serve":
+        from .web import serve
+        serve(Path(a.renders), a.host, a.port)
+        return 0
     if a.cmd == "render":
         s = Settings.from_json(Path(a.settings).read_text())
-        build(s, Path(a.out) if a.out else _default_out(Path(a.settings).stem))
+        build(s, Path(a.out) if a.out else _default_out(Path(a.settings).stem),
+              meta={"made_by": "settings", "source": a.settings})
     elif a.cmd == "stage":
         s = Settings.from_dict({"stage": a.stage, "seed": a.seed, **_parse_sets(a.set)})
-        build(s, Path(a.out) if a.out else _default_out(f"stage{a.stage}-seed{a.seed}"))
+        build(s, Path(a.out) if a.out else _default_out(f"stage{a.stage}-seed{a.seed}"),
+              meta={"made_by": "stage", "overrides": _parse_sets(a.set)})
     else:
         from .describe import describe
         s, reason = describe(a.text, seed=a.seed)
         print(f"model: {reason}")
         build(s, Path(a.out) if a.out else _default_out("described"),
-              note=f"{a.text}\n\nmodel: {reason}")
+              note=f"{a.text}\n\nmodel: {reason}",
+              meta={"made_by": "describe", "prompt": a.text, "model_reason": reason})
     return 0
 
 

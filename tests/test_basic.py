@@ -8,7 +8,8 @@ import numpy as np
 
 from spark_music.compose import FORMS, compose, compose_song, euclid
 from spark_music.export import write_midi
-from spark_music.settings import VOICES, Settings
+from spark_music.forms import MAX_SECTIONS, sample_form
+from spark_music.settings import FORM_NAMES, VOICES, Settings
 from spark_music.synth import render
 
 
@@ -45,7 +46,7 @@ class TestCompose(unittest.TestCase):
 
 class TestStructure(unittest.TestCase):
     def test_every_form_composes_contiguous_sections(self):
-        for form in FORMS:
+        for form in FORM_NAMES:
             s = Settings.from_dict({"form": form, "seed": 3})
             notes, secs = compose_song(s)
             self.assertTrue(notes, form)
@@ -55,7 +56,7 @@ class TestStructure(unittest.TestCase):
             self.assertTrue(all(n.start < end for n in notes), form)
 
     def test_song_ends_on_tonic(self):
-        for form in ("aaba", "pop", "blues"):
+        for form in ("aaba", "pop", "blues", "sampled"):
             s = Settings.from_dict({"form": form, "seed": 2})
             notes, _ = compose_song(s)
             last = max(n.start for n in notes if n.part == "bass")
@@ -73,8 +74,31 @@ class TestStructure(unittest.TestCase):
         a1, a2 = [x for x in secs if x.label in ("A1", "A2")]
         self.assertEqual(lead(a1), lead(a2))
 
+    def test_sampled_forms_are_valid_for_every_stage(self):
+        for stage in (1, 2, 3, 4):
+            for seed in range(40):
+                s = Settings.from_dict({"stage": stage, "seed": seed})
+                notes, secs = compose_song(s)
+                self.assertTrue(notes)
+                self.assertGreaterEqual(len(secs), 3)
+                self.assertLessEqual(len(secs), MAX_SECTIONS + 1)
+                for a, b in zip(secs, secs[1:]):
+                    self.assertEqual(a.start_bar + a.bars, b.start_bar)
+
+    def test_sampled_form_is_deterministic_per_seed(self):
+        a = sample_form(np.random.default_rng(5), 3, 0.6)
+        b = sample_form(np.random.default_rng(5), 3, 0.6)
+        self.assertEqual(a, b)
+
+    def test_low_temperature_gives_more_conventional_forms(self):
+        def distinct(temp):
+            shapes = {tuple(x[2] for x in sample_form(np.random.default_rng(i), 3, temp))
+                      for i in range(60)}
+            return len(shapes)
+        self.assertLess(distinct(0.4), distinct(2.0))
+
     def test_auto_form_follows_stage(self):
-        self.assertEqual(Settings.from_dict({"stage": 4, "form": "auto"}).form, "aaba")
+        self.assertEqual(Settings.from_dict({"stage": 4, "form": "auto"}).form, "sampled")
 
 
 class TestRenderAndMidi(unittest.TestCase):
