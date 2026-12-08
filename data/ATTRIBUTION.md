@@ -67,6 +67,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## MusicBrainz (core data, CC0)
+
+`data/musicbrainz_summary.json` aggregates release years and artist countries
+for Harmonix Set tracks, looked up on MusicBrainz (https://musicbrainz.org/).
+Only core data is used (recordings, release dates, artists, areas), which
+MusicBrainz releases under CC0. Tags, genres and ratings are supplementary
+data under CC BY-NC-SA 3.0 and are never fetched. Per-track lookups stay in
+`data/raw/musicbrainz/` (gitignored).
+
 ## Genre life cycle (reference, not data)
 
 Jennifer C. Lena and Richard A. Peterson, "Classification as Culture: Types

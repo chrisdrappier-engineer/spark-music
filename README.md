@@ -67,4 +67,9 @@ the audio), `sections.txt` (the song map), `settings.json` (re-renders exactly),
 ```bash
 # downloads go in data/raw/ (gitignored); see data/ATTRIBUTION.md for sources
 python3 -I tools/extract_form_stats.py data/raw data/form_stats.json
+
+# release years and artist countries for Harmonix tracks (MusicBrainz core data, CC0;
+# ~1 request/s, cached in data/raw/musicbrainz/)
+python3 -I tools/probe_musicbrainz.py data/raw/harmonix/x/harmonixset-main/dataset/metadata.csv \
+    data/raw/musicbrainz data/musicbrainz_summary.json
 ```
