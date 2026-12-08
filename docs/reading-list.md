@@ -6,11 +6,12 @@ stages), using participants' accounts. The goal is coded, cited claims about
 musical practice: tempo, form, repetition, sound, recording. We don't collect
 their texts, recordings or lyrics.
 
-**Zoom level.** Lena & Peterson treat rap and grunge as *genres*, the same
-level (rap was one of their core case studies). Today "hip-hop" is used like
-a *stream* (the broad family), so the pilot targets **early rap / hip-hop
-(Bronx and New York, about 1973–1984)** next to **grunge (Seattle, about
-1984–1991)**.
+**Zoom level.** Lena & Peterson's 60 musics (online supplement) split rap
+into six genres: Old School Rap, Conscious Rap, East Coast Gangsta Rap, West
+Coast Gangsta Rap, Humor Rap and New Jack Swing. "Grunge Rock" is one genre.
+So **Old School Rap** (Bronx and New York, about 1973–1984) is the like-for-like
+partner to **Grunge Rock** (Seattle, about 1984–1991). For the whole dataset,
+see `genre-map.md`.
 
 **Data pairing (and its mismatch).** For the later, commercial stage we
 have Harmonix "Hip-Hop" (140 tracks, stream-level and mostly later) against
@@ -38,8 +39,10 @@ search on 2026-12-07 · (unverified) = from memory, check before citing.
   include the genre-by-trajectory list that our partial copy of the paper is
   missing.
 - **Jennifer C. Lena & Richard A. Peterson, "Classification as Culture"**,
-  *ASR* 73(5), 2008. We have pages 697–705 only. The online supplement (genre
-  list and sources per genre) is still unread.
+  *ASR* 73(5), 2008. We have pages 697–705 only; the stage list per genre is in
+  the missing pages. The online supplement (the 60 musics and their prime
+  sources) is archived at
+  http://web.archive.org/web/20100711091313/http://www2.asanet.org/journals/asr/2008/lena08.pdf
 
 ## Early rap / hip-hop
 
@@ -66,15 +69,20 @@ search on 2026-12-07 · (unverified) = from memory, check before citing.
   words, plus about 200 photos and flyers. Grew out of MoPOP's videotaped
   interviews.
 - **Jeff Chang, *Can't Stop Won't Stop: A History of the Hip-Hop Generation***
-  (St. Martin's, 2005). **[later] Buy-borrow** (unverified; cited in Lena &
-  Peterson 2008 as Chang 2005).
+  (St. Martin's, 2005; Picador 2006; intro by DJ Kool Herc). **[later]
+  Buy-borrow** ✓. Listed by Lena & Peterson as a prime source for several rap
+  genres.
+- **Jennifer C. Lena, *From "Flash" to "Cash": Producing Rap Authenticity,
+  1979 to 1995*** (PhD dissertation, Columbia, 2003). **[analysis]** A prime
+  source for Old School Rap in the supplement, and the basis of the 2006
+  article. Look for it via ProQuest or a university library.
 
 ### Musical analysis
-- **Jennifer C. Lena, "Social Context and Musical Content of Rap Music,
-  1979–1995,"** *Social Forces* 85(1), 2006. **[analysis] Buy-borrow, or via a
+- **Jennifer C. Lena, "Social Context and Musical Content: Rap Music,
+  1979–1995,"** *Social Forces* 85(1):479–95, 2006 (title as given in the
+  supplement). **[analysis] Buy-borrow, or via a
   library (Project MUSE)** ✓. Links rap singles' musical content to the market
-  context they were made in. This one bridges stage and sound directly. Check
-  the date range on the title page (one source says 1975–1995).
+  context they were made in. This one bridges stage and sound directly.
 - **Tricia Rose, *Black Noise: Rap Music and Black Culture in Contemporary
   America*** (Wesleyan, 1994). **[analysis] Buy-borrow** ✓. Includes analysis
   of rap's musical techniques (looping, breaks, layering).
@@ -114,11 +122,19 @@ search on 2026-12-07 · (unverified) = from memory, check before citing.
   its participants, including producer Jack Endino, whose recording practice is
   a direct source on the sound.
 - **Michael Azerrad, *Our Band Could Be Your Life: Scenes from the American
-  Indie Underground, 1981–1991*** (Little, Brown, 2001). **[later] Buy-borrow**
-  (unverified). The national indie network grunge came out of (Mudhoney and
+  Indie Underground, 1981–1991*** (Little, Brown, 2001). **[later] Buy-borrow** ✓.
+  Profiles of 13 bands (Black Flag, Minutemen, Sonic Youth, Mudhoney…): the
+  national indie network grunge came out of. The national indie network grunge came out of (Mudhoney and
   others).
-- **Clark Humphrey, *Loser: The Real Seattle Music Story*** (1995).
-  **[later] Buy-borrow** (unverified).
+- **Clark Humphrey, *Loser: The Real Seattle Music Story*** (Feral House,
+  1995; 20th-anniversary edition 2016). **[later] Buy-borrow** ✓. Pre-grunge
+  Seattle: the oddball scene before the headline bands.
+- **Lena & Peterson's own grunge sources** (supplement): Ryan Moore, "Alternative
+  to What? Subcultural Capital and the Commercialization of a Music Scene,"
+  *Deviant Behavior* 26, 2005; Oliver Lovesey, "Anti-Orpheus," *Popular Music*
+  23(3), 2004; Middleton & Beebe, "The Racial Politics of Hybridity and
+  'Neo-Eclecticism'," *Popular Music* 21(2), 2002; Reebee Garofalo, *Rockin'
+  Out* (2002). Scholarly, about how the scene was commercialized.
 
 ---
 
