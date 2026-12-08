@@ -2,3 +2,4 @@
 renders/
 __pycache__/
 data/raw/
+overnight/*.jsonl

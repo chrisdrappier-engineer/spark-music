@@ -1,0 +1,681 @@
+{
+ "rule": "safe = composer died before 1931; eu_only = died 1931-1955; scores from PDMX no_license_conflict + deduplicated subsets",
+ "pieces": {
+  "unknown": 47423,
+  "no": 10731,
+  "eu_only": 2012,
+  "safe": 13683,
+  "trad": 3505
+ },
+ "pdmx_tokens": {
+  "unknown": 39519072,
+  "no": 19568520,
+  "eu_only": 1827328,
+  "safe": 19677697,
+  "trad": 1093450
+ },
+ "piano_pieces": {
+  "unknown": 27102,
+  "no": 3909,
+  "eu_only": 1364,
+  "trad": 2833,
+  "safe": 6205
+ },
+ "piano_pdmx_tokens": {
+  "unknown": 10997728,
+  "no": 3991970,
+  "eu_only": 788991,
+  "trad": 602542,
+  "safe": 6084516
+ },
+ "top_composers": {
+  "eu_only": [
+   [
+    "Adam Geibel",
+    205
+   ],
+   [
+    "C. Austin Miles",
+    145
+   ],
+   [
+    "E. S. Lorenz",
+    111
+   ],
+   [
+    "Thoro Harris",
+    107
+   ],
+   [
+    "Ira B. Wilson",
+    95
+   ],
+   [
+    "Geo. C. Stebbins",
+    89
+   ],
+   [
+    "J. H. Fillmore",
+    60
+   ],
+   [
+    "James M. Black",
+    44
+   ],
+   [
+    "W. Stillman Martin",
+    39
+   ],
+   [
+    "George C. Stebbins",
+    35
+   ],
+   [
+    "J. M. Black",
+    32
+   ],
+   [
+    "Gustav Holst",
+    31
+   ],
+   [
+    "R. E. Winsett",
+    29
+   ],
+   [
+    "L. E. Jones",
+    29
+   ],
+   [
+    "Maurice Ravel",
+    28
+   ],
+   [
+    "Edmund S. Lorenz",
+    25
+   ],
+   [
+    "Grant Colfax Tullar",
+    24
+   ],
+   [
+    "P. P. Bilhorn",
+    22
+   ],
+   [
+    "Charlie D. Tillman",
+    16
+   ],
+   [
+    "Charles H. Gabriel",
+    15
+   ],
+   [
+    "Edward Elgar",
+    14
+   ],
+   [
+    "Grace Wilbur Conant",
+    14
+   ],
+   [
+    "Sergei Rachmaninoff",
+    13
+   ],
+   [
+    "Hugo Distler",
+    13
+   ],
+   [
+    "J. S. Fearis",
+    11
+   ],
+   [
+    "Louis Vierne",
+    11
+   ],
+   [
+    "C. Simper",
+    11
+   ],
+   [
+    "Charles Hutchinson Gabriel",
+    10
+   ],
+   [
+    "Richard Strauss",
+    9
+   ],
+   [
+    "Carlos Gardel",
+    9
+   ],
+   [
+    "George Gershwin",
+    8
+   ],
+   [
+    "Peter P. Bilhorn",
+    7
+   ],
+   [
+    "William J. Henry",
+    6
+   ],
+   [
+    "John Camidge",
+    6
+   ],
+   [
+    "edson 19 27",
+    6
+   ],
+   [
+    "Grant C. Tullar",
+    6
+   ],
+   [
+    "Charles Albert Tindley",
+    6
+   ],
+   [
+    "J. W. Van De Venter",
+    6
+   ],
+   [
+    "Kurt Weill",
+    6
+   ],
+   [
+    "Jehan ALAIN 1911-1940",
+    5
+   ]
+  ],
+  "safe": [
+   [
+    "William Marshall",
+    359
+   ],
+   [
+    "William J. Kirkpatrick",
+    344
+   ],
+   [
+    "Johann Sebastian Bach",
+    286
+   ],
+   [
+    "John R. Sweney",
+    255
+   ],
+   [
+    "J. S. Bach",
+    244
+   ],
+   [
+    "D. B. Towner",
+    192
+   ],
+   [
+    "Ludwig van Beethoven",
+    159
+   ],
+   [
+    "Robert Lowry",
+    147
+   ],
+   [
+    "W. H. Doane",
+    136
+   ],
+   [
+    "Mrs. C. H. Morris",
+    131
+   ],
+   [
+    "Charles Wesley",
+    117
+   ],
+   [
+    "Tielman Susato",
+    115
+   ],
+   [
+    "Benedetto Pallavicino",
+    112
+   ],
+   [
+    "Henry Purcell",
+    109
+   ],
+   [
+    "Wolfgang Amadeus Mozart",
+    103
+   ],
+   [
+    "John Dowland",
+    98
+   ],
+   [
+    "Ira D. Sankey",
+    91
+   ],
+   [
+    "Tiburtio Massaino",
+    90
+   ],
+   [
+    "Niel Gow",
+    84
+   ],
+   [
+    "Nathaniel Gow",
+    84
+   ],
+   [
+    "James McGranahan",
+    82
+   ],
+   [
+    "Johannes Brahms",
+    82
+   ],
+   [
+    "E. O. Excell",
+    82
+   ],
+   [
+    "Joseph Barnby",
+    75
+   ],
+   [
+    "Luca Marenzio",
+    74
+   ],
+   [
+    "Asa Hull",
+    68
+   ],
+   [
+    "J. H. Tenney",
+    68
+   ],
+   [
+    "Frank M. Davis",
+    65
+   ],
+   [
+    "Sigismondo d'India",
+    65
+   ],
+   [
+    "Francisco Valls (1665-1747)",
+    64
+   ],
+   [
+    "W. A. Ogden",
+    62
+   ],
+   [
+    "J.S. Bach",
+    62
+   ],
+   [
+    "Felix Mendelssohn",
+    60
+   ],
+   [
+    "Jan Tollius",
+    59
+   ],
+   [
+    "Orlando di Lasso",
+    57
+   ],
+   [
+    "Orlando Lasso",
+    57
+   ],
+   [
+    "Franz Schubert",
+    51
+   ],
+   [
+    "John Bacchus Dykes",
+    50
+   ],
+   [
+    "W. A. Mozart",
+    50
+   ],
+   [
+    "Arthur Sullivan",
+    50
+   ]
+  ],
+  "trad": [
+   [
+    "Trad.",
+    497
+   ],
+   [
+    "anon.",
+    477
+   ],
+   [
+    "Traditional",
+    391
+   ],
+   [
+    "Anonymous",
+    349
+   ],
+   [
+    "Trad",
+    302
+   ],
+   [
+    "Tradicional",
+    176
+   ],
+   [
+    "Unattributed",
+    103
+   ],
+   [
+    "trad",
+    94
+   ],
+   [
+    "trad.",
+    63
+   ],
+   [
+    "traditionell",
+    51
+   ],
+   [
+    "traditional",
+    46
+   ],
+   [
+    "Unknown",
+    38
+   ],
+   [
+    "Traditioneel",
+    33
+   ],
+   [
+    "Traditionnel",
+    31
+   ],
+   [
+    "(Anonim)",
+    29
+   ],
+   [
+    "Anonymous (Traditional)",
+    25
+   ],
+   [
+    "Anon.",
+    18
+   ],
+   [
+    "Traditional Irish",
+    16
+   ],
+   [
+    "Urheber unbekannt 1720 belegt",
+    16
+   ],
+   [
+    "Traditional?",
+    16
+   ],
+   [
+    "Anonymous (Gregorian chant)",
+    10
+   ],
+   [
+    "Anonyme",
+    8
+   ],
+   [
+    "Traditional.",
+    8
+   ],
+   [
+    "ANONIMO",
+    8
+   ],
+   [
+    "Traditional (Surenne)",
+    7
+   ],
+   [
+    "Folk Song",
+    7
+   ],
+   [
+    "trad. Scotland",
+    6
+   ],
+   [
+    "Volkslied",
+    6
+   ],
+   [
+    "The Traditional Tune Archive",
+    6
+   ],
+   [
+    "Volksweise",
+    6
+   ],
+   [
+    "Traditional Scottish",
+    6
+   ],
+   [
+    "mel. ludowa",
+    5
+   ],
+   [
+    "traditional dangdut indonese",
+    5
+   ],
+   [
+    "Traditional English",
+    5
+   ],
+   [
+    "Trad?",
+    5
+   ],
+   [
+    "Traditional Spiritual",
+    5
+   ],
+   [
+    "Trad Irish",
+    5
+   ],
+   [
+    "traditionnel",
+    5
+   ],
+   [
+    "trad Shetland",
+    4
+   ],
+   [
+    "unknown",
+    4
+   ]
+  ]
+ },
+ "top_rejected": [
+  [
+   "B. D. Ackley",
+   147
+  ],
+  [
+   "",
+   145
+  ],
+  [
+   "Thomas Clark",
+   123
+  ],
+  [
+   "Toby Fox",
+   119
+  ],
+  [
+   "Koji Kondo",
+   104
+  ],
+  [
+   "Transcribed by Simon Furey and Lewis Jones",
+   68
+  ],
+  [
+   "Carolan",
+   59
+  ],
+  [
+   "Composed by Toby Fox Arranged by Gonzalo Matus",
+   52
+  ],
+  [
+   "Composer",
+   52
+  ],
+  [
+   "Van Morrison",
+   42
+  ],
+  [
+   "James Brown",
+   36
+  ],
+  [
+   "Billie Eilish",
+   36
+  ],
+  [
+   "Joe Hisaishi",
+   33
+  ],
+  [
+   "Alan Menken",
+   31
+  ],
+  [
+   "Traditional Irish",
+   30
+  ],
+  [
+   "Nobuo Uematsu",
+   27
+  ],
+  [
+   "Hans Zimmer",
+   26
+  ],
+  [
+   "Ramin Djawadi",
+   25
+  ],
+  [
+   "Alan Silvestri",
+   24
+  ],
+  [
+   "Ed Sheeran",
+   22
+  ],
+  [
+   "Coldplay",
+   21
+  ],
+  [
+   "Danny Troob",
+   21
+  ],
+  [
+   "Junichi Masuda",
+   21
+  ],
+  [
+   "John Williams",
+   20
+  ],
+  [
+   "Imagine Dragons",
+   20
+  ],
+  [
+   "Yugo Kanno",
+   20
+  ],
+  [
+   "Ralph Vaughan Williams",
+   19
+  ],
+  [
+   "Michael Giacchino",
+   19
+  ],
+  [
+   "A. H. Ackley",
+   18
+  ],
+  [
+   "Lewis Capaldi",
+   18
+  ],
+  [
+   "Mariah Carey",
+   16
+  ],
+  [
+   "Pentatonix",
+   16
+  ],
+  [
+   "Astor Piazzolla",
+   15
+  ],
+  [
+   "Harumi Fujita & Yoko Shimomura",
+   15
+  ],
+  [
+   "Akira Senju",
+   15
+  ],
+  [
+   "Yoko Shimomura",
+   15
+  ],
+  [
+   "Béla BartókRevised and Arrangedby the Composer January 1945",
+   15
+  ],
+  [
+   "Lucky Chops",
+   15
+  ],
+  [
+   "Stevie Wonder",
+   15
+  ],
+  [
+   "Frank Sinatra",
+   15
+  ]
+ ]
+}
