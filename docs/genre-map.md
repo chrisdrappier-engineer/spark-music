@@ -10,12 +10,12 @@ bibliography for the whole dataset, not just two pilots.
   (a local copy is in `data/raw/papers/`, gitignored)
 - **What it doesn't contain:** the stage or trajectory each music went
   through. That's in the article itself (Tables 2–4, pp. 708–711), recorded
-  below.
+  below for all 60.
 
 ## Trajectories by music
 
-From Lena & Peterson (2008), *ASR* 73(5), Table 2 (p. 708) and Table 3
-(p. 710), read on JSTOR (stable 25472554). Facts only; the tables aren't
+From Lena & Peterson (2008), *ASR* 73(5), Table 2 (p. 708), Table 3
+(p. 710) and Table 4 (p. 711), read on JSTOR (stable 25472554). Facts only; the tables aren't
 reproduced. Ag = Avant-garde, S = Scene-based, I = Industry-based,
 T = Traditionalist.
 
@@ -37,9 +37,20 @@ T = Traditionalist.
 | SI (7) | Contemporary Christian, Conscious Rap, Contemporary Gospel, Humor Rap, Reggae, Soca, Tango |
 | ST, skipped I (3) | Chicago Polka, Cleveland Polka, Milwaukee Polka |
 
-**Industry origin (9 of 60, by subtraction).** Table 4 (pp. 710–711) not
-read yet. The text introduces Soul as the example and names Cool Jazz, Funk
-and New Jack Swing in the same passage; the rest are unconfirmed.
+**Industry origin (9 of 60).**
+
+| Stages reached | Musics |
+|---|---|
+| IST (6) | Cool Jazz, Funk, Movie Cowboy, New Jack Swing, Soul, Southern Gospel |
+| IS, no T yet (3) | Nashville Sound, Nu Metal, Outlaw Country |
+
+Most of these came from a few musicians pooling work with arrangers,
+producers and marketers. Six of the nine (Cool Jazz, Funk, New Jack Swing,
+Soul, Southern Gospel, Nu Metal) grew up at independent labels competing
+with the majors. The Nashville Sound was a by-product of an assembly-line
+studio system (late 1950s on, session players and staff songwriters).
+Outlaw Country was a mid-1970s reaction against it and later fed
+Avant-garde movements such as Alternative Country.
 
 Reasons the authors give for stopping short (paraphrased): the AgSI musics
 may still get a Traditionalist revival (often after a 5+ year gap), or their
@@ -49,11 +60,28 @@ by the racialized distribution system of the early 20th century. Most AgS
 musics kept a narrow appeal on purpose (death metal is the extreme case);
 Country Boogie and Hard Bop were absorbed into other genres.
 
+**A caution from the authors** (footnote 9, p. 712): AgSIT mirrors the
+story told in popular and retrospective histories, so it may be partly a
+reconstructed myth. They tried to offset this by relying on sources written
+close to the events. That's the same reason `reading-list.md` prefers
+accounts from the time.
+
+**Other facts from the conclusion** (pp. 712–714):
+- They say every sampled music went through a Scene phase. That conflicts
+  with Laurel Canyon, which Table 2 marks Avant-garde only (p. 709 says it
+  never formed a cohesive scene). Treat Laurel Canyon as the exception.
+- *Germinal* genres are a big break from what came before and spawn many
+  near variants: Bebop led to Hard Bop and Cool Jazz, Rock-n-Roll to
+  psychedelic and glam rock, Old-School Rap to Gangsta and booty rap.
+- Most of the 60 arose in the second half of the 20th century. The authors
+  say this may partly reflect thinner sources for earlier periods.
+
 **Counts differ from the book.** *Banding Together* (Princeton's free sample
 of chapter 1, https://assets.press.princeton.edu/chapters/s9617.pdf,
 pp. 24–25) gives 51 AgSIT (8 of them scene-first) and 9 IST, with ~58%
 incomplete. The article codes the same 60 as 40 Ag-origin, 11 Scene-origin
-and 9 Industry-origin; the book seems to group scene-first and incomplete
+and 9 Industry-origin (16 + 1 + 6 = 23 complete paths, so 37 of 60, about
+62%, are incomplete; the book's ~58% is close). The book seems to group scene-first and incomplete
 paths under AgSIT. Use the article's per-music rows: they're the only
 per-music labels we have.
 
@@ -78,13 +106,13 @@ genre.
 
 | Our label (source, songs) | Their musics it overlaps | Notes |
 |---|---|---|
-| Hip-Hop (Harmonix, 140) | Old School Rap, Conscious Rap, East Coast Gangsta Rap, West Coast Gangsta Rap, Humor Rap, New Jack Swing | Trajectories differ inside this label: Old School AgSIT; both Gangsta AgSI; Conscious and Humor SI. Mostly later, commercial tracks. Splitting them needs per-track info (release year, artist) via MusicBrainz IDs. |
+| Hip-Hop (Harmonix, 140) | Old School Rap, Conscious Rap, East Coast Gangsta Rap, West Coast Gangsta Rap, Humor Rap, New Jack Swing | Trajectories differ inside this label: Old School AgSIT; both Gangsta AgSI; Conscious and Humor SI; New Jack Swing IST (industry origin). Mostly later, commercial tracks. Splitting them needs per-track info (release year, artist) via MusicBrainz IDs. |
 | Dance/Electronic (Harmonix, 129) | House, Techno, Garage, Jungle, Disco | Electronic dance music took its forms from DJ practice, so compare with the early-scene accounts (e.g. *Last Night a DJ Saved My Life*). |
-| Country (Harmonix, 39) | Hillbilly, Honky Tonk, Western Swing, Nashville Sound, Outlaw Country, Alternative Country, Country Boogie, Movie Cowboy | Harmonix country is likely recent Nashville. |
+| Country (Harmonix, 39) | Hillbilly, Honky Tonk, Western Swing, Nashville Sound, Outlaw Country, Alternative Country, Country Boogie, Movie Cowboy | Harmonix country is likely recent Nashville. Every trajectory type appears here: Hillbilly, Honky Tonk and Western Swing are AgSIT; Alternative Country AgSI; Country Boogie AgS; Movie Cowboy IST; Nashville Sound and Outlaw Country IS. |
 | Rock (Harmonix, 36) | Rock-n-Roll, Rockabilly, Psychedelic Rock, Punk Rock, Folk Rock, Laurel Canyon | Wide stream. |
 | Alternative (Harmonix, 33) | Grunge Rock, Punk Rock (and the indie underground) | "Alternative" was itself an industry label of the early 1990s. |
-| Metal (Harmonix, 32) | Heavy Metal, Thrash Metal, Death Metal, Black Metal, Grindcore, Nu Metal | |
-| R&B (Harmonix, 25) | Soul, Funk, New Jack Swing | |
+| Metal (Harmonix, 32) | Heavy Metal, Thrash Metal, Death Metal, Black Metal, Grindcore, Nu Metal | Heavy AgSIT; Thrash AgSI; Death, Black and Grindcore AgS; Nu Metal IS (industry origin). |
+| R&B (Harmonix, 25) | Soul, Funk, New Jack Swing | All three IST: industry origin, often at independent labels. |
 | Funk/Disco (Harmonix, 14) | Funk, Disco | |
 | Grunge (Harmonix, 6) | Grunge Rock | One-to-one, but only 6 tracks. AgSI: never reached Traditionalist. |
 | Blues (Harmonix 2; SALAMI some) | Delta Blues, Urban Blues, Jump Blues | |
@@ -105,8 +133,7 @@ still have sources, just no form statistics to compare against.
 
 ## How to use this
 
-1. **Stage labels.** Done for 51 of 60 (above). Still need Table 4 (the 9
-   Industry-origin musics).
+1. **Stage labels.** Done for all 60 (above).
 2. **Prioritize** by data: rap musics, electronic dance musics, metal
    musics, grunge, then jazz.
 3. **Per music:** start with the supplement's prime sources (often
