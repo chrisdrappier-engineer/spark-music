@@ -1,0 +1,7913 @@
+{
+ "_about": "Aggregate song-form statistics. Labels are normalised across sources; 'bars' are histograms of section length in bars (33 = 33 or more); 'seconds' are [p25, median, p75]; transitions count label -> next label with ^ = start and $ = end; patterns (consecutive repeats collapsed) are listed only when shared by >= 5 songs. See ATTRIBUTION.md.",
+ "sources": {
+  "billboard": {
+   "all": {
+    "songs": 742,
+    "sections_per_song": [
+     7.0,
+     9.0,
+     11.0
+    ],
+    "seconds_per_song": [
+     165.8,
+     207.7,
+     244.8
+    ],
+    "labels": {
+     "verse": {
+      "share_of_songs": 0.964,
+      "mean_count_when_present": 2.9,
+      "seconds": [
+       17.4,
+       24.7,
+       32.2
+      ],
+      "bars": {
+       "1": 3,
+       "2": 6,
+       "3": 4,
+       "4": 48,
+       "5": 11,
+       "6": 44,
+       "7": 34,
+       "8": 607,
+       "9": 84,
+       "10": 77,
+       "11": 27,
+       "12": 185,
+       "13": 17,
+       "14": 49,
+       "15": 21,
+       "16": 576,
+       "17": 48,
+       "18": 38,
+       "19": 16,
+       "20": 32,
+       "21": 2,
+       "22": 14,
+       "23": 8,
+       "24": 43,
+       "25": 8,
+       "26": 7,
+       "27": 3,
+       "28": 17,
+       "30": 3,
+       "32": 9,
+       "33": 20
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.929,
+      "mean_count_when_present": 1.05,
+      "seconds": [
+       8.4,
+       13.1,
+       18.0
+      ],
+      "bars": {
+       "1": 27,
+       "2": 71,
+       "3": 18,
+       "4": 217,
+       "5": 29,
+       "6": 40,
+       "7": 14,
+       "8": 154,
+       "9": 24,
+       "10": 25,
+       "11": 7,
+       "12": 22,
+       "13": 5,
+       "14": 6,
+       "15": 2,
+       "16": 24,
+       "17": 1,
+       "18": 5,
+       "19": 2,
+       "20": 7,
+       "21": 2,
+       "22": 4,
+       "23": 1,
+       "24": 5,
+       "32": 3,
+       "33": 1
+      }
+     },
+     "chorus": {
+      "share_of_songs": 0.832,
+      "mean_count_when_present": 3.3,
+      "seconds": [
+       15.0,
+       19.0,
+       27.2
+      ],
+      "bars": {
+       "1": 1,
+       "2": 41,
+       "3": 20,
+       "4": 133,
+       "5": 30,
+       "6": 88,
+       "7": 79,
+       "8": 743,
+       "9": 95,
+       "10": 98,
+       "11": 31,
+       "12": 159,
+       "13": 28,
+       "14": 38,
+       "15": 27,
+       "16": 253,
+       "17": 30,
+       "18": 36,
+       "19": 2,
+       "20": 19,
+       "21": 7,
+       "22": 11,
+       "23": 5,
+       "24": 16,
+       "25": 3,
+       "26": 5,
+       "28": 7,
+       "30": 2,
+       "32": 8,
+       "33": 15
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.488,
+      "mean_count_when_present": 1.06,
+      "seconds": [
+       17.8,
+       28.8,
+       44.7
+      ],
+      "bars": {
+       "1": 5,
+       "2": 10,
+       "3": 8,
+       "4": 33,
+       "5": 15,
+       "6": 16,
+       "7": 8,
+       "8": 52,
+       "9": 16,
+       "10": 15,
+       "11": 6,
+       "12": 29,
+       "13": 5,
+       "14": 6,
+       "15": 4,
+       "16": 36,
+       "17": 1,
+       "18": 2,
+       "19": 2,
+       "20": 25,
+       "21": 5,
+       "22": 8,
+       "23": 3,
+       "24": 13,
+       "25": 4,
+       "26": 1,
+       "28": 9,
+       "29": 3,
+       "32": 11,
+       "33": 27
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.377,
+      "mean_count_when_present": 1.62,
+      "seconds": [
+       8.9,
+       15.1,
+       22.9
+      ],
+      "bars": {
+       "1": 6,
+       "2": 34,
+       "3": 11,
+       "4": 110,
+       "5": 10,
+       "6": 12,
+       "7": 12,
+       "8": 127,
+       "9": 12,
+       "10": 9,
+       "11": 3,
+       "12": 23,
+       "13": 4,
+       "14": 8,
+       "15": 2,
+       "16": 37,
+       "17": 1,
+       "18": 4,
+       "19": 2,
+       "20": 3,
+       "22": 6,
+       "24": 2,
+       "26": 1,
+       "28": 2,
+       "30": 1,
+       "32": 2,
+       "33": 8
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.368,
+      "mean_count_when_present": 1.37,
+      "seconds": [
+       14.0,
+       17.9,
+       26.3
+      ],
+      "bars": {
+       "2": 9,
+       "3": 4,
+       "4": 24,
+       "5": 7,
+       "6": 14,
+       "7": 14,
+       "8": 161,
+       "9": 30,
+       "10": 8,
+       "11": 2,
+       "12": 13,
+       "13": 6,
+       "14": 10,
+       "15": 6,
+       "16": 41,
+       "17": 3,
+       "18": 6,
+       "20": 6,
+       "22": 1,
+       "23": 1,
+       "24": 2,
+       "25": 1,
+       "32": 1,
+       "33": 2
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.354,
+      "mean_count_when_present": 1.37,
+      "seconds": [
+       15.5,
+       21.3,
+       30.9
+      ],
+      "bars": {
+       "2": 6,
+       "3": 1,
+       "4": 22,
+       "5": 4,
+       "6": 7,
+       "7": 12,
+       "8": 108,
+       "9": 16,
+       "10": 12,
+       "11": 6,
+       "12": 25,
+       "14": 9,
+       "15": 5,
+       "16": 55,
+       "17": 6,
+       "18": 9,
+       "19": 4,
+       "20": 8,
+       "22": 1,
+       "23": 2,
+       "24": 7,
+       "26": 2,
+       "27": 1,
+       "28": 5,
+       "30": 3,
+       "31": 1,
+       "32": 8,
+       "33": 14
+      }
+     },
+     "transition": {
+      "share_of_songs": 0.236,
+      "mean_count_when_present": 2.11,
+      "seconds": [
+       4.6,
+       7.3,
+       9.6
+      ],
+      "bars": {
+       "1": 19,
+       "2": 108,
+       "3": 8,
+       "4": 156,
+       "5": 7,
+       "6": 8,
+       "8": 44,
+       "9": 2,
+       "10": 7,
+       "12": 3,
+       "14": 2,
+       "16": 3,
+       "20": 1
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.158,
+      "mean_count_when_present": 2.49,
+      "seconds": [
+       9.6,
+       13.8,
+       17.1
+      ],
+      "bars": {
+       "1": 3,
+       "2": 11,
+       "3": 2,
+       "4": 80,
+       "5": 16,
+       "6": 27,
+       "7": 5,
+       "8": 100,
+       "9": 9,
+       "10": 9,
+       "11": 4,
+       "12": 13,
+       "14": 3,
+       "16": 4,
+       "22": 1,
+       "24": 1
+      }
+     },
+     "other": {
+      "share_of_songs": 0.012,
+      "mean_count_when_present": 1.22,
+      "seconds": [
+       13.2,
+       29.6,
+       53.8
+      ],
+      "bars": {
+       "2": 1,
+       "4": 1,
+       "6": 1,
+       "7": 2,
+       "12": 2,
+       "14": 2,
+       "17": 1,
+       "33": 1
+      }
+     },
+     "theme": {
+      "share_of_songs": 0.004,
+      "mean_count_when_present": 4,
+      "seconds": [
+       31.6,
+       37.0,
+       39.8
+      ],
+      "bars": {
+       "12": 5,
+       "15": 1,
+       "16": 5,
+       "17": 1
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 688,
+      "verse": 27,
+      "chorus": 20,
+      "transition": 5,
+      "instrumental": 1,
+      "solo": 1
+     },
+     "intro": {
+      "verse": 537,
+      "chorus": 90,
+      "instrumental": 38,
+      "intro": 27,
+      "transition": 16,
+      "solo": 5,
+      "theme": 3,
+      "prechorus": 2,
+      "$": 1,
+      "other": 1,
+      "bridge": 1
+     },
+     "verse": {
+      "chorus": 1057,
+      "verse": 325,
+      "prechorus": 230,
+      "bridge": 104,
+      "transition": 85,
+      "$": 83,
+      "instrumental": 69,
+      "solo": 64,
+      "outro": 52,
+      "other": 1
+     },
+     "instrumental": {
+      "verse": 205,
+      "chorus": 84,
+      "solo": 38,
+      "outro": 30,
+      "bridge": 24,
+      "instrumental": 20,
+      "transition": 20,
+      "$": 18,
+      "prechorus": 11,
+      "intro": 3,
+      "theme": 1
+     },
+     "transition": {
+      "verse": 213,
+      "chorus": 43,
+      "bridge": 31,
+      "solo": 29,
+      "outro": 20,
+      "instrumental": 14,
+      "prechorus": 12,
+      "$": 3,
+      "intro": 2,
+      "other": 1,
+      "transition": 1
+     },
+     "chorus": {
+      "verse": 519,
+      "chorus": 264,
+      "instrumental": 241,
+      "$": 233,
+      "outro": 223,
+      "transition": 210,
+      "bridge": 181,
+      "solo": 145,
+      "prechorus": 11,
+      "other": 6,
+      "intro": 1
+     },
+     "bridge": {
+      "chorus": 136,
+      "verse": 118,
+      "instrumental": 41,
+      "solo": 39,
+      "outro": 14,
+      "transition": 12,
+      "bridge": 5,
+      "$": 4,
+      "prechorus": 4
+     },
+     "solo": {
+      "verse": 112,
+      "chorus": 83,
+      "$": 36,
+      "solo": 35,
+      "bridge": 24,
+      "instrumental": 23,
+      "outro": 17,
+      "prechorus": 16,
+      "transition": 14
+     },
+     "outro": {
+      "$": 361,
+      "outro": 17,
+      "instrumental": 2,
+      "transition": 1,
+      "chorus": 1
+     },
+     "prechorus": {
+      "chorus": 255,
+      "verse": 12,
+      "prechorus": 5,
+      "transition": 5,
+      "instrumental": 4,
+      "bridge": 3,
+      "outro": 3,
+      "$": 2,
+      "solo": 2
+     },
+     "theme": {
+      "theme": 8,
+      "$": 1,
+      "instrumental": 1,
+      "outro": 1,
+      "verse": 1
+     },
+     "other": {
+      "outro": 5,
+      "other": 2,
+      "solo": 2,
+      "chorus": 1,
+      "verse": 1
+     }
+    },
+    "patterns": {
+     "intro verse": 19,
+     "intro verse chorus verse chorus": 17,
+     "intro verse bridge verse": 13,
+     "intro verse chorus verse chorus outro": 12,
+     "intro verse chorus verse chorus bridge verse chorus outro": 8,
+     "intro verse solo verse": 6,
+     "intro verse chorus verse chorus bridge verse chorus": 6,
+     "intro verse chorus verse chorus verse chorus outro": 6,
+     "intro verse chorus verse chorus instrumental chorus": 6,
+     "intro verse chorus instrumental verse chorus outro": 5,
+     "intro verse chorus transition verse chorus outro": 5,
+     "intro verse solo verse outro": 5,
+     "intro verse bridge verse bridge verse": 5,
+     "intro verse chorus instrumental verse chorus": 5,
+     "intro verse chorus verse chorus solo chorus outro": 5,
+     "intro verse chorus verse chorus verse chorus": 5,
+     "intro chorus verse chorus verse chorus": 5
+    }
+   },
+   "decade:1950s": {
+    "songs": 21,
+    "sections_per_song": [
+     6.0,
+     7,
+     9.0
+    ],
+    "seconds_per_song": [
+     140.9,
+     151.9,
+     164.1
+    ],
+    "labels": {
+     "verse": {
+      "share_of_songs": 0.905,
+      "mean_count_when_present": 3.37,
+      "seconds": [
+       16.6,
+       19.1,
+       33.0
+      ],
+      "bars": {
+       "8": 25,
+       "9": 1,
+       "10": 3,
+       "11": 1,
+       "12": 17,
+       "13": 1,
+       "16": 12,
+       "17": 1,
+       "20": 1,
+       "33": 2
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.857,
+      "mean_count_when_present": 1,
+      "seconds": [
+       4.5,
+       6.5,
+       12.0
+      ],
+      "bars": {
+       "1": 3,
+       "2": 3,
+       "3": 1,
+       "4": 6,
+       "5": 1,
+       "7": 1,
+       "8": 3
+      }
+     },
+     "chorus": {
+      "share_of_songs": 0.571,
+      "mean_count_when_present": 3,
+      "seconds": [
+       13.6,
+       21.4,
+       27.8
+      ],
+      "bars": {
+       "5": 4,
+       "8": 10,
+       "9": 2,
+       "10": 4,
+       "11": 1,
+       "12": 4,
+       "13": 1,
+       "14": 2,
+       "16": 7,
+       "21": 1
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.381,
+      "mean_count_when_present": 1.75,
+      "seconds": [
+       13.5,
+       15.4,
+       24.5
+      ],
+      "bars": {
+       "8": 8,
+       "9": 2,
+       "12": 1,
+       "16": 3
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.238,
+      "mean_count_when_present": 1,
+      "seconds": [
+       7.7,
+       10.2,
+       16.3
+      ],
+      "bars": {
+       "4": 3,
+       "7": 1,
+       "12": 1
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.19,
+      "mean_count_when_present": 1.75,
+      "seconds": [
+       7.0,
+       7.7,
+       26.3
+      ],
+      "bars": {
+       "4": 2,
+       "8": 2,
+       "12": 1,
+       "16": 1,
+       "20": 1
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.19,
+      "mean_count_when_present": 1.5,
+      "seconds": [
+       16.8,
+       20.2,
+       31.1
+      ],
+      "bars": {
+       "8": 2,
+       "12": 3,
+       "16": 1
+      }
+     },
+     "theme": {
+      "share_of_songs": 0.048,
+      "mean_count_when_present": 4,
+      "seconds": [
+       36.9,
+       37.0,
+       37.1
+      ],
+      "bars": {
+       "12": 4
+      }
+     },
+     "transition": {
+      "share_of_songs": 0.048,
+      "mean_count_when_present": 4,
+      "seconds": [
+       3.3,
+       3.4,
+       5.9
+      ],
+      "bars": {
+       "2": 3,
+       "4": 1
+      }
+     },
+     "other": {
+      "share_of_songs": 0.048,
+      "mean_count_when_present": 1,
+      "seconds": [
+       2.3,
+       2.3,
+       2.3
+      ],
+      "bars": {
+       "2": 1
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 18,
+      "verse": 2,
+      "chorus": 1
+     },
+     "intro": {
+      "verse": 13,
+      "chorus": 4,
+      "theme": 1
+     },
+     "verse": {
+      "chorus": 23,
+      "verse": 16,
+      "$": 8,
+      "bridge": 6,
+      "solo": 5,
+      "transition": 3,
+      "instrumental": 2,
+      "outro": 1
+     },
+     "chorus": {
+      "verse": 15,
+      "bridge": 6,
+      "$": 6,
+      "outro": 3,
+      "instrumental": 2,
+      "transition": 1,
+      "chorus": 1,
+      "solo": 1,
+      "other": 1
+     },
+     "instrumental": {
+      "verse": 5,
+      "chorus": 1,
+      "$": 1
+     },
+     "outro": {
+      "$": 5
+     },
+     "bridge": {
+      "verse": 6,
+      "chorus": 4,
+      "instrumental": 3,
+      "outro": 1
+     },
+     "theme": {
+      "theme": 3,
+      "verse": 1
+     },
+     "transition": {
+      "verse": 2,
+      "chorus": 2
+     },
+     "solo": {
+      "verse": 3,
+      "bridge": 2,
+      "$": 1
+     },
+     "other": {
+      "verse": 1
+     }
+    },
+    "patterns": {}
+   },
+   "decade:1960s": {
+    "songs": 216,
+    "sections_per_song": [
+     6.0,
+     8.0,
+     10.0
+    ],
+    "seconds_per_song": [
+     144.8,
+     161.3,
+     180.4
+    ],
+    "labels": {
+     "verse": {
+      "share_of_songs": 0.926,
+      "mean_count_when_present": 3.04,
+      "seconds": [
+       16.3,
+       23.8,
+       31.2
+      ],
+      "bars": {
+       "4": 19,
+       "5": 3,
+       "6": 10,
+       "7": 2,
+       "8": 169,
+       "9": 21,
+       "10": 21,
+       "11": 8,
+       "12": 67,
+       "13": 3,
+       "14": 8,
+       "15": 3,
+       "16": 189,
+       "17": 14,
+       "18": 8,
+       "19": 5,
+       "20": 9,
+       "21": 2,
+       "22": 4,
+       "23": 3,
+       "24": 14,
+       "25": 6,
+       "26": 1,
+       "28": 9,
+       "30": 3,
+       "32": 1,
+       "33": 4
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.898,
+      "mean_count_when_present": 1.02,
+      "seconds": [
+       7.1,
+       9.9,
+       14.5
+      ],
+      "bars": {
+       "1": 9,
+       "2": 25,
+       "3": 6,
+       "4": 80,
+       "5": 11,
+       "6": 17,
+       "7": 2,
+       "8": 32,
+       "9": 4,
+       "10": 2,
+       "12": 2,
+       "13": 1,
+       "16": 3,
+       "18": 1,
+       "22": 1,
+       "24": 1
+      }
+     },
+     "chorus": {
+      "share_of_songs": 0.704,
+      "mean_count_when_present": 3.15,
+      "seconds": [
+       13.7,
+       16.7,
+       24.1
+      ],
+      "bars": {
+       "2": 7,
+       "3": 1,
+       "4": 47,
+       "5": 4,
+       "6": 33,
+       "7": 21,
+       "8": 171,
+       "9": 14,
+       "10": 14,
+       "11": 6,
+       "12": 51,
+       "13": 15,
+       "14": 9,
+       "15": 4,
+       "16": 58,
+       "17": 8,
+       "18": 8,
+       "22": 4,
+       "23": 2,
+       "24": 1,
+       "25": 1
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.463,
+      "mean_count_when_present": 1.01,
+      "seconds": [
+       13.1,
+       19.7,
+       28.8
+      ],
+      "bars": {
+       "1": 1,
+       "2": 5,
+       "3": 2,
+       "4": 17,
+       "5": 6,
+       "6": 6,
+       "7": 3,
+       "8": 17,
+       "9": 3,
+       "10": 6,
+       "11": 2,
+       "12": 7,
+       "13": 1,
+       "14": 1,
+       "16": 9,
+       "19": 1,
+       "20": 6,
+       "22": 1,
+       "23": 1,
+       "24": 2,
+       "25": 1,
+       "28": 1,
+       "32": 1,
+       "33": 1
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.361,
+      "mean_count_when_present": 1.35,
+      "seconds": [
+       13.0,
+       15.9,
+       26.0
+      ],
+      "bars": {
+       "3": 3,
+       "4": 8,
+       "5": 2,
+       "6": 1,
+       "7": 1,
+       "8": 60,
+       "9": 8,
+       "12": 2,
+       "13": 2,
+       "14": 5,
+       "15": 1,
+       "16": 11,
+       "17": 1
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.287,
+      "mean_count_when_present": 1.48,
+      "seconds": [
+       8.8,
+       15.5,
+       20.7
+      ],
+      "bars": {
+       "1": 2,
+       "2": 5,
+       "3": 3,
+       "4": 24,
+       "5": 1,
+       "6": 4,
+       "7": 4,
+       "8": 21,
+       "9": 2,
+       "11": 1,
+       "12": 7,
+       "14": 4,
+       "16": 8,
+       "18": 1,
+       "20": 1,
+       "22": 2,
+       "28": 2
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.278,
+      "mean_count_when_present": 1.3,
+      "seconds": [
+       12.8,
+       18.5,
+       29.0
+      ],
+      "bars": {
+       "4": 8,
+       "5": 1,
+       "7": 3,
+       "8": 25,
+       "9": 3,
+       "10": 3,
+       "11": 1,
+       "12": 8,
+       "14": 2,
+       "15": 1,
+       "16": 6,
+       "17": 2,
+       "18": 3,
+       "20": 1,
+       "22": 1,
+       "23": 1,
+       "24": 2,
+       "27": 1,
+       "30": 1,
+       "32": 1,
+       "33": 4
+      }
+     },
+     "transition": {
+      "share_of_songs": 0.167,
+      "mean_count_when_present": 2.36,
+      "seconds": [
+       3.8,
+       5.3,
+       7.4
+      ],
+      "bars": {
+       "1": 4,
+       "2": 24,
+       "3": 3,
+       "4": 44,
+       "5": 3,
+       "8": 4,
+       "10": 1,
+       "14": 1
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.074,
+      "mean_count_when_present": 2.5,
+      "seconds": [
+       7.6,
+       10.9,
+       13.9
+      ],
+      "bars": {
+       "1": 1,
+       "4": 15,
+       "5": 2,
+       "6": 6,
+       "8": 14,
+       "12": 2
+      }
+     },
+     "theme": {
+      "share_of_songs": 0.009,
+      "mean_count_when_present": 4,
+      "seconds": [
+       31.3,
+       35.7,
+       40.1
+      ],
+      "bars": {
+       "12": 1,
+       "15": 1,
+       "16": 5,
+       "17": 1
+      }
+     },
+     "other": {
+      "share_of_songs": 0.005,
+      "mean_count_when_present": 3,
+      "seconds": [
+       29.6,
+       29.6,
+       53.8
+      ],
+      "bars": {
+       "12": 2,
+       "17": 1
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 194,
+      "verse": 10,
+      "chorus": 10,
+      "transition": 1,
+      "instrumental": 1
+     },
+     "intro": {
+      "verse": 151,
+      "chorus": 32,
+      "transition": 3,
+      "instrumental": 3,
+      "intro": 3,
+      "theme": 2,
+      "solo": 2,
+      "$": 1,
+      "other": 1
+     },
+     "verse": {
+      "chorus": 261,
+      "verse": 139,
+      "$": 43,
+      "bridge": 38,
+      "prechorus": 33,
+      "solo": 28,
+      "instrumental": 24,
+      "transition": 22,
+      "outro": 21
+     },
+     "instrumental": {
+      "verse": 42,
+      "chorus": 18,
+      "$": 5,
+      "solo": 5,
+      "outro": 5,
+      "instrumental": 5,
+      "transition": 5,
+      "bridge": 3,
+      "prechorus": 2,
+      "theme": 1,
+      "intro": 1
+     },
+     "transition": {
+      "verse": 53,
+      "chorus": 7,
+      "outro": 7,
+      "bridge": 7,
+      "instrumental": 4,
+      "solo": 4,
+      "prechorus": 3
+     },
+     "chorus": {
+      "verse": 134,
+      "outro": 59,
+      "$": 57,
+      "chorus": 55,
+      "bridge": 51,
+      "transition": 48,
+      "instrumental": 46,
+      "solo": 27,
+      "prechorus": 2
+     },
+     "bridge": {
+      "verse": 48,
+      "chorus": 42,
+      "solo": 7,
+      "transition": 4,
+      "instrumental": 2,
+      "outro": 1,
+      "$": 1
+     },
+     "solo": {
+      "verse": 31,
+      "chorus": 16,
+      "$": 9,
+      "bridge": 6,
+      "outro": 6,
+      "instrumental": 5,
+      "solo": 4,
+      "transition": 1
+     },
+     "outro": {
+      "$": 99,
+      "outro": 1,
+      "transition": 1
+     },
+     "prechorus": {
+      "chorus": 38,
+      "instrumental": 1,
+      "verse": 1
+     },
+     "theme": {
+      "theme": 5,
+      "$": 1,
+      "instrumental": 1,
+      "outro": 1
+     },
+     "other": {
+      "other": 2,
+      "solo": 1
+     }
+    },
+    "patterns": {
+     "intro verse": 11,
+     "intro verse bridge verse": 11,
+     "intro verse chorus verse chorus": 6
+    }
+   },
+   "decade:1970s": {
+    "songs": 260,
+    "sections_per_song": [
+     7.0,
+     9.0,
+     11.0
+    ],
+    "seconds_per_song": [
+     179.8,
+     214.5,
+     244.6
+    ],
+    "labels": {
+     "verse": {
+      "share_of_songs": 0.965,
+      "mean_count_when_present": 2.88,
+      "seconds": [
+       17.8,
+       25.7,
+       32.9
+      ],
+      "bars": {
+       "2": 6,
+       "3": 3,
+       "4": 14,
+       "5": 2,
+       "6": 11,
+       "7": 18,
+       "8": 214,
+       "9": 36,
+       "10": 28,
+       "11": 16,
+       "12": 55,
+       "13": 4,
+       "14": 22,
+       "15": 6,
+       "16": 193,
+       "17": 10,
+       "18": 21,
+       "19": 3,
+       "20": 11,
+       "22": 9,
+       "23": 1,
+       "24": 14,
+       "26": 5,
+       "27": 3,
+       "28": 1,
+       "32": 6,
+       "33": 11
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.935,
+      "mean_count_when_present": 1.05,
+      "seconds": [
+       9.3,
+       14.5,
+       18.8
+      ],
+      "bars": {
+       "1": 11,
+       "2": 25,
+       "3": 4,
+       "4": 65,
+       "5": 12,
+       "6": 15,
+       "7": 3,
+       "8": 62,
+       "9": 7,
+       "10": 9,
+       "11": 6,
+       "12": 11,
+       "13": 2,
+       "14": 3,
+       "16": 9,
+       "19": 1,
+       "20": 2,
+       "21": 1,
+       "22": 2,
+       "24": 1,
+       "32": 1
+      }
+     },
+     "chorus": {
+      "share_of_songs": 0.858,
+      "mean_count_when_present": 3.23,
+      "seconds": [
+       15.6,
+       19.7,
+       27.9
+      ],
+      "bars": {
+       "1": 1,
+       "2": 16,
+       "3": 12,
+       "4": 45,
+       "5": 6,
+       "6": 20,
+       "7": 20,
+       "8": 263,
+       "9": 44,
+       "10": 47,
+       "11": 10,
+       "12": 60,
+       "13": 7,
+       "14": 11,
+       "15": 9,
+       "16": 79,
+       "17": 7,
+       "18": 12,
+       "19": 1,
+       "20": 10,
+       "21": 6,
+       "22": 4,
+       "23": 3,
+       "24": 9,
+       "25": 1,
+       "26": 4,
+       "28": 3,
+       "30": 1,
+       "32": 3,
+       "33": 7
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.512,
+      "mean_count_when_present": 1.08,
+      "seconds": [
+       21.5,
+       33.0,
+       49.8
+      ],
+      "bars": {
+       "1": 3,
+       "2": 2,
+       "3": 3,
+       "4": 8,
+       "5": 2,
+       "6": 6,
+       "7": 2,
+       "8": 24,
+       "9": 6,
+       "10": 7,
+       "11": 1,
+       "12": 11,
+       "13": 4,
+       "14": 2,
+       "15": 2,
+       "16": 12,
+       "17": 1,
+       "18": 2,
+       "20": 6,
+       "21": 4,
+       "22": 3,
+       "23": 1,
+       "24": 4,
+       "25": 1,
+       "28": 3,
+       "29": 2,
+       "32": 5,
+       "33": 14
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.35,
+      "mean_count_when_present": 1.57,
+      "seconds": [
+       8.9,
+       15.0,
+       23.8
+      ],
+      "bars": {
+       "2": 9,
+       "3": 4,
+       "4": 36,
+       "5": 5,
+       "6": 3,
+       "7": 6,
+       "8": 40,
+       "9": 3,
+       "10": 4,
+       "11": 1,
+       "12": 9,
+       "13": 2,
+       "14": 2,
+       "15": 2,
+       "16": 5,
+       "17": 1,
+       "18": 1,
+       "19": 1,
+       "22": 2,
+       "32": 1,
+       "33": 4
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.346,
+      "mean_count_when_present": 1.41,
+      "seconds": [
+       16.6,
+       25.5,
+       35.4
+      ],
+      "bars": {
+       "2": 4,
+       "4": 6,
+       "5": 2,
+       "6": 3,
+       "7": 2,
+       "8": 34,
+       "9": 4,
+       "10": 5,
+       "11": 3,
+       "12": 5,
+       "14": 5,
+       "15": 2,
+       "16": 23,
+       "17": 2,
+       "18": 1,
+       "19": 4,
+       "20": 4,
+       "24": 2,
+       "26": 1,
+       "28": 2,
+       "30": 2,
+       "31": 1,
+       "32": 5,
+       "33": 5
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.296,
+      "mean_count_when_present": 1.39,
+      "seconds": [
+       13.7,
+       18.6,
+       25.7
+      ],
+      "bars": {
+       "2": 6,
+       "3": 1,
+       "4": 11,
+       "5": 2,
+       "6": 5,
+       "7": 4,
+       "8": 36,
+       "9": 9,
+       "10": 5,
+       "11": 1,
+       "12": 5,
+       "13": 1,
+       "14": 2,
+       "15": 2,
+       "16": 11,
+       "17": 1,
+       "18": 2,
+       "22": 1,
+       "33": 2
+      }
+     },
+     "transition": {
+      "share_of_songs": 0.246,
+      "mean_count_when_present": 1.83,
+      "seconds": [
+       4.3,
+       7.5,
+       11.3
+      ],
+      "bars": {
+       "1": 8,
+       "2": 39,
+       "3": 2,
+       "4": 41,
+       "5": 2,
+       "6": 3,
+       "8": 15,
+       "9": 2,
+       "10": 1,
+       "12": 1,
+       "14": 1,
+       "16": 2
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.135,
+      "mean_count_when_present": 2.29,
+      "seconds": [
+       8.8,
+       14.2,
+       19.2
+      ],
+      "bars": {
+       "1": 2,
+       "2": 5,
+       "4": 22,
+       "5": 4,
+       "6": 5,
+       "7": 3,
+       "8": 23,
+       "9": 3,
+       "10": 2,
+       "11": 1,
+       "12": 5,
+       "16": 2
+      }
+     },
+     "other": {
+      "share_of_songs": 0.008,
+      "mean_count_when_present": 1,
+      "seconds": [
+       0.8,
+       28.8,
+       56.8
+      ],
+      "bars": {
+       "4": 1,
+       "33": 1
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 243,
+      "verse": 9,
+      "chorus": 6,
+      "transition": 2
+     },
+     "intro": {
+      "verse": 192,
+      "chorus": 34,
+      "instrumental": 11,
+      "intro": 10,
+      "transition": 5,
+      "prechorus": 1,
+      "bridge": 1
+     },
+     "verse": {
+      "chorus": 399,
+      "verse": 111,
+      "prechorus": 68,
+      "transition": 32,
+      "bridge": 28,
+      "instrumental": 24,
+      "outro": 22,
+      "solo": 21,
+      "$": 17,
+      "other": 1
+     },
+     "prechorus": {
+      "chorus": 69,
+      "prechorus": 2,
+      "$": 2,
+      "instrumental": 2,
+      "verse": 2,
+      "bridge": 1,
+      "outro": 1,
+      "solo": 1
+     },
+     "chorus": {
+      "verse": 201,
+      "chorus": 96,
+      "$": 90,
+      "outro": 88,
+      "instrumental": 77,
+      "transition": 64,
+      "solo": 55,
+      "bridge": 47,
+      "prechorus": 3
+     },
+     "bridge": {
+      "chorus": 37,
+      "verse": 32,
+      "instrumental": 14,
+      "solo": 12,
+      "outro": 4,
+      "transition": 4,
+      "bridge": 2,
+      "$": 2
+     },
+     "outro": {
+      "$": 133,
+      "outro": 8,
+      "chorus": 1,
+      "instrumental": 1
+     },
+     "solo": {
+      "verse": 43,
+      "chorus": 32,
+      "solo": 16,
+      "$": 11,
+      "instrumental": 8,
+      "bridge": 7,
+      "outro": 4,
+      "transition": 4,
+      "prechorus": 2
+     },
+     "instrumental": {
+      "verse": 58,
+      "chorus": 34,
+      "solo": 13,
+      "outro": 11,
+      "bridge": 9,
+      "transition": 6,
+      "instrumental": 5,
+      "$": 4,
+      "prechorus": 2,
+      "intro": 1
+     },
+     "transition": {
+      "verse": 75,
+      "chorus": 13,
+      "bridge": 12,
+      "solo": 8,
+      "outro": 4,
+      "prechorus": 2,
+      "instrumental": 1,
+      "other": 1,
+      "$": 1
+     },
+     "other": {
+      "outro": 1,
+      "solo": 1
+     }
+    },
+    "patterns": {
+     "intro verse chorus verse chorus": 10,
+     "intro verse chorus verse chorus outro": 9,
+     "intro verse": 5
+    }
+   },
+   "decade:1980s": {
+    "songs": 214,
+    "sections_per_song": [
+     9.0,
+     11.0,
+     13.0
+    ],
+    "seconds_per_song": [
+     212.6,
+     238.8,
+     270.2
+    ],
+    "labels": {
+     "verse": {
+      "share_of_songs": 1.0,
+      "mean_count_when_present": 2.72,
+      "seconds": [
+       17.8,
+       24.7,
+       31.7
+      ],
+      "bars": {
+       "1": 3,
+       "4": 13,
+       "5": 2,
+       "6": 23,
+       "7": 12,
+       "8": 177,
+       "9": 25,
+       "10": 23,
+       "11": 2,
+       "12": 40,
+       "13": 7,
+       "14": 18,
+       "15": 12,
+       "16": 149,
+       "17": 18,
+       "18": 9,
+       "19": 8,
+       "20": 7,
+       "22": 1,
+       "23": 3,
+       "24": 14,
+       "25": 2,
+       "26": 1,
+       "28": 3,
+       "32": 2,
+       "33": 3
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.967,
+      "mean_count_when_present": 1.07,
+      "seconds": [
+       9.6,
+       15.2,
+       20.7
+      ],
+      "bars": {
+       "1": 4,
+       "2": 15,
+       "3": 7,
+       "4": 56,
+       "5": 5,
+       "6": 6,
+       "7": 8,
+       "8": 51,
+       "9": 12,
+       "10": 11,
+       "11": 1,
+       "12": 8,
+       "13": 2,
+       "14": 2,
+       "15": 1,
+       "16": 12,
+       "17": 1,
+       "18": 2,
+       "19": 1,
+       "20": 5,
+       "21": 1,
+       "22": 1,
+       "23": 1,
+       "24": 3,
+       "32": 2,
+       "33": 1
+      }
+     },
+     "chorus": {
+      "share_of_songs": 0.944,
+      "mean_count_when_present": 3.45,
+      "seconds": [
+       15.3,
+       19.5,
+       27.7
+      ],
+      "bars": {
+       "2": 12,
+       "3": 7,
+       "4": 37,
+       "5": 14,
+       "6": 27,
+       "7": 33,
+       "8": 265,
+       "9": 30,
+       "10": 26,
+       "11": 13,
+       "12": 38,
+       "13": 3,
+       "14": 16,
+       "15": 14,
+       "16": 94,
+       "17": 11,
+       "18": 15,
+       "19": 1,
+       "20": 9,
+       "22": 3,
+       "24": 6,
+       "25": 1,
+       "26": 1,
+       "28": 4,
+       "30": 1,
+       "32": 4,
+       "33": 7
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.514,
+      "mean_count_when_present": 1.05,
+      "seconds": [
+       21.7,
+       33.8,
+       49.1
+      ],
+      "bars": {
+       "2": 3,
+       "3": 3,
+       "4": 5,
+       "5": 5,
+       "6": 2,
+       "7": 2,
+       "8": 8,
+       "9": 7,
+       "10": 2,
+       "11": 3,
+       "12": 10,
+       "14": 3,
+       "15": 2,
+       "16": 15,
+       "19": 1,
+       "20": 11,
+       "21": 1,
+       "22": 3,
+       "24": 7,
+       "25": 2,
+       "26": 1,
+       "28": 4,
+       "29": 1,
+       "32": 5,
+       "33": 10
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.495,
+      "mean_count_when_present": 1.75,
+      "seconds": [
+       9.0,
+       14.7,
+       23.1
+      ],
+      "bars": {
+       "1": 3,
+       "2": 17,
+       "3": 4,
+       "4": 46,
+       "5": 2,
+       "6": 5,
+       "7": 2,
+       "8": 56,
+       "9": 5,
+       "10": 4,
+       "12": 6,
+       "13": 1,
+       "14": 2,
+       "16": 21,
+       "18": 2,
+       "20": 1,
+       "22": 2,
+       "26": 1,
+       "30": 1,
+       "32": 1,
+       "33": 4
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.453,
+      "mean_count_when_present": 1.37,
+      "seconds": [
+       14.7,
+       18.3,
+       27.6
+      ],
+      "bars": {
+       "2": 3,
+       "4": 5,
+       "5": 3,
+       "6": 8,
+       "7": 9,
+       "8": 52,
+       "9": 11,
+       "10": 3,
+       "11": 1,
+       "12": 3,
+       "13": 3,
+       "14": 3,
+       "15": 3,
+       "16": 13,
+       "17": 1,
+       "18": 2,
+       "20": 6,
+       "23": 1,
+       "24": 2,
+       "32": 1
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.449,
+      "mean_count_when_present": 1.4,
+      "seconds": [
+       15.9,
+       22.0,
+       30.5
+      ],
+      "bars": {
+       "2": 2,
+       "3": 1,
+       "4": 7,
+       "5": 1,
+       "6": 4,
+       "7": 7,
+       "8": 42,
+       "9": 8,
+       "10": 3,
+       "12": 9,
+       "14": 2,
+       "15": 2,
+       "16": 22,
+       "17": 2,
+       "18": 5,
+       "20": 2,
+       "23": 1,
+       "24": 3,
+       "26": 1,
+       "28": 2,
+       "32": 2,
+       "33": 5
+      }
+     },
+     "transition": {
+      "share_of_songs": 0.313,
+      "mean_count_when_present": 2.15,
+      "seconds": [
+       5.7,
+       7.7,
+       10.8
+      ],
+      "bars": {
+       "1": 7,
+       "2": 39,
+       "3": 3,
+       "4": 57,
+       "5": 2,
+       "6": 5,
+       "8": 23,
+       "10": 5,
+       "12": 1,
+       "16": 1,
+       "20": 1
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.276,
+      "mean_count_when_present": 2.64,
+      "seconds": [
+       9.9,
+       14.5,
+       17.0
+      ],
+      "bars": {
+       "2": 6,
+       "4": 40,
+       "5": 10,
+       "6": 16,
+       "7": 2,
+       "8": 53,
+       "9": 6,
+       "10": 7,
+       "11": 3,
+       "12": 6,
+       "14": 3,
+       "16": 2,
+       "22": 1,
+       "24": 1
+      }
+     },
+     "other": {
+      "share_of_songs": 0.014,
+      "mean_count_when_present": 1,
+      "seconds": [
+       13.2,
+       17.2,
+       20.7
+      ],
+      "bars": {
+       "6": 1,
+       "7": 2
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 206,
+      "chorus": 3,
+      "transition": 2,
+      "verse": 2,
+      "solo": 1
+     },
+     "intro": {
+      "verse": 162,
+      "instrumental": 22,
+      "chorus": 16,
+      "intro": 12,
+      "transition": 6,
+      "solo": 2,
+      "prechorus": 1
+     },
+     "verse": {
+      "chorus": 319,
+      "prechorus": 116,
+      "verse": 48,
+      "bridge": 30,
+      "transition": 27,
+      "instrumental": 15,
+      "$": 13,
+      "solo": 8,
+      "outro": 7
+     },
+     "bridge": {
+      "chorus": 49,
+      "verse": 26,
+      "instrumental": 22,
+      "solo": 19,
+      "outro": 5,
+      "transition": 4,
+      "prechorus": 4,
+      "bridge": 3,
+      "$": 1
+     },
+     "chorus": {
+      "verse": 141,
+      "instrumental": 100,
+      "chorus": 97,
+      "transition": 87,
+      "bridge": 71,
+      "outro": 68,
+      "$": 67,
+      "solo": 55,
+      "prechorus": 6,
+      "other": 3,
+      "intro": 1
+     },
+     "instrumental": {
+      "verse": 90,
+      "chorus": 25,
+      "solo": 19,
+      "outro": 11,
+      "instrumental": 10,
+      "bridge": 8,
+      "$": 8,
+      "prechorus": 7,
+      "transition": 7,
+      "intro": 1
+     },
+     "transition": {
+      "verse": 75,
+      "chorus": 19,
+      "solo": 14,
+      "bridge": 11,
+      "outro": 9,
+      "instrumental": 7,
+      "prechorus": 6,
+      "$": 2,
+      "intro": 1
+     },
+     "outro": {
+      "$": 110,
+      "outro": 5,
+      "instrumental": 1
+     },
+     "prechorus": {
+      "chorus": 134,
+      "verse": 9,
+      "transition": 4,
+      "prechorus": 3,
+      "bridge": 2,
+      "outro": 2,
+      "solo": 1,
+      "instrumental": 1
+     },
+     "solo": {
+      "chorus": 33,
+      "verse": 30,
+      "solo": 15,
+      "prechorus": 13,
+      "$": 13,
+      "instrumental": 8,
+      "bridge": 8,
+      "outro": 7,
+      "transition": 7
+     },
+     "other": {
+      "outro": 2,
+      "chorus": 1
+     }
+    },
+    "patterns": {}
+   },
+   "decade:1990s": {
+    "songs": 31,
+    "sections_per_song": [
+     8.0,
+     11,
+     13.0
+    ],
+    "seconds_per_song": [
+     220.6,
+     255.5,
+     290.7
+    ],
+    "labels": {
+     "verse": {
+      "share_of_songs": 1.0,
+      "mean_count_when_present": 2.94,
+      "seconds": [
+       18.0,
+       29.9,
+       36.3
+      ],
+      "bars": {
+       "3": 1,
+       "4": 2,
+       "5": 4,
+       "7": 2,
+       "8": 22,
+       "9": 1,
+       "10": 2,
+       "12": 6,
+       "13": 2,
+       "14": 1,
+       "16": 33,
+       "17": 5,
+       "20": 4,
+       "23": 1,
+       "24": 1,
+       "28": 4
+      }
+     },
+     "chorus": {
+      "share_of_songs": 0.903,
+      "mean_count_when_present": 3.64,
+      "seconds": [
+       16.2,
+       18.5,
+       29.6
+      ],
+      "bars": {
+       "2": 6,
+       "4": 4,
+       "5": 2,
+       "6": 8,
+       "7": 5,
+       "8": 34,
+       "9": 5,
+       "10": 7,
+       "11": 1,
+       "12": 6,
+       "13": 2,
+       "16": 15,
+       "17": 4,
+       "18": 1,
+       "32": 1,
+       "33": 1
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.871,
+      "mean_count_when_present": 1.11,
+      "seconds": [
+       8.6,
+       15.3,
+       21.4
+      ],
+      "bars": {
+       "2": 3,
+       "4": 10,
+       "6": 2,
+       "8": 6,
+       "9": 1,
+       "10": 3,
+       "12": 1,
+       "14": 1,
+       "15": 1,
+       "18": 2
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.548,
+      "mean_count_when_present": 1.53,
+      "seconds": [
+       10.3,
+       16.1,
+       23.5
+      ],
+      "bars": {
+       "1": 1,
+       "2": 3,
+       "4": 2,
+       "5": 2,
+       "8": 8,
+       "9": 2,
+       "10": 1,
+       "11": 1,
+       "13": 1,
+       "16": 2,
+       "19": 1,
+       "24": 2
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.452,
+      "mean_count_when_present": 1.21,
+      "seconds": [
+       25.4,
+       37.8,
+       55.9
+      ],
+      "bars": {
+       "1": 1,
+       "5": 2,
+       "6": 2,
+       "8": 3,
+       "20": 2,
+       "22": 1,
+       "23": 1,
+       "28": 1,
+       "33": 2
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.419,
+      "mean_count_when_present": 1.15,
+      "seconds": [
+       15.8,
+       22.1,
+       24.1
+      ],
+      "bars": {
+       "4": 1,
+       "8": 5,
+       "9": 1,
+       "10": 1,
+       "11": 2,
+       "16": 3,
+       "20": 1,
+       "28": 1
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.419,
+      "mean_count_when_present": 1.08,
+      "seconds": [
+       17.8,
+       22.8,
+       33.8
+      ],
+      "bars": {
+       "8": 5,
+       "12": 2,
+       "16": 3,
+       "18": 2,
+       "25": 1
+      }
+     },
+     "transition": {
+      "share_of_songs": 0.226,
+      "mean_count_when_present": 2.71,
+      "seconds": [
+       8.3,
+       8.5,
+       8.8
+      ],
+      "bars": {
+       "2": 3,
+       "4": 13,
+       "8": 2,
+       "12": 1
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.226,
+      "mean_count_when_present": 2.14,
+      "seconds": [
+       9.0,
+       10.4,
+       15.1
+      ],
+      "bars": {
+       "3": 2,
+       "4": 3,
+       "8": 10
+      }
+     },
+     "other": {
+      "share_of_songs": 0.065,
+      "mean_count_when_present": 1,
+      "seconds": [
+       56.0,
+       56.0,
+       56.0
+      ],
+      "bars": {
+       "14": 2
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 27,
+      "verse": 4
+     },
+     "intro": {
+      "verse": 19,
+      "chorus": 4,
+      "transition": 2,
+      "instrumental": 2,
+      "intro": 2,
+      "solo": 1
+     },
+     "transition": {
+      "verse": 8,
+      "solo": 3,
+      "instrumental": 2,
+      "chorus": 2,
+      "prechorus": 1,
+      "intro": 1,
+      "transition": 1,
+      "bridge": 1
+     },
+     "prechorus": {
+      "chorus": 14,
+      "transition": 1
+     },
+     "verse": {
+      "chorus": 55,
+      "prechorus": 13,
+      "verse": 11,
+      "instrumental": 4,
+      "solo": 2,
+      "bridge": 2,
+      "$": 2,
+      "outro": 1,
+      "transition": 1
+     },
+     "chorus": {
+      "verse": 28,
+      "instrumental": 16,
+      "chorus": 15,
+      "$": 13,
+      "transition": 10,
+      "solo": 7,
+      "bridge": 6,
+      "outro": 5,
+      "other": 2
+     },
+     "instrumental": {
+      "verse": 10,
+      "chorus": 6,
+      "bridge": 4,
+      "outro": 3,
+      "transition": 2,
+      "solo": 1
+     },
+     "solo": {
+      "verse": 5,
+      "instrumental": 2,
+      "transition": 2,
+      "$": 2,
+      "chorus": 2,
+      "bridge": 1,
+      "prechorus": 1
+     },
+     "outro": {
+      "$": 14,
+      "outro": 3
+     },
+     "other": {
+      "outro": 2
+     },
+     "bridge": {
+      "verse": 6,
+      "chorus": 4,
+      "outro": 3,
+      "solo": 1
+     }
+    },
+    "patterns": {}
+   }
+  },
+  "salami": {
+   "all": {
+    "songs": 1253,
+    "sections_per_song": [
+     7.0,
+     10,
+     13.0
+    ],
+    "seconds_per_song": [
+     171.2,
+     230.9,
+     316.4
+    ],
+    "labels": {
+     "intro": {
+      "share_of_songs": 0.811,
+      "mean_count_when_present": 1.07,
+      "seconds": [
+       9.4,
+       15.8,
+       26.3
+      ],
+      "bars": null
+     },
+     "verse": {
+      "share_of_songs": 0.659,
+      "mean_count_when_present": 3.35,
+      "seconds": [
+       15.7,
+       21.6,
+       29.8
+      ],
+      "bars": null
+     },
+     "outro": {
+      "share_of_songs": 0.57,
+      "mean_count_when_present": 1.16,
+      "seconds": [
+       10.8,
+       17.3,
+       28.1
+      ],
+      "bars": null
+     },
+     "chorus": {
+      "share_of_songs": 0.567,
+      "mean_count_when_present": 3.49,
+      "seconds": [
+       13.2,
+       18.3,
+       25.5
+      ],
+      "bars": null
+     },
+     "solo": {
+      "share_of_songs": 0.477,
+      "mean_count_when_present": 2.74,
+      "seconds": [
+       17.1,
+       26.4,
+       44.2
+      ],
+      "bars": null
+     },
+     "instrumental": {
+      "share_of_songs": 0.396,
+      "mean_count_when_present": 2.28,
+      "seconds": [
+       10.9,
+       16.5,
+       25.6
+      ],
+      "bars": null
+     },
+     "other": {
+      "share_of_songs": 0.249,
+      "mean_count_when_present": 3.26,
+      "seconds": [
+       11.7,
+       18.1,
+       30.7
+      ],
+      "bars": null
+     },
+     "bridge": {
+      "share_of_songs": 0.194,
+      "mean_count_when_present": 1.66,
+      "seconds": [
+       11.8,
+       17.3,
+       24.9
+      ],
+      "bars": null
+     },
+     "transition": {
+      "share_of_songs": 0.179,
+      "mean_count_when_present": 2.05,
+      "seconds": [
+       5.4,
+       9.4,
+       15.3
+      ],
+      "bars": null
+     },
+     "head": {
+      "share_of_songs": 0.101,
+      "mean_count_when_present": 2.67,
+      "seconds": [
+       20.0,
+       26.6,
+       36.8
+      ],
+      "bars": null
+     },
+     "theme": {
+      "share_of_songs": 0.099,
+      "mean_count_when_present": 3.85,
+      "seconds": [
+       15.7,
+       25.0,
+       46.4
+      ],
+      "bars": null
+     },
+     "prechorus": {
+      "share_of_songs": 0.082,
+      "mean_count_when_present": 2.61,
+      "seconds": [
+       10.7,
+       15.4,
+       19.8
+      ],
+      "bars": null
+     },
+     "postchorus": {
+      "share_of_songs": 0.022,
+      "mean_count_when_present": 1.85,
+      "seconds": [
+       10.3,
+       14.6,
+       18.6
+      ],
+      "bars": null
+     },
+     "breakdown": {
+      "share_of_songs": 0.017,
+      "mean_count_when_present": 1.14,
+      "seconds": [
+       4.5,
+       9.9,
+       19.5
+      ],
+      "bars": null
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 1008,
+      "verse": 53,
+      "chorus": 43,
+      "theme": 41,
+      "head": 29,
+      "solo": 29,
+      "outro": 23,
+      "instrumental": 16,
+      "transition": 11
+     },
+     "intro": {
+      "verse": 490,
+      "other": 128,
+      "chorus": 113,
+      "head": 91,
+      "instrumental": 72,
+      "intro": 57,
+      "solo": 41,
+      "theme": 39,
+      "transition": 26,
+      "$": 25,
+      "bridge": 4,
+      "prechorus": 2,
+      "breakdown": 1
+     },
+     "verse": {
+      "chorus": 1246,
+      "verse": 543,
+      "instrumental": 201,
+      "prechorus": 196,
+      "solo": 147,
+      "other": 101,
+      "$": 96,
+      "bridge": 78,
+      "outro": 77,
+      "transition": 71,
+      "theme": 5,
+      "breakdown": 3,
+      "intro": 2,
+      "head": 1
+     },
+     "instrumental": {
+      "verse": 408,
+      "solo": 181,
+      "instrumental": 152,
+      "chorus": 123,
+      "$": 58,
+      "other": 55,
+      "outro": 41,
+      "transition": 37,
+      "bridge": 22,
+      "prechorus": 20,
+      "theme": 19,
+      "head": 12,
+      "intro": 2
+     },
+     "bridge": {
+      "verse": 89,
+      "chorus": 84,
+      "solo": 59,
+      "instrumental": 39,
+      "head": 28,
+      "theme": 28,
+      "outro": 24,
+      "transition": 18,
+      "other": 17,
+      "bridge": 9,
+      "$": 5,
+      "intro": 2,
+      "prechorus": 1,
+      "breakdown": 1
+     },
+     "outro": {
+      "$": 707,
+      "outro": 104,
+      "theme": 5,
+      "transition": 3,
+      "solo": 2,
+      "breakdown": 2,
+      "intro": 2,
+      "other": 2,
+      "chorus": 1,
+      "instrumental": 1,
+      "verse": 1
+     },
+     "chorus": {
+      "verse": 593,
+      "instrumental": 391,
+      "chorus": 341,
+      "solo": 274,
+      "outro": 241,
+      "$": 211,
+      "transition": 144,
+      "bridge": 131,
+      "other": 76,
+      "postchorus": 50,
+      "prechorus": 13,
+      "breakdown": 6,
+      "theme": 6,
+      "head": 4,
+      "intro": 2
+     },
+     "transition": {
+      "verse": 182,
+      "theme": 48,
+      "solo": 43,
+      "chorus": 41,
+      "other": 39,
+      "instrumental": 29,
+      "bridge": 18,
+      "head": 17,
+      "outro": 16,
+      "transition": 10,
+      "$": 10,
+      "prechorus": 4,
+      "intro": 2
+     },
+     "breakdown": {
+      "solo": 5,
+      "chorus": 4,
+      "$": 3,
+      "other": 2,
+      "bridge": 2,
+      "verse": 2,
+      "breakdown": 2,
+      "outro": 2,
+      "intro": 1,
+      "instrumental": 1
+     },
+     "other": {
+      "other": 437,
+      "outro": 128,
+      "chorus": 85,
+      "solo": 78,
+      "verse": 76,
+      "theme": 71,
+      "instrumental": 52,
+      "transition": 39,
+      "bridge": 19,
+      "head": 16,
+      "prechorus": 11,
+      "breakdown": 3,
+      "intro": 2
+     },
+     "solo": {
+      "solo": 660,
+      "verse": 276,
+      "chorus": 146,
+      "instrumental": 120,
+      "other": 79,
+      "outro": 74,
+      "head": 74,
+      "$": 69,
+      "bridge": 68,
+      "transition": 37,
+      "theme": 14,
+      "prechorus": 12,
+      "intro": 7,
+      "breakdown": 2
+     },
+     "prechorus": {
+      "chorus": 240,
+      "prechorus": 9,
+      "instrumental": 6,
+      "bridge": 4,
+      "verse": 3,
+      "other": 2,
+      "$": 2,
+      "solo": 1,
+      "breakdown": 1,
+      "transition": 1
+     },
+     "head": {
+      "solo": 87,
+      "head": 61,
+      "outro": 54,
+      "bridge": 27,
+      "other": 24,
+      "$": 22,
+      "verse": 20,
+      "instrumental": 15,
+      "transition": 14,
+      "chorus": 5,
+      "theme": 5,
+      "breakdown": 2,
+      "intro": 1
+     },
+     "postchorus": {
+      "verse": 28,
+      "solo": 8,
+      "outro": 4,
+      "instrumental": 4,
+      "chorus": 4,
+      "prechorus": 1,
+      "bridge": 1
+     },
+     "theme": {
+      "theme": 197,
+      "other": 55,
+      "transition": 48,
+      "$": 45,
+      "outro": 42,
+      "instrumental": 31,
+      "solo": 23,
+      "bridge": 21,
+      "chorus": 7,
+      "head": 4,
+      "verse": 3,
+      "intro": 1,
+      "breakdown": 1
+     }
+    },
+    "patterns": {
+     "intro other outro": 31,
+     "intro": 25,
+     "outro": 22,
+     "theme": 13,
+     "intro head solo head outro": 10,
+     "intro verse": 8,
+     "verse": 7,
+     "intro verse chorus verse chorus": 7,
+     "intro verse chorus verse chorus outro": 6,
+     "intro verse instrumental verse outro": 6,
+     "intro other solo other outro": 6,
+     "intro verse outro": 6,
+     "intro verse solo verse": 6,
+     "head solo head outro": 6,
+     "intro verse chorus verse chorus bridge chorus outro": 5,
+     "intro verse solo verse outro": 5,
+     "intro solo outro": 5,
+     "intro verse instrumental verse instrumental verse": 5,
+     "intro other solo": 5,
+     "intro verse chorus instrumental verse chorus outro": 5,
+     "theme other theme": 5,
+     "intro verse bridge verse": 5
+    }
+   },
+   "class:classical": {
+    "songs": 160,
+    "sections_per_song": [
+     3.0,
+     5.0,
+     8.8
+    ],
+    "seconds_per_song": [
+     81.3,
+     166.4,
+     291.0
+    ],
+    "labels": {
+     "intro": {
+      "share_of_songs": 0.512,
+      "mean_count_when_present": 1.1,
+      "seconds": [
+       7.2,
+       13.6,
+       32.9
+      ],
+      "bars": null
+     },
+     "theme": {
+      "share_of_songs": 0.362,
+      "mean_count_when_present": 4.09,
+      "seconds": [
+       17.1,
+       32.9,
+       63.9
+      ],
+      "bars": null
+     },
+     "verse": {
+      "share_of_songs": 0.338,
+      "mean_count_when_present": 2.74,
+      "seconds": [
+       21.2,
+       29.8,
+       51.5
+      ],
+      "bars": null
+     },
+     "outro": {
+      "share_of_songs": 0.312,
+      "mean_count_when_present": 1.16,
+      "seconds": [
+       12.7,
+       20.9,
+       28.3
+      ],
+      "bars": null
+     },
+     "instrumental": {
+      "share_of_songs": 0.294,
+      "mean_count_when_present": 2.06,
+      "seconds": [
+       13.2,
+       23.8,
+       51.6
+      ],
+      "bars": null
+     },
+     "other": {
+      "share_of_songs": 0.287,
+      "mean_count_when_present": 2.48,
+      "seconds": [
+       20.1,
+       29.5,
+       44.9
+      ],
+      "bars": null
+     },
+     "transition": {
+      "share_of_songs": 0.281,
+      "mean_count_when_present": 1.6,
+      "seconds": [
+       8.5,
+       16.6,
+       35.6
+      ],
+      "bars": null
+     },
+     "chorus": {
+      "share_of_songs": 0.275,
+      "mean_count_when_present": 3.16,
+      "seconds": [
+       16.5,
+       24.1,
+       31.8
+      ],
+      "bars": null
+     },
+     "bridge": {
+      "share_of_songs": 0.062,
+      "mean_count_when_present": 1.9,
+      "seconds": [
+       8.0,
+       11.7,
+       15.8
+      ],
+      "bars": null
+     },
+     "solo": {
+      "share_of_songs": 0.05,
+      "mean_count_when_present": 2.38,
+      "seconds": [
+       29.6,
+       86.5,
+       106.1
+      ],
+      "bars": null
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 81,
+      "theme": 30,
+      "verse": 16,
+      "chorus": 14,
+      "transition": 8,
+      "outro": 8,
+      "instrumental": 2,
+      "solo": 1
+     },
+     "intro": {
+      "theme": 20,
+      "verse": 19,
+      "other": 17,
+      "chorus": 17,
+      "$": 11,
+      "instrumental": 3,
+      "intro": 2,
+      "transition": 1
+     },
+     "transition": {
+      "theme": 23,
+      "other": 21,
+      "verse": 11,
+      "$": 5,
+      "instrumental": 4,
+      "chorus": 4,
+      "outro": 2,
+      "intro": 1,
+      "solo": 1
+     },
+     "other": {
+      "other": 42,
+      "outro": 20,
+      "transition": 14,
+      "theme": 14,
+      "chorus": 9,
+      "instrumental": 7,
+      "verse": 7,
+      "solo": 1
+     },
+     "theme": {
+      "theme": 122,
+      "$": 28,
+      "transition": 24,
+      "outro": 19,
+      "instrumental": 17,
+      "other": 13,
+      "bridge": 11,
+      "chorus": 3
+     },
+     "outro": {
+      "$": 49,
+      "theme": 4,
+      "transition": 2,
+      "other": 2,
+      "outro": 1
+     },
+     "verse": {
+      "chorus": 49,
+      "verse": 43,
+      "$": 18,
+      "instrumental": 18,
+      "transition": 10,
+      "other": 2,
+      "intro": 2,
+      "outro": 2,
+      "solo": 2,
+      "bridge": 2
+     },
+     "chorus": {
+      "verse": 32,
+      "$": 29,
+      "instrumental": 27,
+      "chorus": 17,
+      "transition": 8,
+      "solo": 6,
+      "bridge": 6,
+      "other": 5,
+      "outro": 4,
+      "theme": 3,
+      "intro": 2
+     },
+     "instrumental": {
+      "$": 17,
+      "chorus": 17,
+      "instrumental": 15,
+      "verse": 15,
+      "theme": 11,
+      "other": 11,
+      "transition": 5,
+      "solo": 4,
+      "intro": 2
+     },
+     "bridge": {
+      "theme": 10,
+      "verse": 4,
+      "$": 2,
+      "chorus": 2,
+      "solo": 1
+     },
+     "solo": {
+      "chorus": 7,
+      "instrumental": 4,
+      "solo": 3,
+      "outro": 2,
+      "verse": 1,
+      "$": 1,
+      "other": 1
+     }
+    },
+    "patterns": {
+     "intro": 11,
+     "theme": 11,
+     "intro other outro": 8,
+     "outro": 7
+    }
+   },
+   "class:jazz": {
+    "songs": 210,
+    "sections_per_song": [
+     6.8,
+     9.0,
+     12.0
+    ],
+    "seconds_per_song": [
+     175.2,
+     229.2,
+     337.8
+    ],
+    "labels": {
+     "intro": {
+      "share_of_songs": 0.81,
+      "mean_count_when_present": 1.06,
+      "seconds": [
+       8.9,
+       15.0,
+       24.5
+      ],
+      "bars": null
+     },
+     "outro": {
+      "share_of_songs": 0.743,
+      "mean_count_when_present": 1.16,
+      "seconds": [
+       10.1,
+       15.8,
+       24.4
+      ],
+      "bars": null
+     },
+     "solo": {
+      "share_of_songs": 0.686,
+      "mean_count_when_present": 3.58,
+      "seconds": [
+       17.8,
+       27.2,
+       43.2
+      ],
+      "bars": null
+     },
+     "verse": {
+      "share_of_songs": 0.429,
+      "mean_count_when_present": 3.71,
+      "seconds": [
+       16.0,
+       21.2,
+       27.5
+      ],
+      "bars": null
+     },
+     "head": {
+      "share_of_songs": 0.386,
+      "mean_count_when_present": 2.81,
+      "seconds": [
+       21.2,
+       29.7,
+       39.3
+      ],
+      "bars": null
+     },
+     "chorus": {
+      "share_of_songs": 0.31,
+      "mean_count_when_present": 3.63,
+      "seconds": [
+       12.8,
+       18.1,
+       23.7
+      ],
+      "bars": null
+     },
+     "other": {
+      "share_of_songs": 0.286,
+      "mean_count_when_present": 3.62,
+      "seconds": [
+       12.0,
+       19.4,
+       27.3
+      ],
+      "bars": null
+     },
+     "instrumental": {
+      "share_of_songs": 0.252,
+      "mean_count_when_present": 1.74,
+      "seconds": [
+       8.9,
+       16.9,
+       25.0
+      ],
+      "bars": null
+     },
+     "bridge": {
+      "share_of_songs": 0.205,
+      "mean_count_when_present": 1.98,
+      "seconds": [
+       12.1,
+       16.8,
+       23.6
+      ],
+      "bars": null
+     },
+     "transition": {
+      "share_of_songs": 0.09,
+      "mean_count_when_present": 2.32,
+      "seconds": [
+       8.4,
+       10.4,
+       15.1
+      ],
+      "bars": null
+     },
+     "theme": {
+      "share_of_songs": 0.038,
+      "mean_count_when_present": 2.38,
+      "seconds": [
+       11.7,
+       17.6,
+       29.7
+      ],
+      "bars": null
+     },
+     "breakdown": {
+      "share_of_songs": 0.01,
+      "mean_count_when_present": 1,
+      "seconds": [
+       2.6,
+       9.3,
+       16.0
+      ],
+      "bars": null
+     },
+     "prechorus": {
+      "share_of_songs": 0.01,
+      "mean_count_when_present": 2,
+      "seconds": [
+       9.6,
+       9.6,
+       13.6
+      ],
+      "bars": null
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 170,
+      "head": 20,
+      "chorus": 7,
+      "verse": 6,
+      "outro": 3,
+      "solo": 3,
+      "instrumental": 1
+     },
+     "head": {
+      "solo": 64,
+      "head": 47,
+      "outro": 37,
+      "$": 20,
+      "other": 17,
+      "instrumental": 14,
+      "bridge": 14,
+      "transition": 7,
+      "verse": 7,
+      "intro": 1
+     },
+     "other": {
+      "other": 97,
+      "solo": 36,
+      "outro": 28,
+      "chorus": 16,
+      "head": 11,
+      "verse": 10,
+      "instrumental": 6,
+      "bridge": 6,
+      "theme": 4,
+      "transition": 2,
+      "prechorus": 1
+     },
+     "solo": {
+      "solo": 298,
+      "head": 51,
+      "other": 35,
+      "verse": 32,
+      "bridge": 31,
+      "outro": 20,
+      "transition": 16,
+      "chorus": 13,
+      "instrumental": 9,
+      "$": 6,
+      "theme": 3,
+      "breakdown": 1
+     },
+     "outro": {
+      "$": 154,
+      "outro": 25,
+      "breakdown": 1,
+      "verse": 1
+     },
+     "verse": {
+      "chorus": 121,
+      "verse": 88,
+      "solo": 33,
+      "other": 22,
+      "instrumental": 20,
+      "outro": 19,
+      "$": 12,
+      "bridge": 12,
+      "transition": 3,
+      "prechorus": 3,
+      "head": 1
+     },
+     "chorus": {
+      "verse": 65,
+      "chorus": 47,
+      "outro": 36,
+      "instrumental": 23,
+      "solo": 18,
+      "bridge": 17,
+      "$": 12,
+      "other": 9,
+      "transition": 9
+     },
+     "intro": {
+      "verse": 61,
+      "head": 60,
+      "other": 21,
+      "chorus": 13,
+      "intro": 9,
+      "solo": 6,
+      "theme": 3,
+      "instrumental": 3,
+      "transition": 3,
+      "$": 2
+     },
+     "bridge": {
+      "verse": 21,
+      "solo": 20,
+      "head": 20,
+      "chorus": 9,
+      "outro": 5,
+      "instrumental": 4,
+      "other": 3,
+      "theme": 2,
+      "$": 1
+     },
+     "theme": {
+      "instrumental": 4,
+      "theme": 3,
+      "solo": 3,
+      "head": 2,
+      "bridge": 2,
+      "other": 2,
+      "outro": 2,
+      "transition": 1
+     },
+     "instrumental": {
+      "verse": 29,
+      "solo": 21,
+      "head": 9,
+      "other": 8,
+      "outro": 6,
+      "chorus": 6,
+      "instrumental": 6,
+      "theme": 3,
+      "$": 2,
+      "transition": 1,
+      "bridge": 1
+     },
+     "transition": {
+      "verse": 14,
+      "solo": 12,
+      "head": 7,
+      "other": 3,
+      "instrumental": 2,
+      "transition": 2,
+      "intro": 1,
+      "theme": 1,
+      "$": 1,
+      "bridge": 1
+     },
+     "breakdown": {
+      "bridge": 1,
+      "solo": 1
+     },
+     "prechorus": {
+      "chorus": 4
+     }
+    },
+    "patterns": {
+     "intro head solo head outro": 9,
+     "head solo head outro": 5
+    }
+   },
+   "class:live": {
+    "songs": 442,
+    "sections_per_song": [
+     8.0,
+     11.0,
+     14.0
+    ],
+    "seconds_per_song": [
+     200.7,
+     273.5,
+     366.3
+    ],
+    "labels": {
+     "intro": {
+      "share_of_songs": 0.869,
+      "mean_count_when_present": 1.05,
+      "seconds": [
+       11.5,
+       18.5,
+       31.3
+      ],
+      "bars": null
+     },
+     "verse": {
+      "share_of_songs": 0.839,
+      "mean_count_when_present": 3.2,
+      "seconds": [
+       16.9,
+       22.7,
+       30.9
+      ],
+      "bars": null
+     },
+     "chorus": {
+      "share_of_songs": 0.729,
+      "mean_count_when_present": 3.34,
+      "seconds": [
+       14.6,
+       18.9,
+       25.9
+      ],
+      "bars": null
+     },
+     "solo": {
+      "share_of_songs": 0.686,
+      "mean_count_when_present": 2.76,
+      "seconds": [
+       17.7,
+       27.2,
+       48.1
+      ],
+      "bars": null
+     },
+     "instrumental": {
+      "share_of_songs": 0.561,
+      "mean_count_when_present": 2.47,
+      "seconds": [
+       11.0,
+       16.1,
+       24.7
+      ],
+      "bars": null
+     },
+     "outro": {
+      "share_of_songs": 0.446,
+      "mean_count_when_present": 1.08,
+      "seconds": [
+       14.1,
+       22.0,
+       36.9
+      ],
+      "bars": null
+     },
+     "bridge": {
+      "share_of_songs": 0.226,
+      "mean_count_when_present": 1.63,
+      "seconds": [
+       13.5,
+       19.3,
+       26.5
+      ],
+      "bars": null
+     },
+     "other": {
+      "share_of_songs": 0.133,
+      "mean_count_when_present": 2.25,
+      "seconds": [
+       14.7,
+       20.5,
+       31.3
+      ],
+      "bars": null
+     },
+     "transition": {
+      "share_of_songs": 0.124,
+      "mean_count_when_present": 2.33,
+      "seconds": [
+       5.2,
+       8.4,
+       12.8
+      ],
+      "bars": null
+     },
+     "prechorus": {
+      "share_of_songs": 0.095,
+      "mean_count_when_present": 2.6,
+      "seconds": [
+       10.7,
+       15.4,
+       19.9
+      ],
+      "bars": null
+     },
+     "head": {
+      "share_of_songs": 0.079,
+      "mean_count_when_present": 2.43,
+      "seconds": [
+       16.1,
+       22.9,
+       30.8
+      ],
+      "bars": null
+     },
+     "postchorus": {
+      "share_of_songs": 0.045,
+      "mean_count_when_present": 1.8,
+      "seconds": [
+       10.0,
+       14.6,
+       18.5
+      ],
+      "bars": null
+     },
+     "theme": {
+      "share_of_songs": 0.034,
+      "mean_count_when_present": 2.8,
+      "seconds": [
+       20.2,
+       29.0,
+       46.4
+      ],
+      "bars": null
+     },
+     "breakdown": {
+      "share_of_songs": 0.02,
+      "mean_count_when_present": 1.33,
+      "seconds": [
+       4.1,
+       9.9,
+       16.6
+      ],
+      "bars": null
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 379,
+      "solo": 18,
+      "verse": 14,
+      "instrumental": 11,
+      "chorus": 8,
+      "head": 8,
+      "theme": 3,
+      "outro": 1
+     },
+     "intro": {
+      "verse": 209,
+      "instrumental": 56,
+      "chorus": 42,
+      "solo": 27,
+      "head": 22,
+      "other": 17,
+      "intro": 13,
+      "transition": 10,
+      "theme": 2,
+      "bridge": 2,
+      "breakdown": 1,
+      "$": 1
+     },
+     "other": {
+      "other": 39,
+      "solo": 25,
+      "chorus": 19,
+      "verse": 17,
+      "outro": 12,
+      "instrumental": 10,
+      "bridge": 5,
+      "head": 3,
+      "intro": 2,
+      "theme": 1
+     },
+     "verse": {
+      "chorus": 612,
+      "verse": 180,
+      "instrumental": 94,
+      "prechorus": 82,
+      "solo": 76,
+      "$": 37,
+      "bridge": 34,
+      "outro": 25,
+      "transition": 24,
+      "other": 19,
+      "breakdown": 3
+     },
+     "solo": {
+      "solo": 302,
+      "verse": 178,
+      "instrumental": 88,
+      "chorus": 77,
+      "$": 55,
+      "outro": 35,
+      "bridge": 30,
+      "head": 21,
+      "other": 18,
+      "transition": 15,
+      "theme": 6,
+      "intro": 5,
+      "prechorus": 5,
+      "breakdown": 1
+     },
+     "outro": {
+      "$": 196,
+      "outro": 13,
+      "breakdown": 1,
+      "intro": 1,
+      "solo": 1
+     },
+     "bridge": {
+      "chorus": 39,
+      "instrumental": 28,
+      "verse": 24,
+      "solo": 24,
+      "other": 8,
+      "outro": 8,
+      "transition": 8,
+      "theme": 8,
+      "head": 7,
+      "bridge": 5,
+      "$": 1,
+      "prechorus": 1,
+      "breakdown": 1,
+      "intro": 1
+     },
+     "chorus": {
+      "verse": 228,
+      "instrumental": 209,
+      "solo": 178,
+      "$": 114,
+      "chorus": 109,
+      "outro": 72,
+      "bridge": 51,
+      "transition": 47,
+      "postchorus": 36,
+      "other": 21,
+      "prechorus": 5,
+      "head": 4,
+      "breakdown": 1,
+      "theme": 1
+     },
+     "instrumental": {
+      "verse": 243,
+      "solo": 127,
+      "instrumental": 93,
+      "chorus": 50,
+      "$": 31,
+      "outro": 21,
+      "transition": 18,
+      "bridge": 12,
+      "prechorus": 9,
+      "other": 4,
+      "head": 3,
+      "theme": 1
+     },
+     "transition": {
+      "verse": 61,
+      "solo": 17,
+      "instrumental": 14,
+      "chorus": 12,
+      "bridge": 6,
+      "head": 5,
+      "transition": 4,
+      "$": 2,
+      "theme": 2,
+      "outro": 2,
+      "prechorus": 2,
+      "other": 1
+     },
+     "prechorus": {
+      "chorus": 97,
+      "prechorus": 4,
+      "bridge": 3,
+      "instrumental": 2,
+      "verse": 2,
+      "$": 1
+     },
+     "head": {
+      "solo": 19,
+      "outro": 13,
+      "bridge": 12,
+      "verse": 11,
+      "head": 10,
+      "chorus": 5,
+      "theme": 5,
+      "other": 4,
+      "$": 2,
+      "breakdown": 2,
+      "transition": 1,
+      "instrumental": 1
+     },
+     "postchorus": {
+      "verse": 18,
+      "solo": 6,
+      "instrumental": 4,
+      "chorus": 4,
+      "outro": 2,
+      "prechorus": 1,
+      "bridge": 1
+     },
+     "theme": {
+      "theme": 13,
+      "solo": 13,
+      "outro": 6,
+      "bridge": 2,
+      "head": 2,
+      "$": 2,
+      "transition": 1,
+      "instrumental": 1,
+      "verse": 1,
+      "other": 1
+     },
+     "breakdown": {
+      "solo": 3,
+      "chorus": 2,
+      "breakdown": 2,
+      "outro": 2,
+      "intro": 1,
+      "instrumental": 1,
+      "other": 1
+     }
+    },
+    "patterns": {}
+   },
+   "class:popular": {
+    "songs": 262,
+    "sections_per_song": [
+     8.0,
+     11.0,
+     14.0
+    ],
+    "seconds_per_song": [
+     168.8,
+     218.0,
+     259.8
+    ],
+    "labels": {
+     "intro": {
+      "share_of_songs": 0.889,
+      "mean_count_when_present": 1.13,
+      "seconds": [
+       9.3,
+       13.7,
+       19.9
+      ],
+      "bars": null
+     },
+     "verse": {
+      "share_of_songs": 0.847,
+      "mean_count_when_present": 3.21,
+      "seconds": [
+       14.5,
+       20.5,
+       27.6
+      ],
+      "bars": null
+     },
+     "outro": {
+      "share_of_songs": 0.786,
+      "mean_count_when_present": 1.29,
+      "seconds": [
+       10.2,
+       15.2,
+       26.0
+      ],
+      "bars": null
+     },
+     "chorus": {
+      "share_of_songs": 0.763,
+      "mean_count_when_present": 3.44,
+      "seconds": [
+       12.2,
+       17.7,
+       24.5
+      ],
+      "bars": null
+     },
+     "instrumental": {
+      "share_of_songs": 0.332,
+      "mean_count_when_present": 1.86,
+      "seconds": [
+       9.1,
+       14.3,
+       22.9
+      ],
+      "bars": null
+     },
+     "other": {
+      "share_of_songs": 0.332,
+      "mean_count_when_present": 3.9,
+      "seconds": [
+       9.1,
+       12.3,
+       17.4
+      ],
+      "bars": null
+     },
+     "solo": {
+      "share_of_songs": 0.324,
+      "mean_count_when_present": 1.52,
+      "seconds": [
+       14.4,
+       19.9,
+       26.7
+      ],
+      "bars": null
+     },
+     "bridge": {
+      "share_of_songs": 0.267,
+      "mean_count_when_present": 1.51,
+      "seconds": [
+       10.0,
+       16.4,
+       22.9
+      ],
+      "bars": null
+     },
+     "transition": {
+      "share_of_songs": 0.248,
+      "mean_count_when_present": 1.86,
+      "seconds": [
+       5.7,
+       9.5,
+       13.6
+      ],
+      "bars": null
+     },
+     "prechorus": {
+      "share_of_songs": 0.187,
+      "mean_count_when_present": 2.43,
+      "seconds": [
+       12.1,
+       16.3,
+       20.7
+      ],
+      "bars": null
+     },
+     "theme": {
+      "share_of_songs": 0.05,
+      "mean_count_when_present": 4.15,
+      "seconds": [
+       11.3,
+       18.6,
+       23.8
+      ],
+      "bars": null
+     },
+     "breakdown": {
+      "share_of_songs": 0.031,
+      "mean_count_when_present": 1,
+      "seconds": [
+       5.6,
+       18.8,
+       27.7
+      ],
+      "bars": null
+     },
+     "head": {
+      "share_of_songs": 0.027,
+      "mean_count_when_present": 2.29,
+      "seconds": [
+       17.4,
+       27.0,
+       29.5
+      ],
+      "bars": null
+     },
+     "postchorus": {
+      "share_of_songs": 0.019,
+      "mean_count_when_present": 1.6,
+      "seconds": [
+       11.6,
+       14.3,
+       17.9
+      ],
+      "bars": null
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 232,
+      "verse": 12,
+      "chorus": 7,
+      "theme": 3,
+      "transition": 2,
+      "instrumental": 2,
+      "outro": 2,
+      "head": 1,
+      "solo": 1
+     },
+     "intro": {
+      "verse": 147,
+      "other": 35,
+      "intro": 29,
+      "chorus": 25,
+      "transition": 10,
+      "instrumental": 6,
+      "head": 6,
+      "$": 2,
+      "bridge": 2,
+      "theme": 1
+     },
+     "verse": {
+      "chorus": 316,
+      "verse": 132,
+      "prechorus": 94,
+      "other": 51,
+      "instrumental": 26,
+      "bridge": 25,
+      "outro": 23,
+      "transition": 16,
+      "solo": 15,
+      "$": 14,
+      "theme": 1
+     },
+     "instrumental": {
+      "verse": 66,
+      "chorus": 26,
+      "other": 20,
+      "instrumental": 16,
+      "solo": 12,
+      "prechorus": 6,
+      "outro": 6,
+      "transition": 3,
+      "bridge": 3,
+      "$": 3,
+      "theme": 1
+     },
+     "bridge": {
+      "verse": 33,
+      "chorus": 27,
+      "solo": 11,
+      "transition": 9,
+      "outro": 6,
+      "other": 5,
+      "instrumental": 4,
+      "bridge": 4,
+      "theme": 4,
+      "head": 1,
+      "intro": 1,
+      "$": 1
+     },
+     "outro": {
+      "$": 203,
+      "outro": 57,
+      "chorus": 1,
+      "solo": 1,
+      "instrumental": 1,
+      "theme": 1,
+      "transition": 1
+     },
+     "chorus": {
+      "verse": 183,
+      "outro": 104,
+      "chorus": 98,
+      "instrumental": 77,
+      "transition": 57,
+      "bridge": 48,
+      "solo": 43,
+      "other": 36,
+      "$": 29,
+      "postchorus": 8,
+      "breakdown": 4,
+      "prechorus": 1,
+      "theme": 1
+     },
+     "transition": {
+      "verse": 61,
+      "chorus": 18,
+      "outro": 11,
+      "solo": 10,
+      "bridge": 7,
+      "other": 7,
+      "instrumental": 4,
+      "transition": 2,
+      "prechorus": 1
+     },
+     "breakdown": {
+      "verse": 2,
+      "$": 2,
+      "other": 1,
+      "bridge": 1,
+      "chorus": 1,
+      "solo": 1
+     },
+     "other": {
+      "other": 136,
+      "verse": 38,
+      "outro": 37,
+      "theme": 37,
+      "chorus": 32,
+      "instrumental": 16,
+      "transition": 13,
+      "prechorus": 10,
+      "solo": 8,
+      "bridge": 7,
+      "breakdown": 3,
+      "head": 2
+     },
+     "solo": {
+      "verse": 31,
+      "chorus": 25,
+      "solo": 19,
+      "other": 14,
+      "outro": 9,
+      "instrumental": 8,
+      "prechorus": 6,
+      "bridge": 4,
+      "transition": 4,
+      "$": 4,
+      "head": 2,
+      "theme": 2,
+      "intro": 1
+     },
+     "prechorus": {
+      "chorus": 110,
+      "instrumental": 2,
+      "other": 2,
+      "solo": 1,
+      "prechorus": 1,
+      "bridge": 1,
+      "breakdown": 1,
+      "$": 1
+     },
+     "head": {
+      "solo": 4,
+      "head": 4,
+      "other": 3,
+      "outro": 3,
+      "verse": 1,
+      "bridge": 1
+     },
+     "postchorus": {
+      "verse": 5,
+      "solo": 2,
+      "outro": 1
+     },
+     "theme": {
+      "other": 29,
+      "outro": 6,
+      "transition": 4,
+      "theme": 3,
+      "$": 3,
+      "bridge": 3,
+      "chorus": 3,
+      "verse": 2,
+      "solo": 1
+     }
+    },
+    "patterns": {
+     "intro other outro": 6
+    }
+   },
+   "class:world": {
+    "songs": 179,
+    "sections_per_song": [
+     6.0,
+     9,
+     13.0
+    ],
+    "seconds_per_song": [
+     144.8,
+     207.9,
+     283.4
+    ],
+    "labels": {
+     "intro": {
+      "share_of_songs": 0.821,
+      "mean_count_when_present": 1.04,
+      "seconds": [
+       9.0,
+       15.9,
+       26.9
+      ],
+      "bars": null
+     },
+     "outro": {
+      "share_of_songs": 0.587,
+      "mean_count_when_present": 1.09,
+      "seconds": [
+       8.6,
+       15.3,
+       25.1
+      ],
+      "bars": null
+     },
+     "verse": {
+      "share_of_songs": 0.497,
+      "mean_count_when_present": 4.34,
+      "seconds": [
+       12.0,
+       17.4,
+       27.0
+      ],
+      "bars": null
+     },
+     "chorus": {
+      "share_of_songs": 0.447,
+      "mean_count_when_present": 4.29,
+      "seconds": [
+       11.0,
+       16.4,
+       24.6
+      ],
+      "bars": null
+     },
+     "instrumental": {
+      "share_of_songs": 0.341,
+      "mean_count_when_present": 2.74,
+      "seconds": [
+       11.5,
+       16.7,
+       23.5
+      ],
+      "bars": null
+     },
+     "other": {
+      "share_of_songs": 0.335,
+      "mean_count_when_present": 3.57,
+      "seconds": [
+       15.5,
+       25.3,
+       42.1
+      ],
+      "bars": null
+     },
+     "solo": {
+      "share_of_songs": 0.324,
+      "mean_count_when_present": 2.4,
+      "seconds": [
+       14.9,
+       26.4,
+       45.1
+      ],
+      "bars": null
+     },
+     "transition": {
+      "share_of_songs": 0.223,
+      "mean_count_when_present": 2.35,
+      "seconds": [
+       4.3,
+       8.4,
+       15.2
+      ],
+      "bars": null
+     },
+     "theme": {
+      "share_of_songs": 0.168,
+      "mean_count_when_present": 4.2,
+      "seconds": [
+       14.7,
+       21.6,
+       30.2
+      ],
+      "bars": null
+     },
+     "bridge": {
+      "share_of_songs": 0.112,
+      "mean_count_when_present": 1.55,
+      "seconds": [
+       9.7,
+       15.5,
+       24.6
+      ],
+      "bars": null
+     },
+     "prechorus": {
+      "share_of_songs": 0.056,
+      "mean_count_when_present": 3.7,
+      "seconds": [
+       4.3,
+       11.0,
+       14.5
+      ],
+      "bars": null
+     },
+     "head": {
+      "share_of_songs": 0.017,
+      "mean_count_when_present": 2.67,
+      "seconds": [
+       13.9,
+       26.1,
+       26.1
+      ],
+      "bars": null
+     },
+     "breakdown": {
+      "share_of_songs": 0.011,
+      "mean_count_when_present": 1,
+      "seconds": [
+       4.3,
+       4.4,
+       4.4
+      ],
+      "bars": null
+     },
+     "postchorus": {
+      "share_of_songs": 0.011,
+      "mean_count_when_present": 3,
+      "seconds": [
+       13.5,
+       16.5,
+       22.0
+      ],
+      "bars": null
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 146,
+      "outro": 9,
+      "chorus": 7,
+      "solo": 6,
+      "theme": 5,
+      "verse": 5,
+      "transition": 1
+     },
+     "intro": {
+      "verse": 54,
+      "other": 38,
+      "chorus": 16,
+      "theme": 13,
+      "$": 9,
+      "solo": 8,
+      "intro": 4,
+      "instrumental": 4,
+      "head": 3,
+      "prechorus": 2,
+      "transition": 2
+     },
+     "verse": {
+      "chorus": 148,
+      "verse": 100,
+      "instrumental": 43,
+      "solo": 21,
+      "transition": 18,
+      "prechorus": 17,
+      "$": 15,
+      "outro": 8,
+      "other": 7,
+      "bridge": 5,
+      "theme": 4
+     },
+     "chorus": {
+      "verse": 85,
+      "chorus": 70,
+      "instrumental": 55,
+      "solo": 29,
+      "$": 27,
+      "outro": 25,
+      "transition": 23,
+      "bridge": 9,
+      "prechorus": 7,
+      "postchorus": 6,
+      "other": 5,
+      "breakdown": 1,
+      "theme": 1
+     },
+     "instrumental": {
+      "verse": 55,
+      "chorus": 24,
+      "instrumental": 22,
+      "solo": 17,
+      "other": 12,
+      "transition": 10,
+      "outro": 8,
+      "bridge": 6,
+      "prechorus": 5,
+      "$": 5,
+      "theme": 3
+     },
+     "solo": {
+      "solo": 38,
+      "verse": 34,
+      "chorus": 24,
+      "instrumental": 11,
+      "other": 11,
+      "outro": 8,
+      "$": 3,
+      "theme": 3,
+      "bridge": 3,
+      "transition": 2,
+      "prechorus": 1,
+      "intro": 1
+     },
+     "outro": {
+      "$": 105,
+      "outro": 8,
+      "intro": 1
+     },
+     "bridge": {
+      "chorus": 7,
+      "verse": 7,
+      "outro": 5,
+      "theme": 4,
+      "instrumental": 3,
+      "solo": 3,
+      "transition": 1,
+      "other": 1
+     },
+     "theme": {
+      "theme": 56,
+      "transition": 18,
+      "$": 12,
+      "other": 10,
+      "outro": 9,
+      "instrumental": 9,
+      "solo": 6,
+      "bridge": 3,
+      "chorus": 1,
+      "intro": 1,
+      "breakdown": 1
+     },
+     "transition": {
+      "verse": 35,
+      "theme": 22,
+      "chorus": 7,
+      "other": 7,
+      "instrumental": 5,
+      "head": 5,
+      "bridge": 4,
+      "solo": 3,
+      "$": 2,
+      "transition": 2,
+      "prechorus": 1,
+      "outro": 1
+     },
+     "other": {
+      "other": 123,
+      "outro": 31,
+      "theme": 15,
+      "instrumental": 13,
+      "transition": 10,
+      "chorus": 9,
+      "solo": 8,
+      "verse": 4,
+      "bridge": 1
+     },
+     "prechorus": {
+      "chorus": 29,
+      "prechorus": 4,
+      "instrumental": 2,
+      "transition": 1,
+      "verse": 1
+     },
+     "head": {
+      "transition": 6,
+      "outro": 1,
+      "verse": 1
+     },
+     "breakdown": {
+      "chorus": 1,
+      "$": 1
+     },
+     "postchorus": {
+      "verse": 5,
+      "outro": 1
+     }
+    },
+    "patterns": {
+     "intro other outro": 13,
+     "intro": 9,
+     "outro": 9
+    }
+   }
+  },
+  "harmonix": {
+   "all": {
+    "songs": 912,
+    "sections_per_song": [
+     8.0,
+     10.0,
+     12.0
+    ],
+    "seconds_per_song": [
+     179.7,
+     211.3,
+     235.3
+    ],
+    "labels": {
+     "verse": {
+      "share_of_songs": 0.978,
+      "mean_count_when_present": 2.45,
+      "seconds": [
+       16.3,
+       22.4,
+       29.5
+      ],
+      "bars": {
+       "2": 1,
+       "3": 5,
+       "4": 76,
+       "5": 2,
+       "6": 35,
+       "7": 26,
+       "8": 998,
+       "9": 49,
+       "10": 69,
+       "11": 13,
+       "12": 186,
+       "13": 30,
+       "14": 12,
+       "15": 16,
+       "16": 520,
+       "17": 31,
+       "18": 26,
+       "19": 1,
+       "20": 19,
+       "21": 5,
+       "22": 3,
+       "23": 1,
+       "24": 38,
+       "25": 2,
+       "26": 3,
+       "28": 2,
+       "29": 1,
+       "30": 2,
+       "31": 1,
+       "32": 9,
+       "33": 6
+      }
+     },
+     "chorus": {
+      "share_of_songs": 0.976,
+      "mean_count_when_present": 3.55,
+      "seconds": [
+       15.4,
+       20.2,
+       27.7
+      ],
+      "bars": {
+       "2": 12,
+       "3": 6,
+       "4": 174,
+       "5": 16,
+       "6": 49,
+       "7": 49,
+       "8": 1629,
+       "9": 124,
+       "10": 125,
+       "11": 42,
+       "12": 175,
+       "13": 21,
+       "14": 49,
+       "15": 35,
+       "16": 496,
+       "17": 31,
+       "18": 28,
+       "19": 12,
+       "20": 36,
+       "21": 4,
+       "22": 6,
+       "23": 2,
+       "24": 24,
+       "27": 1,
+       "28": 1,
+       "29": 1,
+       "32": 3,
+       "33": 7
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.862,
+      "mean_count_when_present": 1.11,
+      "seconds": [
+       8.7,
+       13.4,
+       17.8
+      ],
+      "bars": {
+       "1": 7,
+       "2": 56,
+       "3": 30,
+       "4": 293,
+       "5": 27,
+       "6": 36,
+       "7": 18,
+       "8": 237,
+       "9": 17,
+       "10": 18,
+       "11": 4,
+       "12": 36,
+       "13": 3,
+       "14": 5,
+       "16": 44,
+       "17": 2,
+       "18": 3,
+       "20": 4,
+       "21": 1,
+       "24": 5,
+       "27": 1,
+       "28": 1,
+       "30": 1,
+       "31": 1,
+       "32": 5,
+       "33": 13
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.673,
+      "mean_count_when_present": 1.14,
+      "seconds": [
+       15.4,
+       21.2,
+       28.9
+      ],
+      "bars": {
+       "2": 1,
+       "3": 3,
+       "4": 43,
+       "5": 6,
+       "6": 14,
+       "7": 10,
+       "8": 280,
+       "9": 36,
+       "10": 31,
+       "11": 9,
+       "12": 67,
+       "13": 12,
+       "14": 9,
+       "15": 11,
+       "16": 97,
+       "17": 5,
+       "18": 12,
+       "19": 4,
+       "20": 14,
+       "21": 3,
+       "22": 7,
+       "24": 12,
+       "26": 2,
+       "28": 2,
+       "32": 3,
+       "33": 9
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.439,
+      "mean_count_when_present": 1.05,
+      "seconds": [
+       10.3,
+       15.0,
+       22.3
+      ],
+      "bars": {
+       "1": 2,
+       "2": 16,
+       "3": 23,
+       "4": 85,
+       "5": 11,
+       "6": 19,
+       "7": 22,
+       "8": 131,
+       "9": 6,
+       "10": 10,
+       "11": 8,
+       "12": 18,
+       "13": 3,
+       "14": 4,
+       "15": 4,
+       "16": 26,
+       "17": 2,
+       "18": 3,
+       "19": 1,
+       "20": 5,
+       "22": 2,
+       "24": 10,
+       "25": 1,
+       "31": 1,
+       "32": 5,
+       "33": 4
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.386,
+      "mean_count_when_present": 2.11,
+      "seconds": [
+       11.0,
+       14.8,
+       16.5
+      ],
+      "bars": {
+       "2": 4,
+       "3": 11,
+       "4": 201,
+       "5": 14,
+       "6": 25,
+       "7": 23,
+       "8": 391,
+       "9": 13,
+       "10": 17,
+       "12": 8,
+       "13": 2,
+       "14": 4,
+       "15": 2,
+       "16": 19,
+       "17": 2,
+       "18": 3,
+       "19": 1,
+       "20": 1,
+       "22": 1
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.25,
+      "mean_count_when_present": 1.98,
+      "seconds": [
+       10.3,
+       15.0,
+       20.6
+      ],
+      "bars": {
+       "2": 2,
+       "3": 3,
+       "4": 120,
+       "5": 4,
+       "6": 3,
+       "7": 4,
+       "8": 202,
+       "9": 13,
+       "10": 3,
+       "12": 12,
+       "13": 2,
+       "14": 2,
+       "15": 2,
+       "16": 53,
+       "17": 1,
+       "18": 7,
+       "20": 2,
+       "24": 5,
+       "25": 1,
+       "28": 2,
+       "32": 6,
+       "33": 3
+      }
+     },
+     "postchorus": {
+      "share_of_songs": 0.216,
+      "mean_count_when_present": 2.06,
+      "seconds": [
+       12.0,
+       15.0,
+       17.4
+      ],
+      "bars": {
+       "2": 3,
+       "3": 1,
+       "4": 119,
+       "5": 7,
+       "6": 16,
+       "7": 6,
+       "8": 190,
+       "9": 11,
+       "10": 6,
+       "11": 3,
+       "12": 15,
+       "13": 2,
+       "14": 1,
+       "15": 2,
+       "16": 15,
+       "18": 2,
+       "20": 2,
+       "24": 2,
+       "31": 1,
+       "33": 2
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.143,
+      "mean_count_when_present": 1.38,
+      "seconds": [
+       15.4,
+       21.3,
+       32.7
+      ],
+      "bars": {
+       "3": 2,
+       "4": 14,
+       "5": 3,
+       "6": 4,
+       "7": 4,
+       "8": 57,
+       "9": 4,
+       "10": 3,
+       "11": 2,
+       "12": 9,
+       "13": 3,
+       "14": 2,
+       "15": 2,
+       "16": 22,
+       "17": 1,
+       "18": 6,
+       "19": 2,
+       "20": 2,
+       "21": 1,
+       "22": 1,
+       "23": 1,
+       "24": 8,
+       "25": 2,
+       "26": 3,
+       "27": 1,
+       "28": 2,
+       "29": 1,
+       "31": 1,
+       "32": 4,
+       "33": 12
+      }
+     },
+     "breakdown": {
+      "share_of_songs": 0.093,
+      "mean_count_when_present": 1.28,
+      "seconds": [
+       10.5,
+       15.0,
+       22.1
+      ],
+      "bars": {
+       "3": 2,
+       "4": 24,
+       "5": 4,
+       "6": 1,
+       "7": 2,
+       "8": 43,
+       "9": 2,
+       "10": 3,
+       "12": 5,
+       "13": 1,
+       "16": 13,
+       "17": 1,
+       "20": 2,
+       "24": 1,
+       "26": 2,
+       "32": 1,
+       "33": 2
+      }
+     },
+     "other": {
+      "share_of_songs": 0.048,
+      "mean_count_when_present": 2.75,
+      "seconds": [
+       15.0,
+       15.2,
+       29.7
+      ],
+      "bars": {
+       "4": 11,
+       "5": 1,
+       "7": 1,
+       "8": 58,
+       "9": 6,
+       "10": 1,
+       "12": 2,
+       "15": 4,
+       "16": 32,
+       "17": 1,
+       "18": 1,
+       "20": 1,
+       "33": 2
+      }
+     },
+     "transition": {
+      "share_of_songs": 0.046,
+      "mean_count_when_present": 1.71,
+      "seconds": [
+       10.0,
+       14.5,
+       15.5
+      ],
+      "bars": {
+       "2": 2,
+       "3": 1,
+       "4": 25,
+       "5": 1,
+       "6": 1,
+       "7": 1,
+       "8": 31,
+       "9": 1,
+       "10": 1,
+       "12": 1,
+       "16": 6,
+       "24": 1
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 783,
+      "verse": 59,
+      "chorus": 56,
+      "instrumental": 8,
+      "prechorus": 3,
+      "outro": 1,
+      "solo": 1,
+      "postchorus": 1
+     },
+     "intro": {
+      "verse": 574,
+      "chorus": 162,
+      "instrumental": 53,
+      "intro": 23,
+      "$": 16,
+      "prechorus": 13,
+      "bridge": 9,
+      "other": 9,
+      "postchorus": 5,
+      "solo": 3,
+      "breakdown": 2,
+      "transition": 2,
+      "outro": 1
+     },
+     "verse": {
+      "chorus": 1167,
+      "prechorus": 606,
+      "verse": 224,
+      "bridge": 45,
+      "instrumental": 29,
+      "$": 29,
+      "solo": 21,
+      "breakdown": 20,
+      "transition": 19,
+      "outro": 11,
+      "other": 9,
+      "postchorus": 7,
+      "intro": 1
+     },
+     "chorus": {
+      "verse": 795,
+      "chorus": 505,
+      "bridge": 455,
+      "postchorus": 348,
+      "$": 310,
+      "outro": 292,
+      "instrumental": 241,
+      "solo": 86,
+      "intro": 37,
+      "transition": 30,
+      "prechorus": 25,
+      "breakdown": 21,
+      "other": 13
+     },
+     "outro": {
+      "$": 394,
+      "outro": 19,
+      "chorus": 6,
+      "verse": 1,
+      "solo": 1,
+      "breakdown": 1
+     },
+     "prechorus": {
+      "chorus": 648,
+      "verse": 26,
+      "prechorus": 23,
+      "bridge": 12,
+      "$": 9,
+      "instrumental": 8,
+      "breakdown": 7,
+      "postchorus": 3,
+      "outro": 2,
+      "other": 2,
+      "intro": 1,
+      "solo": 1
+     },
+     "bridge": {
+      "chorus": 376,
+      "verse": 88,
+      "prechorus": 47,
+      "bridge": 37,
+      "solo": 30,
+      "instrumental": 29,
+      "$": 21,
+      "breakdown": 19,
+      "outro": 17,
+      "other": 12,
+      "postchorus": 11,
+      "intro": 10,
+      "transition": 5
+     },
+     "postchorus": {
+      "verse": 121,
+      "bridge": 69,
+      "$": 65,
+      "chorus": 40,
+      "outro": 31,
+      "postchorus": 25,
+      "instrumental": 21,
+      "intro": 12,
+      "solo": 7,
+      "breakdown": 7,
+      "prechorus": 5,
+      "other": 2,
+      "transition": 1
+     },
+     "instrumental": {
+      "verse": 202,
+      "chorus": 65,
+      "bridge": 42,
+      "$": 41,
+      "instrumental": 35,
+      "outro": 25,
+      "solo": 14,
+      "breakdown": 13,
+      "prechorus": 6,
+      "postchorus": 4,
+      "intro": 3,
+      "other": 2
+     },
+     "solo": {
+      "verse": 47,
+      "chorus": 43,
+      "bridge": 22,
+      "$": 20,
+      "outro": 12,
+      "prechorus": 9,
+      "instrumental": 8,
+      "breakdown": 8,
+      "other": 5,
+      "solo": 4,
+      "intro": 1
+     },
+     "breakdown": {
+      "chorus": 38,
+      "verse": 19,
+      "instrumental": 12,
+      "$": 7,
+      "transition": 7,
+      "solo": 6,
+      "bridge": 5,
+      "outro": 4,
+      "prechorus": 4,
+      "other": 4,
+      "breakdown": 1,
+      "intro": 1,
+      "postchorus": 1
+     },
+     "other": {
+      "other": 60,
+      "chorus": 22,
+      "verse": 10,
+      "instrumental": 8,
+      "outro": 6,
+      "breakdown": 6,
+      "solo": 5,
+      "prechorus": 1,
+      "bridge": 1,
+      "transition": 1,
+      "postchorus": 1
+     },
+     "transition": {
+      "chorus": 30,
+      "verse": 22,
+      "transition": 7,
+      "bridge": 5,
+      "breakdown": 4,
+      "other": 3,
+      "outro": 1
+     }
+    },
+    "patterns": {
+     "intro verse chorus verse chorus bridge chorus outro": 37,
+     "intro verse chorus verse chorus bridge chorus": 28,
+     "intro verse prechorus chorus verse prechorus chorus bridge chorus outro": 14,
+     "intro verse chorus verse chorus verse chorus outro": 12,
+     "intro verse chorus verse chorus outro": 12,
+     "intro verse prechorus chorus verse prechorus chorus bridge chorus": 12,
+     "intro verse chorus verse chorus bridge verse chorus": 9,
+     "intro verse prechorus chorus verse prechorus chorus bridge prechorus chorus": 6,
+     "intro chorus verse chorus verse chorus bridge chorus outro": 6,
+     "intro verse chorus verse chorus solo verse chorus outro": 6,
+     "intro verse chorus postchorus verse chorus postchorus bridge chorus postchorus": 6,
+     "intro verse chorus verse chorus solo chorus outro": 6,
+     "intro chorus verse chorus verse chorus outro": 5,
+     "intro verse chorus verse chorus": 5,
+     "intro verse prechorus chorus postchorus verse prechorus chorus postchorus bridge chorus postchorus": 5,
+     "intro verse chorus instrumental verse chorus bridge chorus outro": 5
+    }
+   },
+   "genre:Alternative": {
+    "songs": 33,
+    "sections_per_song": [
+     9.0,
+     10,
+     11.5
+    ],
+    "seconds_per_song": [
+     203.3,
+     216.8,
+     242.3
+    ],
+    "labels": {
+     "verse": {
+      "share_of_songs": 1.0,
+      "mean_count_when_present": 2.52,
+      "seconds": [
+       18.7,
+       23.0,
+       28.7
+      ],
+      "bars": {
+       "4": 6,
+       "5": 1,
+       "6": 2,
+       "7": 2,
+       "8": 36,
+       "9": 2,
+       "10": 2,
+       "12": 7,
+       "13": 4,
+       "14": 1,
+       "16": 17,
+       "17": 2,
+       "24": 1
+      }
+     },
+     "chorus": {
+      "share_of_songs": 1.0,
+      "mean_count_when_present": 3.52,
+      "seconds": [
+       16.6,
+       20.9,
+       25.6
+      ],
+      "bars": {
+       "3": 1,
+       "4": 2,
+       "7": 3,
+       "8": 73,
+       "9": 3,
+       "10": 2,
+       "11": 2,
+       "12": 6,
+       "13": 1,
+       "15": 2,
+       "16": 13,
+       "17": 4,
+       "18": 1,
+       "24": 2,
+       "33": 1
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.909,
+      "mean_count_when_present": 1.07,
+      "seconds": [
+       9.6,
+       14.7,
+       18.5
+      ],
+      "bars": {
+       "2": 2,
+       "4": 9,
+       "5": 1,
+       "6": 4,
+       "7": 1,
+       "8": 12,
+       "9": 1,
+       "10": 1,
+       "11": 1
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.818,
+      "mean_count_when_present": 1.07,
+      "seconds": [
+       17.9,
+       23.4,
+       32.1
+      ],
+      "bars": {
+       "3": 1,
+       "4": 1,
+       "7": 1,
+       "8": 12,
+       "9": 2,
+       "10": 3,
+       "13": 1,
+       "14": 2,
+       "16": 3,
+       "18": 1,
+       "22": 1,
+       "24": 1
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.455,
+      "mean_count_when_present": 2.27,
+      "seconds": [
+       11.2,
+       12.7,
+       16.7
+      ],
+      "bars": {
+       "3": 1,
+       "4": 12,
+       "5": 2,
+       "7": 2,
+       "8": 12,
+       "9": 2,
+       "10": 2,
+       "12": 1
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.303,
+      "mean_count_when_present": 1.5,
+      "seconds": [
+       15.5,
+       20.5,
+       30.3
+      ],
+      "bars": {
+       "4": 2,
+       "8": 6,
+       "12": 5,
+       "18": 1,
+       "24": 1
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.303,
+      "mean_count_when_present": 1,
+      "seconds": [
+       17.3,
+       20.2,
+       23.9
+      ],
+      "bars": {
+       "6": 1,
+       "8": 5,
+       "10": 3,
+       "20": 1
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.273,
+      "mean_count_when_present": 1.44,
+      "seconds": [
+       10.4,
+       11.3,
+       22.9
+      ],
+      "bars": {
+       "4": 5,
+       "8": 5,
+       "14": 1,
+       "16": 2
+      }
+     },
+     "postchorus": {
+      "share_of_songs": 0.242,
+      "mean_count_when_present": 2.12,
+      "seconds": [
+       11.6,
+       14.9,
+       20.9
+      ],
+      "bars": {
+       "4": 7,
+       "6": 1,
+       "7": 1,
+       "8": 6,
+       "16": 1,
+       "18": 1
+      }
+     },
+     "breakdown": {
+      "share_of_songs": 0.091,
+      "mean_count_when_present": 1.33,
+      "seconds": [
+       8.9,
+       10.9,
+       18.4
+      ],
+      "bars": {
+       "3": 1,
+       "4": 2,
+       "8": 1
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 30,
+      "chorus": 1,
+      "instrumental": 1,
+      "verse": 1
+     },
+     "intro": {
+      "verse": 28,
+      "instrumental": 2,
+      "postchorus": 1,
+      "$": 1
+     },
+     "verse": {
+      "chorus": 43,
+      "prechorus": 29,
+      "verse": 5,
+      "$": 2,
+      "breakdown": 2,
+      "bridge": 1,
+      "solo": 1
+     },
+     "chorus": {
+      "verse": 22,
+      "bridge": 21,
+      "chorus": 21,
+      "$": 15,
+      "postchorus": 14,
+      "solo": 9,
+      "outro": 7,
+      "instrumental": 6,
+      "intro": 1
+     },
+     "bridge": {
+      "chorus": 12,
+      "verse": 8,
+      "solo": 3,
+      "instrumental": 3,
+      "breakdown": 1,
+      "prechorus": 1,
+      "$": 1
+     },
+     "solo": {
+      "verse": 4,
+      "$": 3,
+      "chorus": 3,
+      "bridge": 2,
+      "prechorus": 2,
+      "outro": 1
+     },
+     "prechorus": {
+      "chorus": 31,
+      "prechorus": 2,
+      "intro": 1
+     },
+     "postchorus": {
+      "verse": 5,
+      "bridge": 4,
+      "chorus": 2,
+      "$": 2,
+      "postchorus": 1,
+      "outro": 1,
+      "breakdown": 1,
+      "instrumental": 1
+     },
+     "outro": {
+      "$": 9,
+      "solo": 1
+     },
+     "instrumental": {
+      "verse": 9,
+      "chorus": 1,
+      "outro": 1,
+      "bridge": 1,
+      "postchorus": 1
+     },
+     "breakdown": {
+      "chorus": 2,
+      "solo": 1,
+      "verse": 1
+     }
+    },
+    "patterns": {}
+   },
+   "genre:Country": {
+    "songs": 39,
+    "sections_per_song": [
+     8.0,
+     9,
+     11.0
+    ],
+    "seconds_per_song": [
+     192.1,
+     210.9,
+     225.5
+    ],
+    "labels": {
+     "verse": {
+      "share_of_songs": 1.0,
+      "mean_count_when_present": 2.46,
+      "seconds": [
+       18.6,
+       22.6,
+       26.5
+      ],
+      "bars": {
+       "6": 4,
+       "7": 4,
+       "8": 57,
+       "9": 5,
+       "10": 5,
+       "11": 1,
+       "12": 6,
+       "13": 1,
+       "14": 1,
+       "16": 11,
+       "17": 1
+      }
+     },
+     "chorus": {
+      "share_of_songs": 0.974,
+      "mean_count_when_present": 3.37,
+      "seconds": [
+       20.6,
+       25.1,
+       30.8
+      ],
+      "bars": {
+       "4": 4,
+       "6": 3,
+       "7": 5,
+       "8": 50,
+       "9": 8,
+       "10": 9,
+       "11": 9,
+       "12": 7,
+       "13": 1,
+       "14": 10,
+       "15": 4,
+       "16": 13,
+       "19": 2,
+       "20": 2,
+       "21": 1
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.949,
+      "mean_count_when_present": 1.22,
+      "seconds": [
+       9.5,
+       12.3,
+       17.3
+      ],
+      "bars": {
+       "2": 2,
+       "3": 1,
+       "4": 24,
+       "6": 6,
+       "7": 2,
+       "8": 7,
+       "10": 1,
+       "12": 1,
+       "20": 1
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.718,
+      "mean_count_when_present": 1.04,
+      "seconds": [
+       13.9,
+       16.7,
+       28.7
+      ],
+      "bars": {
+       "3": 1,
+       "4": 7,
+       "5": 2,
+       "6": 2,
+       "8": 8,
+       "11": 1,
+       "12": 3,
+       "14": 1,
+       "16": 3,
+       "21": 1
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.615,
+      "mean_count_when_present": 1,
+      "seconds": [
+       9.3,
+       13.5,
+       21.5
+      ],
+      "bars": {
+       "2": 2,
+       "3": 6,
+       "4": 2,
+       "6": 2,
+       "7": 5,
+       "8": 3,
+       "10": 2,
+       "16": 2
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.462,
+      "mean_count_when_present": 1,
+      "seconds": [
+       15.1,
+       18.3,
+       20.7
+      ],
+      "bars": {
+       "4": 3,
+       "6": 1,
+       "7": 2,
+       "8": 9,
+       "9": 2,
+       "17": 1
+      }
+     },
+     "postchorus": {
+      "share_of_songs": 0.256,
+      "mean_count_when_present": 1.6,
+      "seconds": [
+       11.8,
+       12.3,
+       15.5
+      ],
+      "bars": {
+       "2": 3,
+       "4": 6,
+       "5": 1,
+       "6": 2,
+       "8": 2,
+       "16": 2
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.205,
+      "mean_count_when_present": 1.75,
+      "seconds": [
+       10.0,
+       14.5,
+       15.6
+      ],
+      "bars": {
+       "2": 2,
+       "4": 2,
+       "6": 2,
+       "8": 8
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.154,
+      "mean_count_when_present": 1,
+      "seconds": [
+       7.9,
+       9.8,
+       14.2
+      ],
+      "bars": {
+       "4": 5,
+       "8": 1
+      }
+     },
+     "other": {
+      "share_of_songs": 0.026,
+      "mean_count_when_present": 1,
+      "seconds": [
+       16.0,
+       16.0,
+       16.0
+      ],
+      "bars": {
+       "8": 1
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 37,
+      "verse": 2
+     },
+     "intro": {
+      "verse": 41,
+      "chorus": 2,
+      "bridge": 1,
+      "$": 1
+     },
+     "verse": {
+      "chorus": 66,
+      "verse": 13,
+      "prechorus": 12,
+      "$": 3,
+      "bridge": 1,
+      "solo": 1
+     },
+     "chorus": {
+      "verse": 27,
+      "bridge": 19,
+      "outro": 16,
+      "postchorus": 15,
+      "solo": 14,
+      "chorus": 14,
+      "intro": 8,
+      "$": 8,
+      "instrumental": 6,
+      "other": 1
+     },
+     "postchorus": {
+      "outro": 5,
+      "bridge": 4,
+      "verse": 3,
+      "$": 3,
+      "solo": 1
+     },
+     "bridge": {
+      "chorus": 20,
+      "outro": 3,
+      "verse": 3,
+      "solo": 2,
+      "prechorus": 1
+     },
+     "solo": {
+      "chorus": 10,
+      "bridge": 4,
+      "verse": 2,
+      "$": 1,
+      "prechorus": 1
+     },
+     "outro": {
+      "$": 23,
+      "chorus": 1
+     },
+     "prechorus": {
+      "chorus": 14
+     },
+     "instrumental": {
+      "verse": 5,
+      "chorus": 1
+     },
+     "other": {
+      "postchorus": 1
+     }
+    },
+    "patterns": {}
+   },
+   "genre:Dance/Electronic": {
+    "songs": 129,
+    "sections_per_song": [
+     9.0,
+     11,
+     13.0
+    ],
+    "seconds_per_song": [
+     194.4,
+     220.1,
+     261.9
+    ],
+    "labels": {
+     "chorus": {
+      "share_of_songs": 0.953,
+      "mean_count_when_present": 3.8,
+      "seconds": [
+       15.0,
+       16.0,
+       29.0
+      ],
+      "bars": {
+       "4": 15,
+       "5": 1,
+       "6": 4,
+       "7": 4,
+       "8": 261,
+       "9": 16,
+       "10": 10,
+       "11": 1,
+       "12": 16,
+       "14": 2,
+       "15": 8,
+       "16": 95,
+       "17": 7,
+       "18": 4,
+       "20": 15,
+       "22": 1,
+       "24": 5,
+       "28": 1,
+       "32": 2
+      }
+     },
+     "verse": {
+      "share_of_songs": 0.907,
+      "mean_count_when_present": 2.19,
+      "seconds": [
+       15.1,
+       22.5,
+       29.5
+      ],
+      "bars": {
+       "4": 9,
+       "6": 1,
+       "7": 1,
+       "8": 97,
+       "9": 5,
+       "10": 11,
+       "12": 18,
+       "14": 2,
+       "15": 5,
+       "16": 90,
+       "18": 2,
+       "20": 1,
+       "21": 1,
+       "24": 10,
+       "32": 2,
+       "33": 1
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.868,
+      "mean_count_when_present": 1.14,
+      "seconds": [
+       8.3,
+       14.9,
+       24.6
+      ],
+      "bars": {
+       "2": 7,
+       "3": 4,
+       "4": 26,
+       "5": 1,
+       "6": 3,
+       "7": 1,
+       "8": 44,
+       "9": 2,
+       "10": 3,
+       "12": 4,
+       "13": 1,
+       "14": 1,
+       "16": 21,
+       "17": 1,
+       "20": 1,
+       "24": 3,
+       "27": 1,
+       "32": 2,
+       "33": 1
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.612,
+      "mean_count_when_present": 1.15,
+      "seconds": [
+       15.1,
+       21.3,
+       29.5
+      ],
+      "bars": {
+       "4": 3,
+       "7": 1,
+       "8": 38,
+       "10": 3,
+       "12": 12,
+       "13": 2,
+       "14": 1,
+       "15": 2,
+       "16": 19,
+       "18": 2,
+       "19": 1,
+       "20": 4,
+       "24": 2,
+       "33": 1
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.434,
+      "mean_count_when_present": 2.84,
+      "seconds": [
+       14.2,
+       15.0,
+       29.8
+      ],
+      "bars": {
+       "4": 31,
+       "5": 1,
+       "8": 68,
+       "9": 4,
+       "12": 3,
+       "13": 1,
+       "16": 29,
+       "17": 1,
+       "18": 4,
+       "20": 2,
+       "24": 5,
+       "25": 1,
+       "28": 1,
+       "32": 6,
+       "33": 2
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.403,
+      "mean_count_when_present": 1.04,
+      "seconds": [
+       14.5,
+       15.1,
+       30.2
+      ],
+      "bars": {
+       "3": 1,
+       "4": 7,
+       "5": 1,
+       "7": 1,
+       "8": 20,
+       "12": 1,
+       "15": 3,
+       "16": 8,
+       "17": 1,
+       "20": 1,
+       "24": 4,
+       "32": 4,
+       "33": 2
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.38,
+      "mean_count_when_present": 2.29,
+      "seconds": [
+       13.2,
+       15.0,
+       16.1
+      ],
+      "bars": {
+       "4": 19,
+       "5": 1,
+       "7": 6,
+       "8": 66,
+       "9": 1,
+       "10": 7,
+       "12": 4,
+       "13": 2,
+       "16": 6
+      }
+     },
+     "postchorus": {
+      "share_of_songs": 0.233,
+      "mean_count_when_present": 2.07,
+      "seconds": [
+       14.5,
+       15.0,
+       16.1
+      ],
+      "bars": {
+       "4": 10,
+       "6": 1,
+       "8": 40,
+       "9": 1,
+       "10": 1,
+       "12": 2,
+       "16": 6,
+       "24": 1
+      }
+     },
+     "breakdown": {
+      "share_of_songs": 0.209,
+      "mean_count_when_present": 1.63,
+      "seconds": [
+       7.9,
+       14.2,
+       15.1
+      ],
+      "bars": {
+       "4": 12,
+       "5": 3,
+       "7": 1,
+       "8": 22,
+       "12": 2,
+       "16": 3,
+       "32": 1
+      }
+     },
+     "transition": {
+      "share_of_songs": 0.116,
+      "mean_count_when_present": 1.6,
+      "seconds": [
+       14.5,
+       15.0,
+       28.3
+      ],
+      "bars": {
+       "3": 1,
+       "4": 1,
+       "5": 1,
+       "6": 1,
+       "8": 12,
+       "12": 1,
+       "16": 6,
+       "24": 1
+      }
+     },
+     "other": {
+      "share_of_songs": 0.101,
+      "mean_count_when_present": 4.62,
+      "seconds": [
+       15.0,
+       15.1,
+       29.0
+      ],
+      "bars": {
+       "4": 1,
+       "8": 36,
+       "9": 5,
+       "15": 1,
+       "16": 17
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.016,
+      "mean_count_when_present": 1.5,
+      "seconds": [
+       17.0,
+       29.7,
+       31.0
+      ],
+      "bars": {
+       "8": 1,
+       "14": 1,
+       "16": 1
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 111,
+      "chorus": 12,
+      "verse": 6
+     },
+     "intro": {
+      "verse": 58,
+      "chorus": 32,
+      "instrumental": 15,
+      "intro": 9,
+      "postchorus": 3,
+      "other": 3,
+      "prechorus": 2,
+      "$": 2,
+      "breakdown": 2,
+      "bridge": 1,
+      "transition": 1
+     },
+     "chorus": {
+      "chorus": 101,
+      "verse": 83,
+      "instrumental": 74,
+      "bridge": 57,
+      "postchorus": 51,
+      "$": 40,
+      "outro": 28,
+      "transition": 9,
+      "breakdown": 8,
+      "prechorus": 6,
+      "other": 6,
+      "intro": 4,
+      "solo": 1
+     },
+     "instrumental": {
+      "verse": 45,
+      "chorus": 36,
+      "instrumental": 25,
+      "$": 16,
+      "outro": 12,
+      "bridge": 11,
+      "breakdown": 7,
+      "prechorus": 3,
+      "postchorus": 2,
+      "intro": 1,
+      "other": 1
+     },
+     "verse": {
+      "chorus": 118,
+      "prechorus": 78,
+      "verse": 22,
+      "instrumental": 11,
+      "breakdown": 9,
+      "$": 6,
+      "bridge": 4,
+      "transition": 4,
+      "other": 2,
+      "outro": 1,
+      "postchorus": 1
+     },
+     "bridge": {
+      "chorus": 45,
+      "prechorus": 10,
+      "instrumental": 8,
+      "verse": 7,
+      "$": 5,
+      "bridge": 5,
+      "breakdown": 3,
+      "solo": 2,
+      "outro": 2,
+      "other": 1,
+      "intro": 1,
+      "postchorus": 1,
+      "transition": 1
+     },
+     "prechorus": {
+      "chorus": 91,
+      "prechorus": 8,
+      "breakdown": 4,
+      "instrumental": 3,
+      "$": 2,
+      "outro": 1,
+      "bridge": 1,
+      "verse": 1,
+      "postchorus": 1
+     },
+     "postchorus": {
+      "verse": 17,
+      "instrumental": 12,
+      "bridge": 8,
+      "$": 6,
+      "chorus": 6,
+      "breakdown": 4,
+      "postchorus": 3,
+      "other": 2,
+      "outro": 2,
+      "prechorus": 1,
+      "intro": 1
+     },
+     "breakdown": {
+      "chorus": 14,
+      "verse": 8,
+      "instrumental": 6,
+      "transition": 5,
+      "prechorus": 3,
+      "other": 3,
+      "outro": 1,
+      "bridge": 1,
+      "breakdown": 1,
+      "$": 1,
+      "intro": 1
+     },
+     "outro": {
+      "$": 51,
+      "outro": 2,
+      "chorus": 1
+     },
+     "solo": {
+      "verse": 1,
+      "bridge": 1,
+      "chorus": 1
+     },
+     "other": {
+      "other": 40,
+      "instrumental": 5,
+      "outro": 4,
+      "breakdown": 4,
+      "chorus": 3,
+      "verse": 2,
+      "prechorus": 1,
+      "bridge": 1
+     },
+     "transition": {
+      "chorus": 8,
+      "verse": 6,
+      "transition": 4,
+      "other": 2,
+      "breakdown": 2,
+      "bridge": 1,
+      "outro": 1
+     }
+    },
+    "patterns": {}
+   },
+   "genre:Hip-Hop": {
+    "songs": 140,
+    "sections_per_song": [
+     8.0,
+     9.0,
+     11.0
+    ],
+    "seconds_per_song": [
+     158.7,
+     217.3,
+     239.5
+    ],
+    "labels": {
+     "verse": {
+      "share_of_songs": 1.0,
+      "mean_count_when_present": 2.71,
+      "seconds": [
+       20.8,
+       27.4,
+       35.7
+      ],
+      "bars": {
+       "4": 13,
+       "6": 2,
+       "7": 4,
+       "8": 144,
+       "9": 2,
+       "10": 8,
+       "12": 56,
+       "13": 3,
+       "14": 3,
+       "16": 110,
+       "17": 4,
+       "18": 4,
+       "20": 7,
+       "21": 1,
+       "22": 1,
+       "24": 12,
+       "28": 2,
+       "29": 1,
+       "32": 1,
+       "33": 1
+      }
+     },
+     "chorus": {
+      "share_of_songs": 0.979,
+      "mean_count_when_present": 3.58,
+      "seconds": [
+       14.9,
+       20.8,
+       25.9
+      ],
+      "bars": {
+       "2": 10,
+       "4": 54,
+       "6": 12,
+       "7": 5,
+       "8": 290,
+       "9": 16,
+       "10": 14,
+       "11": 1,
+       "12": 31,
+       "13": 1,
+       "14": 1,
+       "15": 2,
+       "16": 46,
+       "19": 2,
+       "20": 5
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.836,
+      "mean_count_when_present": 1.09,
+      "seconds": [
+       9.2,
+       12.9,
+       17.4
+      ],
+      "bars": {
+       "2": 9,
+       "3": 3,
+       "4": 50,
+       "5": 5,
+       "6": 4,
+       "7": 2,
+       "8": 38,
+       "9": 5,
+       "10": 2,
+       "12": 5,
+       "16": 2,
+       "18": 1,
+       "24": 1
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.536,
+      "mean_count_when_present": 1.2,
+      "seconds": [
+       14.4,
+       19.7,
+       29.2
+      ],
+      "bars": {
+       "2": 1,
+       "3": 1,
+       "4": 15,
+       "6": 3,
+       "8": 38,
+       "9": 2,
+       "10": 1,
+       "12": 6,
+       "13": 1,
+       "16": 14,
+       "18": 1,
+       "20": 2,
+       "24": 3,
+       "32": 1,
+       "33": 1
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.493,
+      "mean_count_when_present": 1.06,
+      "seconds": [
+       10.7,
+       14.9,
+       20.8
+      ],
+      "bars": {
+       "2": 3,
+       "3": 2,
+       "4": 23,
+       "5": 2,
+       "6": 3,
+       "7": 6,
+       "8": 25,
+       "9": 1,
+       "10": 1,
+       "11": 1,
+       "12": 4,
+       "25": 1,
+       "31": 1
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.271,
+      "mean_count_when_present": 2,
+      "seconds": [
+       10.9,
+       14.4,
+       18.4
+      ],
+      "bars": {
+       "4": 32,
+       "8": 43,
+       "16": 1
+      }
+     },
+     "postchorus": {
+      "share_of_songs": 0.157,
+      "mean_count_when_present": 2.05,
+      "seconds": [
+       11.0,
+       14.8,
+       19.6
+      ],
+      "bars": {
+       "4": 19,
+       "6": 1,
+       "8": 15,
+       "9": 3,
+       "12": 3,
+       "16": 3,
+       "20": 1
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.143,
+      "mean_count_when_present": 1.4,
+      "seconds": [
+       14.6,
+       16.1,
+       22.2
+      ],
+      "bars": {
+       "4": 4,
+       "8": 18,
+       "12": 5,
+       "16": 1
+      }
+     },
+     "breakdown": {
+      "share_of_songs": 0.021,
+      "mean_count_when_present": 1,
+      "seconds": [
+       7.6,
+       18.4,
+       20.7
+      ],
+      "bars": {
+       "4": 1,
+       "8": 2
+      }
+     },
+     "transition": {
+      "share_of_songs": 0.021,
+      "mean_count_when_present": 2.67,
+      "seconds": [
+       9.2,
+       11.3,
+       14.5
+      ],
+      "bars": {
+       "4": 6,
+       "8": 2
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.007,
+      "mean_count_when_present": 2,
+      "seconds": [
+       17.0,
+       17.0,
+       17.0
+      ],
+      "bars": {
+       "8": 2
+      }
+     },
+     "other": {
+      "share_of_songs": 0.007,
+      "mean_count_when_present": 1,
+      "seconds": [
+       22.9,
+       22.9,
+       22.9
+      ],
+      "bars": {
+       "8": 1
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 116,
+      "chorus": 18,
+      "verse": 4,
+      "prechorus": 1,
+      "outro": 1
+     },
+     "chorus": {
+      "verse": 215,
+      "outro": 56,
+      "bridge": 52,
+      "$": 49,
+      "chorus": 46,
+      "postchorus": 40,
+      "instrumental": 17,
+      "intro": 6,
+      "prechorus": 3,
+      "transition": 3,
+      "solo": 2,
+      "breakdown": 1
+     },
+     "verse": {
+      "chorus": 250,
+      "prechorus": 56,
+      "verse": 47,
+      "bridge": 13,
+      "outro": 3,
+      "$": 3,
+      "transition": 3,
+      "instrumental": 2,
+      "breakdown": 1,
+      "other": 1
+     },
+     "intro": {
+      "verse": 57,
+      "chorus": 52,
+      "prechorus": 6,
+      "$": 3,
+      "intro": 3,
+      "bridge": 2,
+      "instrumental": 2,
+      "postchorus": 1,
+      "outro": 1
+     },
+     "postchorus": {
+      "verse": 21,
+      "bridge": 7,
+      "$": 6,
+      "outro": 3,
+      "chorus": 3,
+      "postchorus": 2,
+      "intro": 2,
+      "prechorus": 1
+     },
+     "instrumental": {
+      "verse": 10,
+      "bridge": 8,
+      "$": 4,
+      "chorus": 3,
+      "outro": 2,
+      "prechorus": 1
+     },
+     "prechorus": {
+      "chorus": 67,
+      "verse": 3,
+      "prechorus": 2,
+      "bridge": 2,
+      "instrumental": 1,
+      "outro": 1
+     },
+     "outro": {
+      "$": 69,
+      "outro": 3,
+      "verse": 1
+     },
+     "bridge": {
+      "chorus": 46,
+      "verse": 17,
+      "prechorus": 6,
+      "instrumental": 6,
+      "$": 5,
+      "bridge": 5,
+      "postchorus": 2,
+      "outro": 2,
+      "breakdown": 1
+     },
+     "solo": {
+      "verse": 1,
+      "$": 1
+     },
+     "breakdown": {
+      "chorus": 1,
+      "outro": 1,
+      "verse": 1
+     },
+     "other": {
+      "chorus": 1
+     },
+     "transition": {
+      "chorus": 3,
+      "verse": 2,
+      "transition": 2,
+      "bridge": 1
+     }
+    },
+    "patterns": {
+     "intro verse chorus verse chorus verse chorus outro": 6,
+     "intro verse chorus verse chorus outro": 5,
+     "intro verse chorus verse chorus bridge chorus outro": 5
+    }
+   },
+   "genre:Metal": {
+    "songs": 32,
+    "sections_per_song": [
+     10.0,
+     12.0,
+     14.8
+    ],
+    "seconds_per_song": [
+     223.6,
+     273.5,
+     357.2
+    ],
+    "labels": {
+     "verse": {
+      "share_of_songs": 1.0,
+      "mean_count_when_present": 3.22,
+      "seconds": [
+       15.9,
+       19.6,
+       26.7
+      ],
+      "bars": {
+       "6": 6,
+       "7": 2,
+       "8": 35,
+       "9": 2,
+       "10": 7,
+       "11": 2,
+       "12": 8,
+       "13": 6,
+       "15": 1,
+       "16": 15,
+       "17": 4,
+       "18": 5,
+       "19": 1,
+       "21": 2,
+       "26": 2,
+       "30": 2,
+       "32": 1,
+       "33": 2
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.906,
+      "mean_count_when_present": 1.24,
+      "seconds": [
+       13.1,
+       21.6,
+       36.5
+      ],
+      "bars": {
+       "2": 1,
+       "4": 7,
+       "5": 1,
+       "6": 3,
+       "7": 1,
+       "8": 3,
+       "9": 1,
+       "12": 3,
+       "13": 1,
+       "14": 1,
+       "16": 2,
+       "18": 1,
+       "20": 1,
+       "21": 1,
+       "24": 1,
+       "32": 2,
+       "33": 6
+      }
+     },
+     "chorus": {
+      "share_of_songs": 0.844,
+      "mean_count_when_present": 3.11,
+      "seconds": [
+       12.3,
+       18.0,
+       24.2
+      ],
+      "bars": {
+       "4": 5,
+       "6": 2,
+       "7": 4,
+       "8": 32,
+       "9": 5,
+       "10": 2,
+       "11": 3,
+       "12": 3,
+       "13": 2,
+       "14": 1,
+       "15": 2,
+       "16": 11,
+       "17": 4,
+       "18": 3,
+       "20": 1,
+       "21": 1,
+       "29": 1,
+       "32": 1,
+       "33": 1
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.812,
+      "mean_count_when_present": 2.15,
+      "seconds": [
+       18.6,
+       26.7,
+       36.8
+      ],
+      "bars": {
+       "4": 2,
+       "5": 1,
+       "7": 1,
+       "8": 12,
+       "10": 1,
+       "12": 1,
+       "13": 1,
+       "14": 1,
+       "15": 1,
+       "16": 10,
+       "18": 2,
+       "19": 2,
+       "20": 2,
+       "22": 1,
+       "24": 5,
+       "25": 2,
+       "26": 1,
+       "27": 1,
+       "28": 1,
+       "29": 1,
+       "32": 3,
+       "33": 4
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.625,
+      "mean_count_when_present": 1.3,
+      "seconds": [
+       14.8,
+       20.5,
+       33.5
+      ],
+      "bars": {
+       "4": 2,
+       "6": 1,
+       "8": 3,
+       "10": 1,
+       "12": 3,
+       "13": 1,
+       "15": 1,
+       "16": 8,
+       "17": 1,
+       "18": 2,
+       "33": 3
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.562,
+      "mean_count_when_present": 2.22,
+      "seconds": [
+       11.2,
+       13.8,
+       19.7
+      ],
+      "bars": {
+       "3": 1,
+       "4": 9,
+       "6": 1,
+       "7": 2,
+       "8": 18,
+       "9": 1,
+       "10": 3,
+       "12": 1,
+       "16": 3,
+       "33": 1
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.438,
+      "mean_count_when_present": 1,
+      "seconds": [
+       8.4,
+       13.5,
+       24.0
+      ],
+      "bars": {
+       "2": 1,
+       "3": 1,
+       "4": 4,
+       "6": 1,
+       "8": 2,
+       "11": 1,
+       "16": 2,
+       "22": 1,
+       "24": 1
+      }
+     },
+     "breakdown": {
+      "share_of_songs": 0.281,
+      "mean_count_when_present": 1.22,
+      "seconds": [
+       12.1,
+       18.5,
+       47.9
+      ],
+      "bars": {
+       "5": 1,
+       "8": 5,
+       "16": 1,
+       "20": 1,
+       "24": 1,
+       "26": 1,
+       "33": 1
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.281,
+      "mean_count_when_present": 2.44,
+      "seconds": [
+       11.0,
+       16.2,
+       22.0
+      ],
+      "bars": {
+       "4": 3,
+       "8": 8,
+       "10": 3,
+       "16": 3,
+       "17": 2,
+       "18": 2,
+       "19": 1
+      }
+     },
+     "postchorus": {
+      "share_of_songs": 0.125,
+      "mean_count_when_present": 1.75,
+      "seconds": [
+       9.9,
+       18.9,
+       20.7
+      ],
+      "bars": {
+       "5": 2,
+       "6": 1,
+       "9": 2,
+       "12": 1,
+       "15": 1
+      }
+     },
+     "other": {
+      "share_of_songs": 0.094,
+      "mean_count_when_present": 2,
+      "seconds": [
+       13.2,
+       21.5,
+       30.2
+      ],
+      "bars": {
+       "5": 1,
+       "8": 1,
+       "16": 3,
+       "17": 1
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 29,
+      "verse": 2,
+      "instrumental": 1
+     },
+     "intro": {
+      "verse": 17,
+      "instrumental": 10,
+      "solo": 3,
+      "intro": 3,
+      "$": 1,
+      "chorus": 1,
+      "other": 1
+     },
+     "verse": {
+      "chorus": 45,
+      "prechorus": 21,
+      "verse": 12,
+      "instrumental": 10,
+      "solo": 8,
+      "bridge": 4,
+      "breakdown": 1,
+      "outro": 1,
+      "other": 1
+     },
+     "bridge": {
+      "solo": 9,
+      "verse": 5,
+      "chorus": 4,
+      "instrumental": 3,
+      "bridge": 3,
+      "postchorus": 1,
+      "prechorus": 1
+     },
+     "instrumental": {
+      "verse": 24,
+      "solo": 9,
+      "$": 2,
+      "instrumental": 1,
+      "outro": 1,
+      "chorus": 1,
+      "other": 1,
+      "breakdown": 1
+     },
+     "breakdown": {
+      "$": 2,
+      "bridge": 2,
+      "solo": 2,
+      "instrumental": 2,
+      "outro": 1,
+      "chorus": 1,
+      "verse": 1
+     },
+     "prechorus": {
+      "chorus": 16,
+      "verse": 6
+     },
+     "chorus": {
+      "solo": 16,
+      "verse": 14,
+      "bridge": 11,
+      "chorus": 10,
+      "$": 9,
+      "instrumental": 9,
+      "postchorus": 6,
+      "outro": 5,
+      "intro": 3,
+      "breakdown": 1
+     },
+     "solo": {
+      "verse": 18,
+      "bridge": 6,
+      "chorus": 6,
+      "breakdown": 6,
+      "$": 5,
+      "outro": 5,
+      "solo": 4,
+      "other": 3,
+      "instrumental": 3
+     },
+     "outro": {
+      "$": 13,
+      "breakdown": 1
+     },
+     "postchorus": {
+      "verse": 2,
+      "intro": 1,
+      "breakdown": 1,
+      "solo": 1,
+      "outro": 1,
+      "instrumental": 1
+     },
+     "other": {
+      "solo": 4,
+      "verse": 2
+     }
+    },
+    "patterns": {}
+   },
+   "genre:Pop": {
+    "songs": 422,
+    "sections_per_song": [
+     9.0,
+     10.0,
+     12.0
+    ],
+    "seconds_per_song": [
+     184.7,
+     207.8,
+     227.0
+    ],
+    "labels": {
+     "chorus": {
+      "share_of_songs": 0.988,
+      "mean_count_when_present": 3.59,
+      "seconds": [
+       15.8,
+       20.9,
+       29.2
+      ],
+      "bars": {
+       "2": 2,
+       "3": 5,
+       "4": 73,
+       "5": 10,
+       "6": 13,
+       "7": 15,
+       "8": 742,
+       "9": 62,
+       "10": 76,
+       "11": 15,
+       "12": 88,
+       "13": 10,
+       "14": 22,
+       "15": 14,
+       "16": 273,
+       "17": 16,
+       "18": 19,
+       "19": 5,
+       "20": 11,
+       "21": 2,
+       "22": 5,
+       "23": 1,
+       "24": 15,
+       "27": 1,
+       "33": 1
+      }
+     },
+     "verse": {
+      "share_of_songs": 0.983,
+      "mean_count_when_present": 2.37,
+      "seconds": [
+       16.1,
+       21.3,
+       28.9
+      ],
+      "bars": {
+       "3": 3,
+       "4": 45,
+       "5": 1,
+       "6": 18,
+       "7": 5,
+       "8": 502,
+       "9": 19,
+       "10": 24,
+       "11": 8,
+       "12": 69,
+       "13": 8,
+       "14": 4,
+       "15": 8,
+       "16": 223,
+       "17": 17,
+       "18": 8,
+       "20": 4,
+       "21": 1,
+       "22": 2,
+       "23": 1,
+       "24": 9,
+       "25": 1,
+       "31": 1,
+       "32": 2
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.853,
+      "mean_count_when_present": 1.08,
+      "seconds": [
+       7.9,
+       12.0,
+       16.1
+      ],
+      "bars": {
+       "1": 6,
+       "2": 30,
+       "3": 14,
+       "4": 149,
+       "5": 11,
+       "6": 8,
+       "7": 7,
+       "8": 110,
+       "9": 4,
+       "10": 6,
+       "11": 2,
+       "12": 16,
+       "14": 2,
+       "16": 16,
+       "17": 1,
+       "18": 1,
+       "20": 1,
+       "30": 1
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.751,
+      "mean_count_when_present": 1.12,
+      "seconds": [
+       16.0,
+       21.1,
+       27.8
+      ],
+      "bars": {
+       "4": 13,
+       "5": 4,
+       "6": 5,
+       "7": 7,
+       "8": 156,
+       "9": 24,
+       "10": 21,
+       "11": 7,
+       "12": 36,
+       "13": 6,
+       "14": 2,
+       "15": 5,
+       "16": 39,
+       "17": 4,
+       "18": 5,
+       "19": 2,
+       "20": 7,
+       "22": 3,
+       "24": 5,
+       "26": 1,
+       "28": 1,
+       "32": 1,
+       "33": 1
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.457,
+      "mean_count_when_present": 2.07,
+      "seconds": [
+       10.7,
+       14.5,
+       15.8
+      ],
+      "bars": {
+       "2": 2,
+       "3": 8,
+       "4": 121,
+       "5": 10,
+       "6": 18,
+       "7": 12,
+       "8": 211,
+       "9": 6,
+       "10": 2,
+       "12": 1,
+       "14": 1,
+       "15": 1,
+       "16": 7
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.417,
+      "mean_count_when_present": 1.08,
+      "seconds": [
+       10.1,
+       15.0,
+       22.3
+      ],
+      "bars": {
+       "1": 1,
+       "2": 8,
+       "3": 13,
+       "4": 35,
+       "5": 6,
+       "6": 10,
+       "7": 7,
+       "8": 62,
+       "9": 2,
+       "10": 4,
+       "11": 2,
+       "12": 10,
+       "13": 2,
+       "14": 3,
+       "15": 1,
+       "16": 11,
+       "18": 2,
+       "20": 3,
+       "22": 1,
+       "24": 5,
+       "32": 1,
+       "33": 1
+      }
+     },
+     "postchorus": {
+      "share_of_songs": 0.232,
+      "mean_count_when_present": 2.19,
+      "seconds": [
+       12.0,
+       15.0,
+       16.8
+      ],
+      "bars": {
+       "3": 1,
+       "4": 65,
+       "5": 3,
+       "6": 5,
+       "7": 4,
+       "8": 115,
+       "9": 4,
+       "10": 3,
+       "12": 7,
+       "13": 2,
+       "14": 1,
+       "15": 1,
+       "16": 2,
+       "20": 1,
+       "24": 1
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.213,
+      "mean_count_when_present": 1.68,
+      "seconds": [
+       9.1,
+       15.0,
+       17.3
+      ],
+      "bars": {
+       "2": 1,
+       "3": 2,
+       "4": 49,
+       "5": 3,
+       "7": 2,
+       "8": 61,
+       "9": 5,
+       "12": 3,
+       "13": 1,
+       "14": 1,
+       "15": 2,
+       "16": 17,
+       "18": 3,
+       "28": 1
+      }
+     },
+     "breakdown": {
+      "share_of_songs": 0.085,
+      "mean_count_when_present": 1.08,
+      "seconds": [
+       11.1,
+       15.0,
+       29.9
+      ],
+      "bars": {
+       "3": 1,
+       "4": 9,
+       "6": 1,
+       "7": 1,
+       "8": 11,
+       "9": 1,
+       "10": 2,
+       "12": 3,
+       "16": 8,
+       "20": 1,
+       "26": 1
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.076,
+      "mean_count_when_present": 1.03,
+      "seconds": [
+       13.5,
+       15.5,
+       22.5
+      ],
+      "bars": {
+       "3": 1,
+       "4": 5,
+       "5": 1,
+       "6": 1,
+       "8": 16,
+       "10": 2,
+       "16": 6,
+       "33": 1
+      }
+     },
+     "transition": {
+      "share_of_songs": 0.057,
+      "mean_count_when_present": 1.67,
+      "seconds": [
+       9.5,
+       13.3,
+       15.4
+      ],
+      "bars": {
+       "2": 2,
+       "4": 18,
+       "7": 1,
+       "8": 17,
+       "9": 1,
+       "10": 1
+      }
+     },
+     "other": {
+      "share_of_songs": 0.052,
+      "mean_count_when_present": 2.14,
+      "seconds": [
+       14.8,
+       15.1,
+       29.9
+      ],
+      "bars": {
+       "4": 9,
+       "8": 19,
+       "9": 1,
+       "12": 2,
+       "15": 3,
+       "16": 11,
+       "18": 1,
+       "33": 1
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 359,
+      "verse": 36,
+      "chorus": 20,
+      "instrumental": 4,
+      "prechorus": 2,
+      "postchorus": 1
+     },
+     "intro": {
+      "verse": 300,
+      "chorus": 53,
+      "instrumental": 12,
+      "prechorus": 5,
+      "intro": 5,
+      "other": 5,
+      "$": 4,
+      "bridge": 3,
+      "transition": 1
+     },
+     "verse": {
+      "chorus": 484,
+      "prechorus": 340,
+      "verse": 99,
+      "bridge": 14,
+      "$": 14,
+      "transition": 12,
+      "breakdown": 6,
+      "postchorus": 4,
+      "outro": 3,
+      "instrumental": 3,
+      "other": 3,
+      "solo": 1
+     },
+     "prechorus": {
+      "chorus": 357,
+      "prechorus": 11,
+      "verse": 10,
+      "$": 6,
+      "bridge": 6,
+      "instrumental": 4,
+      "postchorus": 2,
+      "other": 2,
+      "breakdown": 2
+     },
+     "chorus": {
+      "verse": 338,
+      "chorus": 258,
+      "bridge": 247,
+      "postchorus": 180,
+      "$": 153,
+      "outro": 140,
+      "instrumental": 106,
+      "solo": 20,
+      "transition": 18,
+      "prechorus": 13,
+      "intro": 9,
+      "breakdown": 9,
+      "other": 5
+     },
+     "bridge": {
+      "chorus": 209,
+      "verse": 32,
+      "prechorus": 21,
+      "bridge": 21,
+      "breakdown": 12,
+      "other": 11,
+      "outro": 10,
+      "$": 9,
+      "postchorus": 7,
+      "intro": 7,
+      "solo": 6,
+      "instrumental": 6,
+      "transition": 4
+     },
+     "outro": {
+      "$": 175,
+      "outro": 12,
+      "chorus": 3
+     },
+     "postchorus": {
+      "verse": 59,
+      "$": 39,
+      "bridge": 39,
+      "chorus": 24,
+      "postchorus": 19,
+      "outro": 16,
+      "intro": 6,
+      "instrumental": 5,
+      "prechorus": 3,
+      "solo": 3,
+      "breakdown": 1,
+      "transition": 1
+     },
+     "instrumental": {
+      "verse": 79,
+      "chorus": 19,
+      "$": 17,
+      "bridge": 15,
+      "outro": 6,
+      "breakdown": 4,
+      "instrumental": 4,
+      "solo": 2,
+      "intro": 2,
+      "prechorus": 2,
+      "postchorus": 1
+     },
+     "breakdown": {
+      "chorus": 18,
+      "verse": 7,
+      "$": 3,
+      "instrumental": 3,
+      "bridge": 2,
+      "transition": 2,
+      "postchorus": 1,
+      "prechorus": 1,
+      "solo": 1,
+      "other": 1
+     },
+     "solo": {
+      "chorus": 14,
+      "verse": 5,
+      "bridge": 5,
+      "$": 2,
+      "prechorus": 2,
+      "instrumental": 2,
+      "breakdown": 1,
+      "outro": 1,
+      "other": 1
+     },
+     "other": {
+      "chorus": 18,
+      "other": 18,
+      "verse": 4,
+      "instrumental": 2,
+      "breakdown": 2,
+      "outro": 2,
+      "transition": 1
+     },
+     "transition": {
+      "chorus": 19,
+      "verse": 14,
+      "bridge": 3,
+      "breakdown": 2,
+      "other": 1,
+      "transition": 1
+     }
+    },
+    "patterns": {
+     "intro verse chorus verse chorus bridge chorus": 23,
+     "intro verse chorus verse chorus bridge chorus outro": 20,
+     "intro verse prechorus chorus verse prechorus chorus bridge chorus outro": 12,
+     "intro verse prechorus chorus verse prechorus chorus bridge chorus": 8,
+     "intro verse chorus verse chorus bridge verse chorus": 5,
+     "intro verse chorus verse chorus outro": 5
+    }
+   },
+   "genre:R&B": {
+    "songs": 25,
+    "sections_per_song": [
+     7.0,
+     8,
+     10.0
+    ],
+    "seconds_per_song": [
+     135.5,
+     159.1,
+     203.4
+    ],
+    "labels": {
+     "verse": {
+      "share_of_songs": 1.0,
+      "mean_count_when_present": 1.84,
+      "seconds": [
+       16.5,
+       19.0,
+       29.2
+      ],
+      "bars": {
+       "6": 1,
+       "7": 2,
+       "8": 26,
+       "10": 1,
+       "12": 3,
+       "15": 1,
+       "16": 12
+      }
+     },
+     "chorus": {
+      "share_of_songs": 1.0,
+      "mean_count_when_present": 3,
+      "seconds": [
+       17.0,
+       22.7,
+       30.6
+      ],
+      "bars": {
+       "4": 1,
+       "8": 35,
+       "9": 9,
+       "10": 1,
+       "12": 5,
+       "14": 2,
+       "16": 22
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.96,
+      "mean_count_when_present": 1.08,
+      "seconds": [
+       4.8,
+       10.6,
+       15.3
+      ],
+      "bars": {
+       "2": 4,
+       "3": 4,
+       "4": 7,
+       "5": 3,
+       "8": 4,
+       "10": 1,
+       "12": 1,
+       "13": 1,
+       "16": 1
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.68,
+      "mean_count_when_present": 1.06,
+      "seconds": [
+       17.1,
+       22.3,
+       28.2
+      ],
+      "bars": {
+       "4": 1,
+       "8": 8,
+       "10": 1,
+       "12": 2,
+       "15": 1,
+       "16": 4,
+       "20": 1
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.6,
+      "mean_count_when_present": 1.8,
+      "seconds": [
+       14.3,
+       15.9,
+       18.3
+      ],
+      "bars": {
+       "4": 2,
+       "6": 1,
+       "7": 3,
+       "8": 18,
+       "9": 1,
+       "16": 2
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.44,
+      "mean_count_when_present": 1,
+      "seconds": [
+       8.5,
+       14.5,
+       16.8
+      ],
+      "bars": {
+       "4": 5,
+       "8": 5,
+       "11": 1
+      }
+     },
+     "postchorus": {
+      "share_of_songs": 0.2,
+      "mean_count_when_present": 2.2,
+      "seconds": [
+       9.3,
+       12.0,
+       17.4
+      ],
+      "bars": {
+       "4": 6,
+       "5": 1,
+       "6": 1,
+       "8": 2,
+       "12": 1
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.12,
+      "mean_count_when_present": 1.33,
+      "seconds": [
+       10.4,
+       11.3,
+       14.3
+      ],
+      "bars": {
+       "4": 1,
+       "8": 3
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 24,
+      "chorus": 1
+     },
+     "intro": {
+      "verse": 19,
+      "chorus": 5,
+      "bridge": 1,
+      "$": 1
+     },
+     "verse": {
+      "prechorus": 21,
+      "chorus": 20,
+      "verse": 2,
+      "bridge": 1,
+      "postchorus": 1,
+      "instrumental": 1
+     },
+     "chorus": {
+      "verse": 22,
+      "outro": 11,
+      "chorus": 10,
+      "$": 10,
+      "postchorus": 10,
+      "bridge": 9,
+      "instrumental": 2,
+      "prechorus": 1
+     },
+     "outro": {
+      "$": 11
+     },
+     "prechorus": {
+      "chorus": 25,
+      "bridge": 1,
+      "$": 1
+     },
+     "bridge": {
+      "chorus": 11,
+      "prechorus": 5,
+      "verse": 1,
+      "instrumental": 1
+     },
+     "postchorus": {
+      "bridge": 3,
+      "chorus": 2,
+      "$": 2,
+      "intro": 2,
+      "verse": 2
+     },
+     "instrumental": {
+      "bridge": 3,
+      "chorus": 1
+     }
+    },
+    "patterns": {}
+   },
+   "genre:Rock": {
+    "songs": 36,
+    "sections_per_song": [
+     9.0,
+     10.0,
+     12.0
+    ],
+    "seconds_per_song": [
+     198.0,
+     227.0,
+     269.6
+    ],
+    "labels": {
+     "chorus": {
+      "share_of_songs": 1.0,
+      "mean_count_when_present": 3.33,
+      "seconds": [
+       16.3,
+       21.8,
+       26.2
+      ],
+      "bars": {
+       "4": 4,
+       "5": 1,
+       "6": 6,
+       "7": 5,
+       "8": 44,
+       "9": 1,
+       "10": 7,
+       "11": 5,
+       "12": 13,
+       "13": 2,
+       "14": 9,
+       "15": 2,
+       "16": 12,
+       "19": 3,
+       "20": 1,
+       "23": 1,
+       "24": 2,
+       "33": 2
+      }
+     },
+     "verse": {
+      "share_of_songs": 0.972,
+      "mean_count_when_present": 3,
+      "seconds": [
+       15.9,
+       21.6,
+       27.8
+      ],
+      "bars": {
+       "4": 1,
+       "7": 2,
+       "8": 43,
+       "9": 2,
+       "10": 1,
+       "11": 2,
+       "12": 9,
+       "13": 4,
+       "15": 1,
+       "16": 29,
+       "17": 1,
+       "18": 5,
+       "20": 1,
+       "24": 3,
+       "32": 1
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.833,
+      "mean_count_when_present": 1.27,
+      "seconds": [
+       10.3,
+       14.9,
+       21.6
+      ],
+      "bars": {
+       "3": 3,
+       "4": 8,
+       "5": 1,
+       "6": 4,
+       "7": 1,
+       "8": 10,
+       "9": 1,
+       "10": 2,
+       "12": 3,
+       "16": 2,
+       "28": 1,
+       "31": 1,
+       "33": 1
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.639,
+      "mean_count_when_present": 1.13,
+      "seconds": [
+       21.1,
+       27.2,
+       37.3
+      ],
+      "bars": {
+       "7": 1,
+       "8": 5,
+       "9": 3,
+       "12": 3,
+       "14": 2,
+       "16": 5,
+       "21": 1,
+       "22": 3,
+       "28": 1,
+       "33": 2
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.556,
+      "mean_count_when_present": 1.25,
+      "seconds": [
+       13.9,
+       21.1,
+       33.7
+      ],
+      "bars": {
+       "3": 1,
+       "4": 1,
+       "5": 1,
+       "7": 1,
+       "8": 7,
+       "9": 1,
+       "11": 1,
+       "12": 1,
+       "15": 1,
+       "16": 3,
+       "18": 2,
+       "24": 2,
+       "32": 1,
+       "33": 2
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.444,
+      "mean_count_when_present": 1.06,
+      "seconds": [
+       12.4,
+       17.8,
+       26.1
+      ],
+      "bars": {
+       "2": 1,
+       "5": 1,
+       "6": 1,
+       "7": 2,
+       "8": 4,
+       "9": 1,
+       "12": 2,
+       "16": 3,
+       "17": 1,
+       "33": 1
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.306,
+      "mean_count_when_present": 2.09,
+      "seconds": [
+       11.3,
+       20.8,
+       22.1
+      ],
+      "bars": {
+       "5": 1,
+       "6": 3,
+       "8": 12,
+       "12": 1,
+       "14": 3,
+       "15": 1,
+       "20": 1,
+       "22": 1
+      }
+     },
+     "postchorus": {
+      "share_of_songs": 0.194,
+      "mean_count_when_present": 1.43,
+      "seconds": [
+       8.3,
+       17.7,
+       25.9
+      ],
+      "bars": {
+       "4": 4,
+       "6": 1,
+       "8": 2,
+       "16": 1,
+       "18": 1,
+       "33": 1
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.194,
+      "mean_count_when_present": 2.57,
+      "seconds": [
+       11.1,
+       19.5,
+       22.3
+      ],
+      "bars": {
+       "4": 1,
+       "6": 1,
+       "8": 12,
+       "9": 3,
+       "16": 1
+      }
+     },
+     "breakdown": {
+      "share_of_songs": 0.167,
+      "mean_count_when_present": 1.17,
+      "seconds": [
+       14.8,
+       23.7,
+       30.0
+      ],
+      "bars": {
+       "8": 2,
+       "9": 1,
+       "10": 1,
+       "16": 1,
+       "17": 1,
+       "33": 1
+      }
+     },
+     "other": {
+      "share_of_songs": 0.083,
+      "mean_count_when_present": 1.67,
+      "seconds": [
+       16.0,
+       30.8,
+       65.1
+      ],
+      "bars": {
+       "4": 1,
+       "7": 1,
+       "16": 1,
+       "20": 1,
+       "33": 1
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 30,
+      "verse": 4,
+      "chorus": 2
+     },
+     "intro": {
+      "verse": 29,
+      "instrumental": 5,
+      "intro": 2,
+      "$": 1,
+      "chorus": 1
+     },
+     "verse": {
+      "chorus": 62,
+      "prechorus": 20,
+      "verse": 17,
+      "solo": 3,
+      "breakdown": 1,
+      "other": 1,
+      "instrumental": 1
+     },
+     "chorus": {
+      "verse": 29,
+      "bridge": 21,
+      "chorus": 18,
+      "solo": 11,
+      "$": 11,
+      "outro": 11,
+      "postchorus": 10,
+      "intro": 4,
+      "instrumental": 3,
+      "breakdown": 1,
+      "other": 1
+     },
+     "bridge": {
+      "chorus": 10,
+      "solo": 7,
+      "verse": 3,
+      "breakdown": 2,
+      "intro": 1,
+      "instrumental": 1,
+      "$": 1,
+      "prechorus": 1
+     },
+     "breakdown": {
+      "chorus": 2,
+      "$": 1,
+      "solo": 1,
+      "verse": 1,
+      "outro": 1,
+      "instrumental": 1
+     },
+     "solo": {
+      "verse": 5,
+      "$": 4,
+      "bridge": 4,
+      "chorus": 4,
+      "outro": 2,
+      "prechorus": 2,
+      "other": 1,
+      "instrumental": 1,
+      "breakdown": 1,
+      "intro": 1
+     },
+     "outro": {
+      "$": 16,
+      "outro": 1
+     },
+     "postchorus": {
+      "verse": 4,
+      "$": 2,
+      "bridge": 1,
+      "outro": 1,
+      "solo": 1,
+      "chorus": 1
+     },
+     "other": {
+      "verse": 2,
+      "other": 2,
+      "instrumental": 1
+     },
+     "prechorus": {
+      "chorus": 19,
+      "verse": 2,
+      "solo": 1,
+      "breakdown": 1
+     },
+     "instrumental": {
+      "verse": 9,
+      "instrumental": 5,
+      "chorus": 1,
+      "outro": 1,
+      "solo": 1,
+      "breakdown": 1
+     }
+    },
+    "patterns": {}
+   },
+   "genre:other": {
+    "songs": 56,
+    "sections_per_song": [
+     8.0,
+     9.0,
+     11.8
+    ],
+    "seconds_per_song": [
+     146.2,
+     164.9,
+     244.7
+    ],
+    "labels": {
+     "verse": {
+      "share_of_songs": 1.0,
+      "mean_count_when_present": 2.45,
+      "seconds": [
+       15.1,
+       20.2,
+       27.1
+      ],
+      "bars": {
+       "2": 1,
+       "3": 2,
+       "4": 2,
+       "6": 1,
+       "7": 4,
+       "8": 58,
+       "9": 12,
+       "10": 10,
+       "12": 10,
+       "13": 4,
+       "14": 1,
+       "16": 13,
+       "17": 2,
+       "18": 2,
+       "20": 6,
+       "24": 3,
+       "25": 1,
+       "26": 1,
+       "32": 2,
+       "33": 2
+      }
+     },
+     "chorus": {
+      "share_of_songs": 0.964,
+      "mean_count_when_present": 3.35,
+      "seconds": [
+       14.5,
+       17.2,
+       19.9
+      ],
+      "bars": {
+       "4": 16,
+       "5": 4,
+       "6": 9,
+       "7": 8,
+       "8": 102,
+       "9": 4,
+       "10": 4,
+       "11": 6,
+       "12": 6,
+       "13": 4,
+       "14": 2,
+       "15": 1,
+       "16": 11,
+       "18": 1,
+       "20": 1,
+       "33": 2
+      }
+     },
+     "intro": {
+      "share_of_songs": 0.839,
+      "mean_count_when_present": 1.11,
+      "seconds": [
+       9.6,
+       15.4,
+       19.1
+      ],
+      "bars": {
+       "1": 1,
+       "2": 1,
+       "3": 1,
+       "4": 13,
+       "5": 4,
+       "6": 4,
+       "7": 3,
+       "8": 9,
+       "9": 3,
+       "10": 2,
+       "11": 1,
+       "12": 3,
+       "14": 1,
+       "32": 1,
+       "33": 5
+      }
+     },
+     "bridge": {
+      "share_of_songs": 0.5,
+      "mean_count_when_present": 1.36,
+      "seconds": [
+       15.4,
+       21.2,
+       28.2
+      ],
+      "bars": {
+       "4": 1,
+       "6": 3,
+       "8": 12,
+       "9": 5,
+       "10": 1,
+       "11": 1,
+       "12": 2,
+       "13": 1,
+       "14": 1,
+       "15": 2,
+       "16": 2,
+       "18": 1,
+       "19": 1,
+       "21": 1,
+       "24": 1,
+       "26": 1,
+       "32": 1,
+       "33": 1
+      }
+     },
+     "outro": {
+      "share_of_songs": 0.5,
+      "mean_count_when_present": 1.04,
+      "seconds": [
+       9.6,
+       14.8,
+       22.3
+      ],
+      "bars": {
+       "1": 1,
+       "2": 1,
+       "4": 9,
+       "5": 1,
+       "6": 1,
+       "7": 1,
+       "8": 5,
+       "9": 2,
+       "11": 3,
+       "12": 1,
+       "13": 1,
+       "14": 1,
+       "18": 1,
+       "19": 1
+      }
+     },
+     "solo": {
+      "share_of_songs": 0.375,
+      "mean_count_when_present": 1.29,
+      "seconds": [
+       17.9,
+       31.0,
+       56.6
+      ],
+      "bars": {
+       "4": 1,
+       "6": 2,
+       "8": 4,
+       "9": 1,
+       "11": 1,
+       "12": 2,
+       "13": 2,
+       "16": 2,
+       "18": 1,
+       "21": 1,
+       "23": 1,
+       "26": 2,
+       "28": 1,
+       "31": 1,
+       "33": 5
+      }
+     },
+     "instrumental": {
+      "share_of_songs": 0.339,
+      "mean_count_when_present": 1.74,
+      "seconds": [
+       7.9,
+       11.7,
+       15.2
+      ],
+      "bars": {
+       "2": 1,
+       "4": 15,
+       "6": 1,
+       "8": 16
+      }
+     },
+     "prechorus": {
+      "share_of_songs": 0.25,
+      "mean_count_when_present": 2.43,
+      "seconds": [
+       8.5,
+       14.5,
+       16.3
+      ],
+      "bars": {
+       "3": 2,
+       "4": 10,
+       "6": 1,
+       "8": 13,
+       "9": 3,
+       "10": 3,
+       "12": 1,
+       "18": 1
+      }
+     },
+     "postchorus": {
+      "share_of_songs": 0.232,
+      "mean_count_when_present": 1.77,
+      "seconds": [
+       14.9,
+       16.5,
+       19.5
+      ],
+      "bars": {
+       "4": 2,
+       "6": 3,
+       "7": 1,
+       "8": 8,
+       "9": 1,
+       "10": 2,
+       "11": 3,
+       "12": 1,
+       "31": 1,
+       "33": 1
+      }
+     },
+     "breakdown": {
+      "share_of_songs": 0.018,
+      "mean_count_when_present": 1,
+      "seconds": [
+       28.0,
+       28.0,
+       28.0
+      ],
+      "bars": {
+       "13": 1
+      }
+     },
+     "other": {
+      "share_of_songs": 0.018,
+      "mean_count_when_present": 1,
+      "seconds": [
+       24.1,
+       24.1,
+       24.1
+      ],
+      "bars": {
+       "10": 1
+      }
+     }
+    },
+    "transitions": {
+     "^": {
+      "intro": 47,
+      "verse": 4,
+      "chorus": 2,
+      "instrumental": 2,
+      "solo": 1
+     },
+     "verse": {
+      "chorus": 79,
+      "prechorus": 29,
+      "bridge": 7,
+      "solo": 7,
+      "verse": 7,
+      "outro": 3,
+      "postchorus": 1,
+      "instrumental": 1,
+      "intro": 1,
+      "$": 1,
+      "other": 1
+     },
+     "chorus": {
+      "verse": 45,
+      "chorus": 27,
+      "postchorus": 22,
+      "bridge": 18,
+      "outro": 18,
+      "instrumental": 18,
+      "$": 15,
+      "solo": 13,
+      "intro": 2,
+      "prechorus": 2,
+      "breakdown": 1
+     },
+     "bridge": {
+      "chorus": 19,
+      "verse": 12,
+      "bridge": 3,
+      "solo": 1,
+      "instrumental": 1,
+      "prechorus": 1,
+      "intro": 1
+     },
+     "intro": {
+      "verse": 25,
+      "chorus": 16,
+      "instrumental": 7,
+      "$": 2,
+      "bridge": 1,
+      "intro": 1
+     },
+     "solo": {
+      "verse": 11,
+      "chorus": 5,
+      "$": 4,
+      "outro": 3,
+      "prechorus": 2,
+      "instrumental": 2
+     },
+     "outro": {
+      "$": 27,
+      "outro": 1,
+      "chorus": 1
+     },
+     "instrumental": {
+      "verse": 21,
+      "bridge": 4,
+      "outro": 2,
+      "$": 2,
+      "solo": 2,
+      "chorus": 2
+     },
+     "postchorus": {
+      "verse": 8,
+      "$": 5,
+      "bridge": 3,
+      "outro": 2,
+      "chorus": 2,
+      "instrumental": 2,
+      "solo": 1
+     },
+     "prechorus": {
+      "chorus": 28,
+      "verse": 4,
+      "bridge": 2
+     },
+     "breakdown": {
+      "solo": 1
+     },
+     "other": {
+      "solo": 1
+     }
+    },
+    "patterns": {}
+   }
+  }
+ }
+}

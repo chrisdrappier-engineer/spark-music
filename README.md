@@ -27,6 +27,9 @@ This is a standalone project. It is not part of spark-voice or the Assistant.
    not derived from data, and the stage→form mapping is our own assumption.
    Lena & Peterson's research codes genres' social traits, not song form.
    Don't treat this output as a training distribution without widening it first.
+   `data/form_stats.json` has measured form statistics from 2,907 annotated songs
+   (Billboard 1958–1991 by decade, SALAMI by class, Harmonix by genre). See
+   `data/ATTRIBUTION.md`. The composer doesn't use them yet.
 2. **Controls** (`settings.py`, `describe.py`): about a dozen knobs (syncopation,
    swing, tempo drift, microtonal drift, brightness, FM index, grit,
    compression, reverb…), the three voice choices, and `form`, `section_bars`,
@@ -58,3 +61,10 @@ the audio), `sections.txt` (the song map), `settings.json` (re-renders exactly),
 `describe` calls an OpenAI-compatible endpoint. The default is the Spark's local vLLM
 (`http://127.0.0.1:18002/v1`, `gemma-4-26b-a4b-nvfp4`). Override it with
 `SPARK_MUSIC_LLM_URL` / `SPARK_MUSIC_LLM_MODEL`.
+
+## Form statistics
+
+```bash
+# downloads go in data/raw/ (gitignored); see data/ATTRIBUTION.md for sources
+python3 -I tools/extract_form_stats.py data/raw data/form_stats.json
+```

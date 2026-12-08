@@ -1,0 +1,76 @@
+# Data attribution
+
+`form_stats.json` holds aggregate song-form statistics: section-label frequencies,
+section lengths, label-to-label transition counts, and form patterns shared
+by at least 5 songs. `tools/extract_form_stats.py` derives them from the
+structure annotations below. No audio, audio features, chords, titles,
+artists or per-song records are used or kept. The raw downloads live in
+`data/raw/`, which is not committed.
+
+## McGill Billboard Project, v2.0 (CC0)
+
+Structure annotations for 890 Billboard Hot 100 chart slots, 742 distinct
+songs, 1958–1991. Released under CC0. The project asks that public-facing
+work cite:
+
+- John Ashley Burgoyne, Jonathan Wild, and Ichiro Fujinaga, "An Expert Ground
+  Truth Set for Audio Chord Recognition and Music Analysis," ISMIR 2011.
+- John Ashley Burgoyne, "Stochastic Processes and Database-Driven Musicology,"
+  PhD diss., McGill University, 2012.
+
+https://ddmal.ca/research/The_McGill_Billboard_Project_(Chord_Analysis_Dataset)/
+
+## SALAMI, v2.0 (CC0)
+
+Structural annotations for about 1,400 pieces (popular, jazz, classical, world,
+live recordings). Released under CC0. The project asks that work cite:
+
+- Jordan B. L. Smith, J. Ashley Burgoyne, Ichiro Fujinaga, David De Roure, and
+  J. Stephen Downie, "Design and creation of a large-scale database of
+  structural annotations," ISMIR 2011.
+
+https://github.com/DDMAL/salami-data-public
+
+## Harmonix Set (MIT)
+
+Beats, downbeats and functional segments for 912 Western pop tracks. Only
+`dataset/segments`, `dataset/beats_and_downbeats` and `dataset/metadata.csv`
+(genre column) were read. The separately licensed mel-spectrograms were not
+downloaded. Please cite:
+
+- Oriol Nieto et al., "The Harmonix Set: Beats, Downbeats, and Functional
+  Segment Annotations of Western Popular Music," ISMIR 2019.
+
+https://github.com/urinieto/harmonixset
+
+```
+MIT License
+
+Copyright (c) 2019 Oriol Nieto
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Genre life cycle (reference, not data)
+
+Jennifer C. Lena and Richard A. Peterson, "Classification as Culture: Types
+and Trajectories of Music Genres," *American Sociological Review* 73(5),
+2008, pp. 697–718. Its Table 1 (the attributes of the Avant-garde,
+Scene-based, Industry-based and Traditionalist genre types) is the basis for
+any stage mapping here. The paper is not redistributed.
