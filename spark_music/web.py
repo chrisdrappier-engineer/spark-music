@@ -14,6 +14,7 @@ stage/knob generator is retired, so the page has no "make one" form.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import re
@@ -29,6 +30,11 @@ ERA_WORDS = {"baroque": "Baroque", "classical": "Classical", "romantic": "Romant
 
 SHORT = {"fluid": "FluidR3 (old)", "upright_kw": "Kawai upright", "iowa_steinway": "Steinway B",
          "salamander": "Yamaha C5"}
+
+
+def versioned(d: Path, rel: str, name: str) -> str:
+    """A file URL that changes whenever the file does, so browsers can cache it forever."""
+    return f"/files/{rel}/{name}?v={(d / name).stat().st_mtime_ns:x}"
 
 
 def describe_render(d: Path, root: Path) -> dict | None:
@@ -62,12 +68,12 @@ def describe_render(d: Path, root: Path) -> dict | None:
         "note": meta.get("note", ""),
         "sections": sections,
         "takes": [{"label": t.get("label", t["bank"]), "short": SHORT.get(t["bank"], t["bank"]),
-                   "url": f"/files/{rel}/{t['file']}"}
+                   "url": versioned(d, rel, t["file"])}
                   for t in (meta.get("render", {}).get("takes") or []) if (d / t["file"]).exists()],
         "files": {
-            "mix": f"/files/{rel}/mix.wav",
-            "midi": f"/files/{rel}/piece.mid" if (d / "piece.mid").exists() else None,
-            "meta": f"/files/{rel}/meta.json" if (d / "meta.json").exists() else None,
+            "mix": versioned(d, rel, "mix.wav"),
+            "midi": versioned(d, rel, "piece.mid") if (d / "piece.mid").exists() else None,
+            "meta": versioned(d, rel, "meta.json") if (d / "meta.json").exists() else None,
         },
     }
 
@@ -103,12 +109,16 @@ def make_handler(root: Path):
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            for k, v in (extra or {}).items():
+            extra = dict(extra or {})
+            self.send_header("Cache-Control", extra.pop("Cache-Control", "no-store"))
+            for k, v in extra.items():
                 self.send_header(k, v)
             self.end_headers()
             if self.command != "HEAD":
-                self.wfile.write(body)
+                try:
+                    self.wfile.write(body)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass  # the browser stopped this download (seek, switch, pause)
 
         def _json(self, obj, code=200):
             self._send(code, json.dumps(obj).encode(), "application/json")
@@ -117,16 +127,22 @@ def make_handler(root: Path):
             self.do_GET()
 
         def do_GET(self):
-            path = self.path.split("?", 1)[0]
+            path, _, query = self.path.partition("?")
             if path in ("/", "/index.html"):
                 # The piece list goes into the page itself, so the page works even where
                 # a browser or extension blocks its follow-up fetch to a tailnet address.
                 data = json.dumps(list_renders(root)).replace("</", "<\\/")
-                self._send(200, PAGE.replace("/*INITIAL*/null", data).encode(), "text/html; charset=utf-8")
+                extra = {}
+                if f"sm_page={PAGE_VERSION}" not in (self.headers.get("Cookie") or ""):
+                    # First visit since the player changed: drop anything this browser
+                    # cached from older versions of the page.
+                    extra = {"Clear-Site-Data": '"cache"',
+                             "Set-Cookie": f"sm_page={PAGE_VERSION}; Path=/; Max-Age=31536000; SameSite=Lax"}
+                self._send(200, PAGE.replace("/*INITIAL*/null", data).encode(), "text/html; charset=utf-8", extra)
             elif path == "/api/renders":
                 self._json(list_renders(root))
             elif path.startswith("/files/"):
-                self._file(path[len("/files/"):])
+                self._file(path[len("/files/"):], versioned="v=" in query)
             else:
                 self._send(404, b"not found", "text/plain")
 
@@ -134,12 +150,13 @@ def make_handler(root: Path):
             self._json({"error": "the stage/knob generator is retired; pieces come from the trained "
                                  "model (tools/generate_pieces.py)"}, 410)
 
-        def _file(self, rel: str):
+        def _file(self, rel: str, versioned: bool = False):
             from urllib.parse import unquote
             f = (root / unquote(rel)).resolve()
             if root not in f.parents or not f.is_file():
                 return self._send(404, b"not found", "text/plain")
             size = f.stat().st_size
+            cache = {"Cache-Control": "public, max-age=31536000, immutable"} if versioned else {}
             ctype = MIME.get(f.suffix, "application/octet-stream")
             rng = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
             if rng and (rng.group(1) or rng.group(2)):
@@ -154,8 +171,8 @@ def make_handler(root: Path):
                     fh.seek(start)
                     body = fh.read(end - start + 1)
                 return self._send(206, body, ctype, {"Content-Range": f"bytes {start}-{end}/{size}",
-                                                     "Accept-Ranges": "bytes"})
-            self._send(200, f.read_bytes(), ctype, {"Accept-Ranges": "bytes"})
+                                                     "Accept-Ranges": "bytes", **cache})
+            self._send(200, f.read_bytes(), ctype, {"Accept-Ranges": "bytes", **cache})
 
     return Handler
 
@@ -168,6 +185,7 @@ def serve(root: Path, host: str = "127.0.0.1", port: int = 8770) -> None:
 
 
 # ------------------------------------------------------------------ page
+# PAGE_VERSION (a hash of PAGE, defined after it) changes whenever the page does.
 
 PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -320,3 +338,6 @@ if (INITIAL) show(INITIAL); else load();
 setInterval(load, 15000);
 </script></body></html>
 """
+
+
+PAGE_VERSION = hashlib.sha1(PAGE.encode()).hexdigest()[:10]
