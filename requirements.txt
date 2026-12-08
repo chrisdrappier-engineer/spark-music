@@ -1,2 +1,4 @@
 numpy
 scipy
+# piano model (torch: install the CUDA build for your platform, see README)
+torch

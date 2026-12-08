@@ -1,17 +1,97 @@
 # spark-music
 
-Short procedural music loops for the DGX Spark. Sounds come from
-[Csound](https://csound.com): synthesis and physical models (oscillators, FM,
-filtered noise, plucked, blown and bowed waveguides) plus sampled instruments
-from FluidR3_GM, an MIT-licensed General MIDI SoundFont (pianos, guitars,
-horns, saxes, strings, organs, basses and drum kits). Every note comes from
-Euclidean rhythms and Markov or random-walk choices. No copyrighted songs,
-recordings or MIDI files and no trained music models go in. The rule is
-clean IP, not "synthesis only".
+Solo piano music written by a small transformer trained only on public-domain
+scores, for the DGX Spark. The goal is to grow it to chamber music, then
+orchestral pieces.
+
+The one hard rule is clean IP: the user may release what this makes, so the
+training data must be clean end to end. The model trains only on scores whose
+composition is verifiably out of copyright, never on MAESTRO, Lakh, GiantMIDI,
+MuseData-derived KernScores, or on the output of models with undisclosed or
+non-commercial training data (NotaGen, MusicGen, YuE, ACE-Step, Suno/Udio…).
 
 This is a standalone project. It is not part of spark-voice or the Assistant.
 
-## Layers
+## How it works
+
+1. **Data**: [PDMX](https://arxiv.org/abs/2409.10831) (CC BY 4.0), about 254k
+   MuseScore scores in MusicXML. Uploaders' "public domain" tags cover their
+   engravings, not the compositions, and include pop, film and game arrangements. So
+   `tools/fetch_composers.py` pulls every composer on Wikidata (CC0) with life
+   dates, and `tools/filter_pdmx.py` keeps a score only if its composer died
+   before 1931 (`safe`) or it is a traditional tune (`trad`), after dropping
+   modern-genre scores, media/franchise/jazz titles, scores naming an arranger
+   who isn't out of copyright, and lyricist-only credits. Counts:
+   `data/pdmx_selection_summary.json`.
+2. **Dataset**: `tools/build_dataset.py` keeps keyboard scores (piano, or up
+   to two harpsichord/organ/piano parts) with real two-hand texture, reads them
+   (`spark_music/score.py`, a fast MusicXML reader on a 1/12-quarter grid), and
+   writes REMI-style tokens (`spark_music/tokens.py`): `BAR`, time signature,
+   key, tempo, `POS` (onset in the bar), dynamics, `PITCH`, `DUR`. Each piece
+   is prefixed with an era tag (from the composer's death year: baroque
+   before 1770, classical to 1820, romantic to 1900, early modern to 1930,
+   folk for trad) and a composer tag for composers with 15+ pieces. A
+   provenance manifest (PDMX path and id, composer string, status, Wikidata
+   id) goes to `data/raw/dataset/pieces.jsonl`; counts go to
+   `data/dataset_summary.json`.
+3. **Model**: `spark_music/model.py`, a decoder-only transformer (RoPE,
+   SwiGLU, 2048-token context), trained by `tools/train.py` on random
+   bar-aligned windows with random transposition (-5..+6 semitones) and
+   early stopping on validation loss. Checkpoints go to `data/raw/models/`.
+4. **Generation**: `spark_music/generate.py` samples with temperature and
+   top-p under a small grammar mask, continues past the context with a
+   sliding window, and ends on a bar line. `tools/generate_pieces.py` writes
+   several candidates per request, rejects any that share an 8-bar passage
+   (transposition-invariant) with a training piece, keeps the one whose
+   statistics sit closest to the training set's (`spark_music/analysis.py`),
+   and renders it.
+5. **Rendering**: `spark_music/piano.py` plays the notes on the FluidR3_GM
+   piano through Csound with a little performance: phrase-end rubato, a final
+   ritardando, velocities from dynamics, a simple bass pedal and gentle
+   reverb. Each piece gets `renders/<dir>/` with `mix.wav`, `piece.mid`,
+   `meta.json` (checkpoint, tags, sampling settings, stats, memorisation
+   check) and `sections.json` (8-bar spans for the player).
+
+## Use
+
+```bash
+sudo apt install csound                       # Csound 6.18, LGPL-2.1+
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cu130   # GB10 / aarch64
+
+# data (PDMX extracted to data/raw/pdmx/, see data/ATTRIBUTION.md)
+.venv/bin/python -I tools/fetch_composers.py data/raw/wikidata/composers.json
+.venv/bin/python -I tools/filter_pdmx.py data/raw/pdmx/PDMX.csv data/raw/wikidata/composers.json \
+    data/raw/pdmx/selected.csv data/pdmx_selection_summary.json
+.venv/bin/python -I tools/build_dataset.py data/raw/pdmx/selected.csv data/raw/dataset data/dataset_summary.json
+
+# train (about 7 GB of GPU memory for the 25M model; leaves the Assistant running)
+.venv/bin/python -I tools/train.py data/raw/dataset data/raw/models/piano-25m --minutes 150
+
+# write, check and render pieces: era:composer:seconds (composer tags are in data/dataset_summary.json)
+.venv/bin/python -I tools/generate_pieces.py data/raw/models/piano-25m/best.pt data/raw/dataset renders \
+    --plan baroque:Johann_Sebastian_Bach:90 romantic:Frederic_Chopin:100 folk::70
+
+.venv/bin/python -m spark_music serve --host 100.117.217.58   # web player on the tailnet, port 8770
+.venv/bin/python -m unittest discover tests
+```
+
+The web player lists every piece with its era and composer tags, length,
+key, metre and the checkpoint that wrote it, with an 8-bar timeline you can
+click to jump. It binds to 127.0.0.1 unless `--host` is given; it has no
+login, so keep it on localhost or the tailnet. A composer tag means "write
+in this composer's manner"; every piece is new music by the model, and the
+memorisation check keeps near-copies of training pieces out.
+
+## Retired: the procedural engine (knobs)
+
+The first version composed with Euclidean rhythms and random-walk melodies,
+steered by "stage" presets and a dozen knobs. It sounded random and every
+prompt sounded the same, so it is retired: the web player no longer offers
+it. The code and CLI (`stage`, `describe`, `render`) still work and are
+described below for reference.
+
+### Layers
 
 1. **Engine**: `compose.py` turns settings into notes. `synth.py` applies timing feel and
    pitch drift, writes a Csound score, and renders it with `orchestra.orc`, one
@@ -53,7 +133,7 @@ This is a standalone project. It is not part of spark-voice or the Assistant.
 3. **You**: each render writes stems and a MIDI file, so you can arrange and edit it in a DAW.
    Copyright only covers the parts you author yourself. Generated parts aren't protected.
 
-## Use
+### Use
 
 ```bash
 sudo apt install csound           # Csound 6.18, LGPL-2.1+
@@ -64,14 +144,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m spark_music describe "dusty late-night blues, a bit out of tune"
 .venv/bin/python -m spark_music render renders/<dir>/settings.json
 .venv/bin/python -m unittest discover tests
-.venv/bin/python -m spark_music serve --host 100.117.217.58   # web player on the tailnet, port 8770
 ```
 
-The web player lists every render, newest first, with what made it (stage
-preset or your prompt plus the model's reasoning), a plain-language summary
-of the sound, and a clickable section timeline. It can also make new clips.
-It binds to 127.0.0.1 unless `--host` is given; it has no login, so keep it on
-localhost or the tailnet.
+(The web player used to show these renders and make new ones; it now shows
+model pieces only.)
 
 Each render goes to `renders/<timestamp>-<tag>/` and contains:
 `mix.wav` (stereo), `stems/*.wav` (six dry mono parts plus a stereo `reverb.wav`, all at one gain), `piece.mid`
@@ -83,7 +159,7 @@ the audio), `sections.txt` / `sections.json` (the song map), `settings.json` (re
 (`http://127.0.0.1:18002/v1`, `gemma-4-26b-a4b-nvfp4`). Override it with
 `SPARK_MUSIC_LLM_URL` / `SPARK_MUSIC_LLM_MODEL`.
 
-## Sampled instruments
+### Sampled instruments
 
 The SoundFont is not committed. Get FluidR3_GM (MIT, Frank Wen) from the
 Ubuntu package without installing it system-wide:
@@ -102,7 +178,7 @@ play NaN or silence on particular keys. The scan records those keys in
 key's sample at the right pitch. Without a SoundFont, the synth voices and
 `drum_kit=synth` still work.
 
-## Form statistics
+### Form statistics
 
 ```bash
 # downloads go in data/raw/ (gitignored); see data/ATTRIBUTION.md for sources

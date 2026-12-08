@@ -83,7 +83,7 @@ def _int(el, default=0):
         return default
 
 
-def parse_mxl(path: str, max_irregular: float = 0.05) -> Score:
+def parse_mxl(path: str, max_irregular: float = 0.05, min_bars: int = 4) -> Score:
     root = read_xml(path)
     if root.tag != "score-partwise":
         raise ScoreError(f"not partwise: {root.tag}")
@@ -94,7 +94,7 @@ def parse_mxl(path: str, max_irregular: float = 0.05) -> Score:
     if len(n_meas) != 1:
         raise ScoreError("parts disagree on measure count")
     n_meas = n_meas.pop()
-    if n_meas < 4:
+    if n_meas < min_bars:
         raise ScoreError("too short")
 
     # Per-measure attributes come from the first part; notes from all parts.
