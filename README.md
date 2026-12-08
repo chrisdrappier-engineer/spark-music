@@ -91,7 +91,7 @@ synthetic hall. The samples are not committed; download them into
 | bank | instrument | licence | source |
 |---|---|---|---|
 | `upright_kw` | Kawai upright, 2 layers | CC0 1.0 | FreePats `UprightPianoKW-SFZ+FLAC-20220221.7z`, extracted to `upright_kw/sfz/` |
-| `iowa_steinway` | Steinway model B, pp/mf/ff per key | "used for any projects, without restrictions" | the AIFFs linked from theremin.music.uiowa.edu/MISpiano.html, in `iowa_steinway/aiff/` |
+| `iowa_steinway` | Steinway model B, mf/ff per key (pp is too noisy) | "used for any projects, without restrictions" | the AIFFs linked from theremin.music.uiowa.edu/MISpiano.html, in `iowa_steinway/aiff/` |
 | (not used yet) | Salamander Grand, Yamaha C5, 16 layers | CC BY 3.0 (credit Alexander Holm) | FreePats `SalamanderGrandPiano-SFZ+FLAC-V3+20200602.tar.gz` and the SF2, in `salamander/` |
 
 `tools/rerender_pianos.py` writes `mix_<bank>.wav` next to each piece's

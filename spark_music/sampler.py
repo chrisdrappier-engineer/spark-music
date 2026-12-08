@@ -7,7 +7,8 @@ Banks (downloaded into data/raw/samples/, not committed; see README):
                   SFZ + FLAC, a sample every minor third, 2 velocity layers.
   iowa_steinway   University of Iowa MIS piano (Steinway model B), "may be
                   downloaded and used for any projects, without restrictions".
-                  One AIFF per key at pp, mf and ff.
+                  One AIFF per key at pp, mf and ff (pp unused: too
+                  close to the noise floor).
 
 How a note is played:
 
@@ -170,14 +171,19 @@ def load_sfz(path: Path, sr: int, name: str, credit: str, layer_velocity: dict[i
 
 
 def load_iowa(folder: Path, sr: int) -> Bank:
-    nominal = {"pp": 36.0, "mf": 76.0, "ff": 112.0}
+    # The pp recordings sit ~30 dB below mf with only 15-26 dB of signal over
+    # the room/tape noise, so normalising them up would add hiss. Soft notes
+    # use the mf layer (45 dB over the noise) turned down instead.
+    nominal = {"mf": 64.0, "ff": 108.0}
     layers = {k: Layer(v) for k, v in nominal.items()}
     for f in sorted(folder.glob("Piano.*.aiff")):
         _, dyn, note, _ = f.name.split(".")
+        if dyn not in layers:
+            continue
         key = note_midi(note)
         x = _trim_onset(_read(f, sr)[0], sr)
         layers[dyn].zones.append(Zone(audio=x, root=key, lokey=key, hikey=key))
-    ls = [layers[k] for k in ("pp", "mf", "ff") if layers[k].zones]
+    ls = [layers[k] for k in nominal if layers[k].zones]
     _normalise(ls, sr)
     return Bank("iowa_steinway", ls,
                 "Piano samples: University of Iowa Electronic Music Studios, Musical Instrument Samples "
