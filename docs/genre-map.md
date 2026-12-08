@@ -124,6 +124,41 @@ genre.
 | classical (SALAMI, 160) | none | Outside their scope (non-commercial art music). |
 | Billboard 1958–1991 (742) | many, mostly at the industry stage | Hot 100 = chart, not genre. Best used by decade. |
 
+## Harmonix by release year (MusicBrainz probe)
+
+`tools/probe_musicbrainz.py` found a first-release year for 907 of 912
+Harmonix tracks (CC0 core data only; aggregates in
+`data/musicbrainz_summary.json`, per-track rows gitignored). The year is the
+earliest across the Harmonix ID and a title+artist search, which corrected
+26 reissue dates (e.g. a 1995 compilation date for a 1971 single).
+
+| Harmonix label | Tracks | Median year | Spread (min, quartiles, max) | What that means for stage |
+|---|---|---|---|---|
+| Pop | 422 | 2009 | 1969 · 2008 · 2009 · 2011 · 2013 | Chart music, not a genre. |
+| Hip-Hop | 140 | 2009 | 1980 · 2006 · 2009 · 2010 · 2012 | 17 tracks before 1995, 123 after. The 1980s handful (Kurtis Blow, Afrika Bambaataa, Run-D.M.C.) is Old-School Rap's industry years; the rest postdate all six of their rap musics. |
+| Dance/Electronic | 129 | 2009 | 1981 · 2008 · 2009 · 2011 · 2012 | Almost all post-2000 commercial dance, well after House/Techno/Jungle's scene years. |
+| Country | 39 | 2010 | 2005 · 2009 · 2010 · 2011 · 2012 | All 2005+. Current Nashville, none of their country musics' formative years. |
+| Rock | 36 | 2006 | 1981 · 2001 · 2006 · 2008 · 2012 | Mostly 2000s. |
+| Alternative | 33 | 2006 | 1988 · 1997 · 2006 · 2008 · 2012 | |
+| Metal | 32 | 1990 | 1980 · 1984 · 1990 · 2007 · 2010 | 14 from the 1980s (Judas Priest, Iron Maiden, Megadeth): Heavy and Thrash Metal's industry years. |
+| R&B | 25 | 2007 | 1988 · 2003 · 2007 · 2008 · 2012 | Mostly 2000s; New Jack Swing years (late 1980s–early 1990s) barely present. |
+| Reggaeton | 15 | 2005 | 1973 · 2001 · 2005 · 2007 · 2010 | Mislabelled: mostly Jamaican reggae and dancehall (7 of 15 artists from Jamaica), closer to their Reggae (SI). |
+| Funk/Disco | 14 | 1979 | 1970 · 1977 · 1979 · 1982 · 1986 | Funk and Disco's industry years. |
+| Classic Rock | 8 | 1968 | 1967 · 1967 · 1968 · 1971 · 1972 | Late-1960s rock. |
+| Grunge | 6 | 1992 | 1991 · 1991 · 1992 · 1998 · 2009 | Five from 1991–94 (Pearl Jam, Soundgarden, Screaming Trees): grunge's industry stage exactly. |
+
+**What this tells us:**
+- Harmonix is mostly 2005–2012 commercial music. Measured against Lena &
+  Peterson, nearly all of it is *industry-stage or later*, and most of it
+  postdates the 60 musics' formative years entirely. It says almost
+  nothing about Avant-garde or Scene-stage form.
+- Small, clean industry-stage slices do exist: 1980s metal (14), 1970s–80s
+  funk/disco (14), early-1990s grunge (5), 1980s hip-hop (~7).
+- For the Scene stage, SALAMI's *live* recordings (442) remain the only
+  candidate, and they have no years.
+- Artist origin cities are birthplaces or founding places, which is too
+  coarse to split East Coast from West Coast Gangsta Rap by itself.
+
 ## Their musics with no data from us (yet)
 
 Bluegrass, Gospel, Contemporary Gospel, Southern Gospel, Contemporary

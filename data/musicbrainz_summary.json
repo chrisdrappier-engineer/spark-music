@@ -1,0 +1,385 @@
+{
+ "source": "MusicBrainz core data (CC0), looked up from Harmonix Set IDs and title/artist search",
+ "year_rule": "earliest first-release year across the Harmonix ID and matching search results",
+ "tracks": 912,
+ "with_year": 907,
+ "id_resolved": 715,
+ "genres": {
+  "Pop": {
+   "tracks": 422,
+   "with_year": 420,
+   "year_quartiles": [
+    1969,
+    2008,
+    2009,
+    2011,
+    2013
+   ],
+   "decades": {
+    "1960": 2,
+    "1970": 2,
+    "1980": 25,
+    "1990": 14,
+    "2000": 177,
+    "2010": 200
+   },
+   "artist_countries": {
+    "US": 244,
+    "CA": 59,
+    "GB": 59,
+    "AU": 13,
+    "?": 7,
+    "FR": 7
+   }
+  },
+  "Hip-Hop": {
+   "tracks": 140,
+   "with_year": 139,
+   "year_quartiles": [
+    1980,
+    2006,
+    2009,
+    2010,
+    2012
+   ],
+   "decades": {
+    "1980": 7,
+    "1990": 12,
+    "2000": 72,
+    "2010": 48
+   },
+   "artist_countries": {
+    "US": 128,
+    "GB": 4,
+    "CA": 2,
+    "JM": 2,
+    "?": 1,
+    "BE": 1
+   }
+  },
+  "Dance/Electronic": {
+   "tracks": 129,
+   "with_year": 129,
+   "year_quartiles": [
+    1981,
+    2008,
+    2009,
+    2011,
+    2012
+   ],
+   "decades": {
+    "1980": 2,
+    "1990": 10,
+    "2000": 56,
+    "2010": 61
+   },
+   "artist_countries": {
+    "US": 72,
+    "FR": 12,
+    "GB": 11,
+    "NL": 5,
+    "RO": 5,
+    "SE": 5
+   }
+  },
+  "Country": {
+   "tracks": 39,
+   "with_year": 39,
+   "year_quartiles": [
+    2005,
+    2009,
+    2010,
+    2011,
+    2012
+   ],
+   "decades": {
+    "2000": 14,
+    "2010": 25
+   },
+   "artist_countries": {
+    "US": 35,
+    "AU": 3,
+    "CA": 1
+   }
+  },
+  "Rock": {
+   "tracks": 36,
+   "with_year": 36,
+   "year_quartiles": [
+    1981,
+    2001,
+    2006,
+    2008,
+    2012
+   ],
+   "decades": {
+    "1980": 2,
+    "1990": 6,
+    "2000": 24,
+    "2010": 4
+   },
+   "artist_countries": {
+    "US": 30,
+    "GB": 3,
+    "BE": 1,
+    "FR": 1,
+    "AU": 1
+   }
+  },
+  "Alternative": {
+   "tracks": 33,
+   "with_year": 32,
+   "year_quartiles": [
+    1988,
+    1997,
+    2006,
+    2008,
+    2012
+   ],
+   "decades": {
+    "1980": 1,
+    "1990": 9,
+    "2000": 19,
+    "2010": 3
+   },
+   "artist_countries": {
+    "US": 22,
+    "CA": 7,
+    "?": 1,
+    "IE": 1,
+    "GB": 1,
+    "DK": 1
+   }
+  },
+  "Metal": {
+   "tracks": 32,
+   "with_year": 32,
+   "year_quartiles": [
+    1980,
+    1984,
+    1990,
+    2007,
+    2010
+   ],
+   "decades": {
+    "1980": 14,
+    "1990": 6,
+    "2000": 11,
+    "2010": 1
+   },
+   "artist_countries": {
+    "US": 22,
+    "GB": 8,
+    "DE": 1,
+    "CA": 1
+   }
+  },
+  "R&B": {
+   "tracks": 25,
+   "with_year": 24,
+   "year_quartiles": [
+    1988,
+    2003,
+    2007,
+    2008,
+    2012
+   ],
+   "decades": {
+    "1980": 2,
+    "1990": 1,
+    "2000": 18,
+    "2010": 3
+   },
+   "artist_countries": {
+    "US": 20,
+    "CA": 2,
+    "GB": 2,
+    "?": 1
+   }
+  },
+  "Reggaeton": {
+   "tracks": 15,
+   "with_year": 15,
+   "year_quartiles": [
+    1973,
+    2001,
+    2005,
+    2007,
+    2010
+   ],
+   "decades": {
+    "1970": 1,
+    "1980": 1,
+    "1990": 1,
+    "2000": 11,
+    "2010": 1
+   },
+   "artist_countries": {
+    "JM": 7,
+    "US": 3,
+    "DK": 1,
+    "GB": 1,
+    "PR": 1,
+    "CA": 1
+   }
+  },
+  "Funk/Disco": {
+   "tracks": 14,
+   "with_year": 14,
+   "year_quartiles": [
+    1970,
+    1977,
+    1979,
+    1982,
+    1986
+   ],
+   "decades": {
+    "1970": 8,
+    "1980": 6
+   },
+   "artist_countries": {
+    "US": 13,
+    "GB": 1
+   }
+  },
+  "Classic Rock": {
+   "tracks": 8,
+   "with_year": 8,
+   "year_quartiles": [
+    1967,
+    1967,
+    1968,
+    1971,
+    1972
+   ],
+   "decades": {
+    "1960": 4,
+    "1970": 4
+   },
+   "artist_countries": {
+    "GB": 5,
+    "US": 3
+   }
+  },
+  "Grunge": {
+   "tracks": 6,
+   "with_year": 6,
+   "year_quartiles": [
+    1991,
+    1991,
+    1992,
+    1998,
+    2009
+   ],
+   "decades": {
+    "1990": 5,
+    "2000": 1
+   },
+   "artist_countries": {
+    "US": 6
+   }
+  },
+  "Prog": {
+   "tracks": 5,
+   "with_year": 5,
+   "year_quartiles": [
+    1977,
+    1979,
+    1981,
+    1994,
+    2007
+   ],
+   "decades": {
+    "1970": 1,
+    "1980": 3,
+    "2000": 1
+   },
+   "artist_countries": {
+    "CA": 3,
+    "US": 2
+   }
+  },
+  "Blues": {
+   "tracks": 2,
+   "with_year": 2,
+   "year_quartiles": [
+    1979,
+    1983
+   ],
+   "decades": {
+    "1970": 1,
+    "1980": 1
+   },
+   "artist_countries": {
+    "US": 2
+   }
+  },
+  "Indie Rock": {
+   "tracks": 2,
+   "with_year": 2,
+   "year_quartiles": [
+    2000,
+    2009
+   ],
+   "decades": {
+    "2000": 2
+   },
+   "artist_countries": {
+    "GB": 1,
+    "US": 1
+   }
+  },
+  "Pop-Rock": {
+   "tracks": 1,
+   "with_year": 1,
+   "year_quartiles": [
+    1970
+   ],
+   "decades": {
+    "1970": 1
+   },
+   "artist_countries": {
+    "US": 1
+   }
+  },
+  "World": {
+   "tracks": 1,
+   "with_year": 1,
+   "year_quartiles": [
+    2003
+   ],
+   "decades": {
+    "2000": 1
+   },
+   "artist_countries": {
+    "GB": 1
+   }
+  },
+  "Punk": {
+   "tracks": 1,
+   "with_year": 1,
+   "year_quartiles": [
+    2004
+   ],
+   "decades": {
+    "2000": 1
+   },
+   "artist_countries": {
+    "GB": 1
+   }
+  },
+  "": {
+   "tracks": 1,
+   "with_year": 1,
+   "year_quartiles": [
+    2010
+   ],
+   "decades": {
+    "2010": 1
+   },
+   "artist_countries": {
+    "DE": 1
+   }
+  }
+ }
+}
