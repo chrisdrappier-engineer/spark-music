@@ -277,10 +277,17 @@ $("#filters").onclick = e => { const b = e.target.closest("button"); if (!b) ret
   era = b.dataset.e; draw(); };
 
 function oops(msg) {
-  $("#list").innerHTML = `<div class="empty">The player hit an error: ${esc(msg)}<br>Reload to try again.</div>`;
+  // Show the error above the list without wiping pieces that did draw.
+  let box = document.getElementById("oops");
+  if (!box) { box = document.createElement("div"); box.id = "oops"; box.className = "empty";
+    $("#list").before(box); }
+  box.innerHTML = `The player hit an error: <code>${esc(msg)}</code>`;
 }
-window.addEventListener("error", e => oops(e.message + (e.lineno ? ` (line ${e.lineno})` : "")));
-window.addEventListener("unhandledrejection", e => oops(String(e.reason)));
+// Only errors from this page: browser extensions inject scripts that can throw too.
+window.addEventListener("error", e => { if (e.filename && e.filename.split("#")[0] === location.href.split("#")[0])
+  oops(`${e.message} (line ${e.lineno}:${e.colno})`); });
+window.addEventListener("unhandledrejection", e => { const st = String(e.reason && (e.reason.stack || e.reason));
+  if (!/extension:\/\//.test(st)) oops("unhandled: " + st); });
 
 function show(rs) {
   const sig = rs.map(r => r.id).join("|");
