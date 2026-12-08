@@ -75,7 +75,8 @@ def list_renders(root: Path) -> list[dict]:
                     r = None
                 if r:
                     out.append(r)
-    return sorted(out, key=lambda r: (-round(r["mtime"] / 3600), r["order"], r["id"]))
+    # Newest day first; within a day, in the order the batch numbered them.
+    return sorted(out, key=lambda r: (r["created"][:10], -r["order"], r["id"]), reverse=True)
 
 
 # ------------------------------------------------------------------ http

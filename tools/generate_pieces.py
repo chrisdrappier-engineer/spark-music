@@ -5,10 +5,12 @@ Usage (from the repo root):
         --plan baroque:Johann_Sebastian_Bach:90 romantic:Frederic_Chopin:100 folk::70 ... \
         [--candidates 3] [--temperature 0.95] [--top-p 0.95] [--report overnight/pieces.json]
 
-For every plan entry (era:composer:seconds; empty composer = COMP_other) the
-model writes N candidates. Each candidate is checked for memorisation against
+For every plan entry (era:composer:seconds[:major|minor]; empty composer =
+COMP_other) the model writes N candidates (3N when a mode is asked for; then a
+candidate in that mode is preferred). Each candidate is checked for memorisation against
 every training and validation piece (any shared transposition-invariant 8-bar
-n-gram rejects it; 4-bar overlaps are counted and reported) and scored by how
+n-gram of whole bars or of the top melodic line rejects it; 4-bar overlaps
+are counted and reported) and scored by how
 close its statistics sit to the training set's. The closest clean candidate is
 rendered to renders/<stamp>-<nn>-<era>[-composer]/ with mix.wav, piece.mid,
 meta.json and sections.json.
@@ -23,7 +25,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from spark_music import piano  # noqa: E402
-from spark_music.analysis import bar_grams, bars_from_tokens, distance, stats  # noqa: E402
+from spark_music.analysis import bar_grams, bars_from_tokens, distance, melody_grams, mode_of, stats  # noqa: E402
 from spark_music.generate import generate, load  # noqa: E402
 
 REF_KEYS = ["notes_per_bar", "pc_entropy", "scale_consistency", "repetition", "empty_bars", "chord_share"]
@@ -33,7 +35,7 @@ KEY_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
 def training_index(data: Path, v):
     tokens = np.load(data / "tokens.npy")
     pieces = [json.loads(line) for line in open(data / "pieces.jsonl")]
-    g8, g4 = {}, {}
+    g8, g4, gm = {}, {}, {}
     ref = {k: [] for k in REF_KEYS}
     rng = np.random.default_rng(0)
     sample = set(rng.choice(len(pieces), min(800, len(pieces)), replace=False).tolist())
@@ -43,12 +45,20 @@ def training_index(data: Path, v):
             g8.setdefault(h, i)
         for h in bar_grams(bars, 4):
             g4.setdefault(h, i)
+        for h in melody_grams(bars):
+            gm.setdefault(h, i)
         if i in sample:
             s = stats(bars)
             for k in REF_KEYS:
                 ref[k].append(s[k])
     ref_stats = {k: (float(np.mean(x)), float(np.std(x))) for k, x in ref.items()}
-    return pieces, g8, g4, ref_stats
+    return pieces, g8, g4, gm, ref_stats
+
+
+def key_label(key: int, mode: str) -> str:
+    major_tonic = key % 12 if key < 12 else (key - 9) % 12
+    tonic = major_tonic if mode == "major" else (major_tonic + 9) % 12
+    return f"{KEY_NAMES[tonic]} {mode}"
 
 
 def first_state(body, v):
@@ -76,35 +86,39 @@ def main():
     ap.add_argument("--seed", type=int, default=100)
     ap.add_argument("--report", default=None)
     ap.add_argument("--model-name", default="piano-v1")
+    ap.add_argument("--min-fraction", type=float, default=0.6, help="no EOS before this share of the target")
+    ap.add_argument("--start", type=int, default=1, help="number of the first piece")
     a = ap.parse_args()
 
     model, v, ck = load(a.ckpt)
     print(f"loaded {a.ckpt}: step {ck['step']}, val loss {ck['val_loss']:.4f}", flush=True)
-    pieces, g8, g4, ref = training_index(Path(a.data), v)
+    pieces, g8, g4, gm, ref = training_index(Path(a.data), v)
     print(f"indexed {len(pieces)} training pieces: {len(g8)} 8-bar and {len(g4)} 4-bar grams", flush=True)
     print("training stats (mean, std):", json.dumps({k: [round(m, 3), round(s, 3)] for k, (m, s) in ref.items()}))
 
     out_root = Path(a.out)
     stamp = time.strftime("%Y%m%d-%H%M")
     report = []
-    for n, entry in enumerate(a.plan, 1):
-        era, comp, secs = entry.split(":")
+    for n, entry in enumerate(a.plan, a.start):
+        era, comp, secs, *rest = entry.split(":")
+        want_mode = rest[0] if rest else None
         comp = comp or None
         if comp and comp not in v.composers:
             print(f"!! {comp} has no composer token; using COMP_other", flush=True)
             comp = None
         cands = []
-        for c in range(a.candidates):
+        for c in range(a.candidates * (3 if want_mode else 1)):
             seed = a.seed + 100 * n + c
             t0 = time.time()
             body = generate(model, v, era, comp, seconds=float(secs), temperature=a.temperature,
-                            top_p=a.top_p, seed=seed)
+                            top_p=a.top_p, seed=seed, min_fraction=a.min_fraction)
             bars = bars_from_tokens(body, v)
             s = stats(bars)
             mine8, mine4 = bar_grams(bars, 8), bar_grams(bars, 4)
-            hit8 = sorted({g8[h] for h in mine8 if h in g8})
+            hit8 = sorted({g8[h] for h in mine8 if h in g8} | {gm[h] for h in melody_grams(bars) if h in gm})
             hit4 = [h for h in mine4 if h in g4]
-            rec = {"seed": seed, "tokens": len(body), "stats": s, "wall_s": round(time.time() - t0, 1),
+            rec = {"seed": seed, "tokens": len(body), "stats": s,
+                   "mode": mode_of(bars, first_state(body, v)[1]) if bars else None, "wall_s": round(time.time() - t0, 1),
                    "memorised_8bar_pieces": [pieces[i]["mxl"] for i in hit8],
                    "shared_4bar_grams": len(hit4), "grams_4bar": len(mine4),
                    "distance": round(distance(s, ref), 3) if s.get("notes") else 99.0}
@@ -119,12 +133,16 @@ def main():
             entry_rep["published"] = None
             report.append(entry_rep)
             continue
+        if want_mode and any(x[0]["mode"] == want_mode for x in clean):
+            clean = [x for x in clean if x[0]["mode"] == want_mode]
+        elif want_mode:
+            print(f"[{n}] no clean {want_mode} candidate; using the closest of any mode", flush=True)
         rec, body = min(clean, key=lambda x: x[0]["distance"])
         piece = v.decode(body)
         mix, played = piano.render(piece, seed=rec["seed"])
         seconds = len(mix) / piano.SR
         ts, key, tempo = first_state(body, v)
-        key_name = f"{KEY_NAMES[key % 12]} {'minor' if key >= 12 else 'major'}"
+        key_name = key_label(key, mode_of(bars_from_tokens(body, v), key))
         comp_words = comp.replace("_", " ") if comp else None
         title = f"No. {n} · {key_name}, {ts}"
         name = f"{stamp}-{n:02d}-{era}" + (f"-{comp.split('_')[-1].lower()}" if comp else "")
@@ -132,6 +150,7 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         piano.write_wav(d / "mix.wav", mix)
         piano.write_midi(d / "piece.mid", piece, played)
+        (d / "tokens.json").write_text(json.dumps(body))
         perf = piano.Performance(piece, seed=rec["seed"])
         sections = []
         nb = len(piece["bars"])
@@ -154,10 +173,12 @@ def main():
             "model": {"name": a.model_name, "checkpoint": str(a.ckpt), "step": ck["step"],
                       "val_loss": round(ck["val_loss"], 4), "params_m": round(model.n_params() / 1e6, 1)},
             "sampling": {"temperature": a.temperature, "top_p": a.top_p, "seed": rec["seed"],
+                         "min_fraction": a.min_fraction,
                          "target_seconds": float(secs), "candidates": a.candidates,
-                         "picked_by": "closest to training-set stats among candidates without 8-bar matches"},
+                         "picked_by": "closest to training-set stats among candidates without 8-bar matches"
+                         + (f", preferring {want_mode} mode" if want_mode else "")},
             "stats": rec["stats"],
-            "memorisation": {"shared_8bar_grams": 0, "shared_4bar_grams": rec["shared_4bar_grams"],
+            "memorisation": {"shared_8bar_grams": 0, "shared_8bar_melody_grams": 0, "shared_4bar_grams": rec["shared_4bar_grams"],
                              "grams_4bar": rec["grams_4bar"]},
             "render": {"voice": "FluidR3_GM piano (program 0)", "reverb": 0.35,
                        "performance": "phrase-end rubato every 4 bars, final ritardando, dynamics -> velocity, "

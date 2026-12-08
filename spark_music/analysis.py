@@ -3,6 +3,8 @@
   bar_grams    transposition-invariant n-grams of whole bars, used to catch
                memorisation: a generated piece that shares any 8-bar n-gram
                with a training piece is not published
+  melody_grams the same for the top line alone (a copied tune with new
+               accompaniment)
   stats        pitch-class entropy, scale consistency (share of notes in the
                best-fitting major / harmonic-minor scale), self-repetition
                (share of bars that repeat an earlier bar), empty bars,
@@ -66,6 +68,26 @@ def bar_grams(bars, n: int) -> set[int]:
     return out
 
 
+def melody_grams(bars, n: int = 8) -> set[int]:
+    """Hashes of every n bars of the top line (highest note at each onset),
+    invariant to transposition: catches a copied tune under new accompaniment."""
+    tl = []
+    for b in bars:
+        tops: dict[int, int] = {}
+        for pos, p in b:
+            tops[pos] = max(tops.get(pos, 0), p)
+        tl.append(sorted(tops.items()))
+    out = set()
+    for i in range(len(tl) - n + 1):
+        w = tl[i: i + n]
+        notes = [p for b in w for _, p in b]
+        if len(notes) < 2 * n or len({tuple(b) for b in w}) < 3:
+            continue
+        ref = notes[0]
+        out.add(hash(tuple(tuple((pos, p - ref) for pos, p in b) for b in w)))
+    return out
+
+
 def scale_consistency(pcs: Counter) -> tuple[float, str]:
     total = sum(pcs.values()) or 1
     best, name = 0.0, ""
@@ -78,6 +100,28 @@ def scale_consistency(pcs: Counter) -> tuple[float, str]:
             if inside / total > best:
                 best, name = inside / total, f"{names[tonic]} {mode}"
     return best, name
+
+
+def mode_of(bars, key: int) -> str:
+    """'major' or 'minor' for a written key signature (KEY token 0-23).
+
+    PDMX MusicXML rarely states the mode, so a KEY token mostly encodes the
+    signature. Call it minor when the piece's last (or first) bass note is the
+    relative minor's tonic and that minor's leading tone shows up."""
+    major_tonic = key % 12 if key < 12 else (key - 9) % 12
+    minor_tonic = (major_tonic + 9) % 12
+    notes = [p for b in bars for _, p in b]
+    if not notes:
+        return "major"
+    lead = sum(1 for p in notes if p % 12 == (minor_tonic + 11) % 12) / len(notes)
+    filled = [b for b in bars if b]
+
+    def bass(b):
+        return min(p for _, p in b) % 12
+    ends = [bass(filled[-1]), bass(filled[0])]
+    score = (ends[0] == minor_tonic) * 2 + (ends[1] == minor_tonic) - (ends[0] == major_tonic) * 2 \
+        - (ends[1] == major_tonic) + (lead > 0.02) * 2
+    return "minor" if score >= 3 else "major"
 
 
 def stats(bars) -> dict:
