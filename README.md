@@ -1,0 +1,39 @@
+# spark-music
+
+Short procedural music loops for the DGX Spark. Every sound comes from
+oscillators, FM and filtered noise, and every note from Euclidean rhythms and
+Markov or random-walk choices. No recordings, samples, MIDI files or trained
+music models go in.
+
+This is a standalone project. It is not part of spark-voice or the Assistant.
+
+## Layers
+
+1. **Engine** (`compose.py`, `synth.py`): settings → notes → audio.
+2. **Controls** (`settings.py`, `describe.py`): about a dozen knobs (syncopation,
+   swing, tempo drift, microtonal drift, brightness, FM index, grit,
+   compression…). Presets follow Lena & Peterson's genre life cycle:
+   1 avant-garde, 2 scene, 3 industry, 4 traditionalist. `describe` asks
+   a local LLM to set the knobs from a plain-English description.
+3. **You**: each render writes stems and a MIDI file, so you can arrange and edit it in a DAW.
+   Copyright only covers the parts you author yourself. Generated parts aren't protected.
+
+## Use
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m spark_music stage 2 --seed 7
+.venv/bin/python -m spark_music stage 3 --set key=E tempo_bpm=128 bars=16
+.venv/bin/python -m spark_music describe "dusty late-night blues, a bit out of tune"
+.venv/bin/python -m spark_music render renders/<dir>/settings.json
+.venv/bin/python -m unittest discover tests
+```
+
+Each render goes to `renders/<timestamp>-<tag>/` and contains:
+`mix.wav` (stereo), `stems/*.wav` (mono, one per part, same gain), `piece.mid`
+(on the grid, rounded to semitones; swing, drift and microtones exist only in
+the audio), `settings.json` (re-renders exactly), and `reason.txt` (for `describe`).
+
+`describe` calls an OpenAI-compatible endpoint. The default is the Spark's local vLLM
+(`http://127.0.0.1:18002/v1`, `gemma-4-26b-a4b-nvfp4`). Override it with
+`SPARK_MUSIC_LLM_URL` / `SPARK_MUSIC_LLM_MODEL`.

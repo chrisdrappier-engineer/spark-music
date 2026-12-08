@@ -1,0 +1,75 @@
+"""Plain-English description -> Settings, via any OpenAI-compatible endpoint.
+
+The model only picks knob values; it never sees or produces audio. Defaults
+point at the Spark's local vLLM; override with SPARK_MUSIC_LLM_URL and
+SPARK_MUSIC_LLM_MODEL.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import urllib.request
+
+from .settings import RANGES, SCALES, STAGES, NOTE_NAMES, Settings
+
+DEFAULT_URL = "http://127.0.0.1:18002/v1"
+DEFAULT_MODEL = "gemma-4-26b-a4b-nvfp4"
+
+
+def _schema() -> dict:
+    props: dict = {
+        "stage": {"type": "integer", "minimum": 1, "maximum": 4},
+        "key": {"type": "string", "enum": NOTE_NAMES},
+        "scale": {"type": "string", "enum": list(SCALES)},
+        "bars": {"type": "integer", "minimum": 2, "maximum": 32},
+        "reason": {"type": "string"},
+    }
+    for name, (lo, hi) in RANGES.items():
+        if name != "bars":
+            props[name] = {"type": "number", "minimum": lo, "maximum": hi}
+    return {"type": "object", "properties": props, "required": list(props)}
+
+
+SYSTEM = f"""You set the controls of a procedural music generator. It makes short
+loops (drums, bass, chords, FM lead) from pure synthesis; it cannot imitate
+specific artists or songs, so translate any such reference into general traits.
+
+Pick the closest stage, start from its preset, then set EVERY knob, moving
+the ones the description calls for. Knob ranges:
+{json.dumps({k: list(v) for k, v in RANGES.items()})}
+scales: {list(SCALES)}  ("neutral" has quarter-tone thirds/sevenths)
+
+Stages follow Lena & Peterson's genre life cycle:
+1 avant-garde (unstable, experimental), 2 scene (raw, live, local),
+3 industry (polished, on-grid, compressed), 4 traditionalist (heritage, warm).
+Stage presets: {json.dumps(STAGES)}
+
+Meanings: syncopation = off-beat emphasis; swing = late off-beat eighths;
+tempo_drift = how much the tempo wanders; microtonal_drift_cents = pitch
+looseness; brightness = filter openness; fm_index = metallic/bell harshness of
+the lead; grit = distortion and hiss; compression = loudness/polish;
+melody_wander = leapiness. Put a one-sentence rationale in "reason" naming the knobs you moved."""
+
+
+def describe(text: str, seed: int = 1, timeout: float = 120) -> tuple[Settings, str]:
+    url = os.environ.get("SPARK_MUSIC_LLM_URL", DEFAULT_URL).rstrip("/") + "/chat/completions"
+    model = os.environ.get("SPARK_MUSIC_LLM_MODEL", DEFAULT_MODEL)
+    body = {
+        "model": model,
+        "messages": [{"role": "system", "content": SYSTEM},
+                     {"role": "user", "content": text}],
+        "temperature": 0.4,
+        "max_tokens": 1500,
+        "response_format": {"type": "json_schema",
+                            "json_schema": {"name": "settings", "schema": _schema()}},
+    }
+    req = urllib.request.Request(url, json.dumps(body).encode(),
+                                 {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.load(resp)
+    content = data["choices"][0]["message"]["content"]
+    raw = json.loads(content[content.find("{"): content.rfind("}") + 1])
+    reason = str(raw.pop("reason", ""))
+    raw["seed"] = seed
+    return Settings.from_dict(raw), reason

@@ -1,0 +1,91 @@
+"""spark-music command line.
+
+  python -m spark_music render settings.json [-o DIR]
+  python -m spark_music stage 2 [--seed 7] [--set key=E tempo_bpm=140] [-o DIR]
+  python -m spark_music describe "dusty late-night blues, a bit out of tune" [-o DIR]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+from .compose import compose
+from .export import write_midi, write_wav
+from .settings import STAGES, Settings
+from .synth import render
+
+
+def build(s: Settings, out: Path, note: str = "") -> Path:
+    out.mkdir(parents=True, exist_ok=True)
+    notes = compose(s)
+    stems, mix = render(notes, s)
+    write_wav(out / "mix.wav", mix)
+    (out / "stems").mkdir(exist_ok=True)
+    for part, audio in stems.items():
+        write_wav(out / "stems" / f"{part}.wav", audio)
+    write_midi(out / "piece.mid", notes, s)
+    (out / "settings.json").write_text(s.to_json() + "\n")
+    if note:
+        (out / "reason.txt").write_text(note + "\n")
+    secs = len(mix) / 44100
+    print(f"{out}/mix.wav  ({secs:.1f}s, stage {s.stage}, {s.key} {s.scale}, "
+          f"{s.tempo_bpm:.0f} bpm, {len(notes)} notes)")
+    return out
+
+
+def _default_out(tag: str) -> Path:
+    return Path("renders") / f"{time.strftime('%Y%m%d-%H%M%S')}-{tag}"
+
+
+def _parse_sets(pairs: list[str]) -> dict:
+    out = {}
+    for p in pairs:
+        k, _, v = p.partition("=")
+        try:
+            out[k] = json.loads(v)
+        except json.JSONDecodeError:
+            out[k] = v
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="spark-music")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    r = sub.add_parser("render", help="render a settings.json")
+    r.add_argument("settings")
+    r.add_argument("-o", "--out")
+
+    st = sub.add_parser("stage", help="render a genre-stage preset (1-4)")
+    st.add_argument("stage", type=int, choices=sorted(STAGES))
+    st.add_argument("--seed", type=int, default=1)
+    st.add_argument("--set", nargs="*", default=[], metavar="KNOB=VALUE")
+    st.add_argument("-o", "--out")
+
+    d = sub.add_parser("describe", help="describe it in words; the local LLM sets the knobs")
+    d.add_argument("text")
+    d.add_argument("--seed", type=int, default=1)
+    d.add_argument("-o", "--out")
+
+    a = ap.parse_args(argv)
+    if a.cmd == "render":
+        s = Settings.from_json(Path(a.settings).read_text())
+        build(s, Path(a.out) if a.out else _default_out(Path(a.settings).stem))
+    elif a.cmd == "stage":
+        s = Settings.from_dict({"stage": a.stage, "seed": a.seed, **_parse_sets(a.set)})
+        build(s, Path(a.out) if a.out else _default_out(f"stage{a.stage}-seed{a.seed}"))
+    else:
+        from .describe import describe
+        s, reason = describe(a.text, seed=a.seed)
+        print(f"model: {reason}")
+        build(s, Path(a.out) if a.out else _default_out("described"),
+              note=f"{a.text}\n\nmodel: {reason}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

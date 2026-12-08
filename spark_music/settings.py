@@ -1,0 +1,130 @@
+"""Render settings: one flat, validated set of knobs.
+
+Every piece starts from a genre-stage preset (see STAGES) and explicit values
+override it. All numbers are clamped to their range, so a sloppy LLM answer
+still renders.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, fields
+
+SCALES: dict[str, list[float]] = {
+    "major": [0, 2, 4, 5, 7, 9, 11],
+    "minor": [0, 2, 3, 5, 7, 8, 10],
+    "dorian": [0, 2, 3, 5, 7, 9, 10],
+    "mixolydian": [0, 2, 4, 5, 7, 9, 10],
+    "pentatonic": [0, 2, 4, 7, 9],
+    "minor_pentatonic": [0, 3, 5, 7, 10],
+    "blues": [0, 3, 5, 6, 7, 10],
+    "phrygian": [0, 1, 3, 5, 7, 8, 10],
+    # Not 12-tone: neutral thirds and sevenths, in semitones.
+    "neutral": [0, 2, 3.5, 5, 7, 8.5, 10.5],
+}
+
+NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+# (min, max) for every numeric knob.
+RANGES: dict[str, tuple[float, float]] = {
+    "tempo_bpm": (50, 200),
+    "bars": (2, 32),
+    "syncopation": (0, 1),
+    "swing": (0, 1),
+    "density": (0, 1),
+    "tempo_drift": (0, 1),
+    "microtonal_drift_cents": (0, 50),
+    "brightness": (0, 1),
+    "fm_index": (0, 8),
+    "grit": (0, 1),
+    "compression": (0, 1),
+    "melody_wander": (0, 1),
+}
+
+# Lena & Peterson's four stages, read as sound: early stages are loose and raw,
+# later ones tight and polished. These are starting points, not truths.
+STAGES: dict[int, dict] = {
+    1: {  # Avant-garde: experimental, unstable, few listeners
+        "tempo_bpm": 96, "syncopation": 0.8, "swing": 0.1, "density": 0.45,
+        "tempo_drift": 0.6, "microtonal_drift_cents": 30, "brightness": 0.75,
+        "fm_index": 5.0, "grit": 0.6, "compression": 0.1, "melody_wander": 0.9,
+        "scale": "neutral",
+    },
+    2: {  # Scene-based: local, raw, energetic, played live
+        "tempo_bpm": 120, "syncopation": 0.55, "swing": 0.25, "density": 0.7,
+        "tempo_drift": 0.3, "microtonal_drift_cents": 12, "brightness": 0.6,
+        "fm_index": 3.0, "grit": 0.5, "compression": 0.35, "melody_wander": 0.6,
+        "scale": "blues",
+    },
+    3: {  # Industry-based: commercial polish, on the grid
+        "tempo_bpm": 118, "syncopation": 0.3, "swing": 0.0, "density": 0.65,
+        "tempo_drift": 0.0, "microtonal_drift_cents": 0, "brightness": 0.55,
+        "fm_index": 1.5, "grit": 0.1, "compression": 0.85, "melody_wander": 0.3,
+        "scale": "major",
+    },
+    4: {  # Traditionalist: heritage canon, conservative, warm
+        "tempo_bpm": 92, "syncopation": 0.15, "swing": 0.35, "density": 0.45,
+        "tempo_drift": 0.1, "microtonal_drift_cents": 3, "brightness": 0.35,
+        "fm_index": 1.0, "grit": 0.15, "compression": 0.4, "melody_wander": 0.25,
+        "scale": "mixolydian",
+    },
+}
+
+
+@dataclass
+class Settings:
+    stage: int = 3
+    seed: int = 1
+    bars: int = 8
+    key: str = "A"
+    scale: str = "major"
+    tempo_bpm: float = 118
+    syncopation: float = 0.3
+    swing: float = 0.0
+    density: float = 0.65
+    tempo_drift: float = 0.0
+    microtonal_drift_cents: float = 0.0
+    brightness: float = 0.55
+    fm_index: float = 1.5
+    grit: float = 0.1
+    compression: float = 0.85
+    melody_wander: float = 0.3
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Settings":
+        stage = int(data.get("stage", 3))
+        stage = min(max(stage, 1), 4)
+        merged = {**STAGES[stage], **{k: v for k, v in data.items() if v is not None}}
+        merged["stage"] = stage
+        known = {f.name for f in fields(cls)}
+        s = cls(**{k: v for k, v in merged.items() if k in known})
+        s._clean()
+        return s
+
+    @classmethod
+    def from_json(cls, text: str) -> "Settings":
+        return cls.from_dict(json.loads(text))
+
+    def _clean(self) -> None:
+        for name, (lo, hi) in RANGES.items():
+            v = float(getattr(self, name))
+            setattr(self, name, min(max(v, lo), hi))
+        self.bars = int(round(self.bars))
+        self.seed = int(self.seed)
+        if self.scale not in SCALES:
+            self.scale = STAGES[self.stage]["scale"]
+        key = str(self.key).strip().upper().replace("♯", "#")
+        flats = {"DB": "C#", "EB": "D#", "GB": "F#", "AB": "G#", "BB": "A#"}
+        key = flats.get(key, key)
+        self.key = key if key in NOTE_NAMES else "A"
+
+    def root_midi(self) -> int:
+        """Bass-register root, between F#2 and F#3."""
+        i = NOTE_NAMES.index(self.key)
+        return 48 + i - (12 if i > 6 else 0)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    def to_json(self) -> str:
+        return json.dumps(self.to_dict(), indent=2)
