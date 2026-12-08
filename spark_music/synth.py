@@ -19,6 +19,7 @@ from scipy.io import wavfile
 from scipy.signal import butter, lfilter, sosfilt
 
 from .compose import Note
+from .samples import SAMPLED, orchestra_block, sampled, zone_key
 from .settings import Settings
 
 SR = 44100
@@ -29,12 +30,30 @@ PANS = {"kick": 0.0, "snare": 0.05, "hat": 0.35, "bass": 0.0, "chords": -0.2, "l
 SENDS = {"kick": 0.03, "snare": 0.25, "hat": 0.1, "bass": 0.0, "chords": 0.5, "lead": 0.35}
 
 # Per-instrument gain so every voice for a part sits at about the same
-# loudness (-12 dBFS RMS on a held A3). Measured with calibrate().
+# loudness (-12 dBFS RMS on a held A3, measured with calibrate()). Sampled
+# voices are then matched to the synth ones over real phrases.
 VOICE_GAIN = {
     "kick": 1.0, "snare": 1.0, "hat": 4.0,
     "bass_sub": 0.69, "bass_acid": 0.7, "bass_pluck": 0.45,
     "chords_pad": 2.45, "chords_epiano": 1.2, "chords_organ": 1.38, "chords_pluck": 0.64,
     "lead_fm": 0.64, "lead_pluck": 0.48, "lead_clarinet": 0.47, "lead_flute": 0.6, "lead_bowed": 0.64,
+    # Sampled (FluidR3_GM), matched to the synth voices in 8-bar phrases.
+    "lead_piano": 2.31, "lead_guitar": 1.84, "lead_overdrive": 1.18, "lead_sax": 1.13,
+    "lead_tenor_sax": 1.24, "lead_muted_trumpet": 2.62, "lead_horn": 1.53, "lead_trombone": 2.07,
+    "lead_violin": 1.61, "lead_harmonica": 5.74, "lead_vibes": 1.24, "chords_piano": 2.39,
+    "chords_rhodes": 0.63, "chords_clean_guitar": 2.02, "chords_acoustic_guitar": 3.89, "chords_power_guitar": 0.94,
+    "chords_strings": 1.48, "chords_horns": 1.4, "chords_hammond": 1.68, "chords_choir": 1.24,
+    "bass_electric": 2.52, "bass_picked": 2.7, "bass_upright": 2.17, "bass_fretless": 2.25,
+}
+# Sampled drum kits, per kit and drum, matched to the synth drums in a phrase.
+KIT_GAIN = {
+    "standard": {"kick": 8.11, "snare": 1.53, "hat": 12.7},
+    "room": {"kick": 3.01, "snare": 1.53, "hat": 12.7},
+    "power": {"kick": 1.66, "snare": 1.15, "hat": 20.13},
+    "electronic": {"kick": 2.21, "snare": 1.06, "hat": 20.13},
+    "808": {"kick": 1.28, "snare": 1.41, "hat": 1.26},
+    "jazz": {"kick": 2.36, "snare": 1.93, "hat": 20.13},
+    "brush": {"kick": 2.36, "snare": 6.92, "hat": 12.7},
 }
 
 ORCHESTRA = (Path(__file__).parent / "orchestra.orc").read_text()
@@ -70,21 +89,34 @@ def mtof(m: float) -> float:
     return 440.0 * 2 ** ((m - 69) / 12)
 
 
+def voice_for(part: str, s: Settings) -> str | None:
+    return {"bass": s.bass_voice, "chords": s.chord_voice, "lead": s.lead_voice}.get(part)
+
+
 def instrument_for(part: str, s: Settings) -> str:
-    return {"bass": f"bass_{s.bass_voice}", "chords": f"chords_{s.chord_voice}",
-            "lead": f"lead_{s.lead_voice}"}.get(part, part)
+    voice = voice_for(part, s)
+    if voice:
+        return f"{part}_{voice}"
+    return f"{part}_kit" if s.drum_kit != "synth" else part
 
 
 # ---------------------------------------------------------------- csound
 
-def _orchestra(s: Settings) -> str:
+def _orchestra(s: Settings, all_samples: bool = False) -> str:
     values = {"SEED": s.seed % 2**31, "BRIGHT": f"{s.brightness:.4f}",
               "GRIT": f"{s.grit:.4f}", "FM": f"{s.fm_index:.4f}",
               "ROOM": f"{0.6 + 0.32 * s.reverb:.4f}"}
     orc = ORCHESTRA
     for k, v in values.items():
         orc = orc.replace(f"@{k}@", str(v))
-    return orc
+    if all_samples:
+        used = [(f"{part}_{name}", v) for part, vs in SAMPLED.items() for name, v in vs.items()]
+        kit = "standard"
+    else:
+        used = [(f"{part}_{voice_for(part, s)}", sampled(part, voice_for(part, s)))
+                for part in ("bass", "chords", "lead") if sampled(part, voice_for(part, s))]
+        kit = None if s.drum_kit == "synth" else s.drum_kit
+    return orc + orchestra_block(used, kit)
 
 
 def run_csound(orc: str, score: str) -> np.ndarray:
@@ -113,21 +145,34 @@ def score_lines(notes: list[Note], s: Settings) -> tuple[list[str], float]:
     total_beats = float(np.ceil(end / 4) * 4)
     tm = TimeMap(s, total_beats, rng)
     drift = {p: 0.0 for p in PARTS}
+    strum = bool((v := sampled("chords", s.chord_voice)) and v.strum)
+    chord_rank: dict[float, int] = {}
     lines = []
-    for note in sorted(notes, key=lambda n: (n.start, n.part)):
+    for note in sorted(notes, key=lambda n: (n.start, n.part, n.pitch)):
         start = tm(note.start)
         dur = max(tm(note.start + note.length) - start, 0.02)
         start = max(start + rng.normal(0, 0.004 * s.tempo_drift), 0.0)
-        freq = 0.0
+        freq, key = 0.0, ""
         if note.part in ("bass", "chords", "lead"):
             d = drift[note.part] + rng.normal(0, 0.35) * s.microtonal_drift_cents
             d = float(np.clip(d * 0.8, -s.microtonal_drift_cents, s.microtonal_drift_cents))
             drift[note.part] = d
-            freq = mtof(note.pitch + d / 100)
+            voice = sampled(note.part, voice_for(note.part, s))
+            midi = note.pitch + d / 100 + 12 * (voice.octave if voice else 0)
+            freq = mtof(midi)
+            if voice:
+                key = f" {zone_key(voice, midi)}"
+            if strum and note.part == "chords":
+                # Downstroke: each chord tone a little after the one below it.
+                k = chord_rank.get(note.start, 0)
+                chord_rank[note.start] = k + 1
+                start += k * (0.012 + 0.01 * (1 - s.density))
         instr = instrument_for(note.part, s)
-        amp = note.velocity * LEVELS[note.part] * VOICE_GAIN[instr]
+        gain = KIT_GAIN[s.drum_kit][note.part] if instr.endswith("_kit") else VOICE_GAIN[instr]
+        amp = note.velocity * LEVELS[note.part] * gain
+        vel = int(np.clip(round(40 + 87 * note.velocity), 1, 127))
         lines.append(f'i "{instr}" {start:.5f} {dur:.5f} {amp:.5f} {freq:.4f} '
-                     f'{CHANNEL[note.part]} {SENDS[note.part]}')
+                     f'{CHANNEL[note.part]} {SENDS[note.part]} {vel}{key}')
     return lines, tm(total_beats)
 
 
@@ -140,6 +185,11 @@ def render(notes: list[Note], s: Settings) -> tuple[dict[str, np.ndarray], np.nd
     tail = 1.5 + 3 * s.reverb
     lines.insert(0, f'i "reverb" 0 {end + tail:.3f}')
     audio = run_csound(_orchestra(s), "\n".join(lines))
+    if not np.isfinite(audio).all():
+        # A broken sample zone the scan missed; silence it rather than let
+        # NaN wipe out the whole mix.
+        warnings.warn("csound output had NaN/inf samples; zeroed them")
+        audio = np.nan_to_num(audio, nan=0.0, posinf=0.0, neginf=0.0)
 
     stems = {p: audio[:, CHANNEL[p] - 1] for p in PARTS}
     stems["reverb"] = audio[:, 6:8] * (0.15 + 1.0 * s.reverb)
@@ -187,13 +237,22 @@ def compress(mix: np.ndarray, amount: float) -> np.ndarray:
 
 def calibrate() -> dict[str, float]:
     """RMS (dBFS) of each melodic instrument playing a 1 s A3 at amp 1 with
-    default brightness/grit: used to set VOICE_GAIN."""
+    default brightness/grit: used to set VOICE_GAIN. Drum kits are measured
+    over a single hit (kick/snare/hat_kit vs the synth drums)."""
     s = Settings.from_dict({"stage": 3, "grit": 0, "brightness": 0.55})
-    instrs = [k for k in VOICE_GAIN if "_" in k]
-    lines = [f'i "{name}" {i * 2} 1 1 220 1 0' for i, name in enumerate(instrs)]
-    audio = run_csound(_orchestra(s), "\n".join(lines))[:, 0]
+    melodic = [k for k in VOICE_GAIN if "_" in k]
+    melodic += [f"{p}_{n}" for p, vs in SAMPLED.items() for n in vs if f"{p}_{n}" not in melodic]
+    drums = ["kick", "snare", "hat", "kick_kit", "snare_kit", "hat_kit"]
+    instrs = melodic + drums
+    def key(name: str) -> int:
+        part, _, voice = name.partition("_")
+        v = sampled(part, voice)
+        return zone_key(v, 57) if v else 57
+    lines = [f'i "{name}" {i * 2} 1 1 {0 if name in drums else 220} 1 0 100 {key(name)}'
+             for i, name in enumerate(instrs)]
+    audio = run_csound(_orchestra(s, all_samples=True), "\n".join(lines))[:, 0]
     out = {}
     for i, name in enumerate(instrs):
-        seg = audio[int(i * 2 * SR): int((i * 2 + 1.5) * SR)]
+        seg = audio[int(i * 2 * SR): int((i * 2 + (0.3 if name in drums else 1.5)) * SR)]
         out[name] = float(20 * np.log10(np.sqrt(np.mean(seg ** 2)) + 1e-12))
     return out

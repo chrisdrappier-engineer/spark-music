@@ -1,9 +1,10 @@
-; spark-music Csound orchestra. Synthesis and physical models only: no
-; samples, SoundFonts or other recorded audio.
+; spark-music Csound orchestra: the synthesis and physical-model voices.
+; Sampled voices (GM SoundFont) are appended by samples.orchestra_block().
 ;
 ; Every note instrument takes the same p-fields:
 ;   p4 amplitude (0..1)   p5 frequency (Hz, 0 for drums)
-;   p6 output channel     p7 reverb send
+;   p6 output channel     p7 reverb send   p8 MIDI velocity (sampled voices)
+;   p9 SoundFont key whose sample plays the note (sampled voices)
 ; Channels 1-6 are the dry parts; 7-8 are the stereo reverb return.
 ; @NAME@ placeholders are filled in by synth.py.
 

@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 from dataclasses import asdict, dataclass, fields
 
+from .samples import DRUM_KITS, SAMPLED
+
 SCALES: dict[str, list[float]] = {
     "major": [0, 2, 4, 5, 7, 9, 11],
     "minor": [0, 2, 3, 5, 7, 8, 10],
@@ -23,12 +25,15 @@ SCALES: dict[str, list[float]] = {
     "neutral": [0, 2, 3.5, 5, 7, 8.5, 10.5],
 }
 
-# Instrument choices per part. All are synthesis or physical models; no samples.
-VOICES: dict[str, list[str]] = {
+# Instrument choices per part: synthesis / physical models first, then sampled
+# voices from a GM SoundFont (samples.py).
+SYNTH_VOICES: dict[str, list[str]] = {
     "lead": ["fm", "pluck", "clarinet", "flute", "bowed"],
     "chords": ["pad", "epiano", "organ", "pluck"],
     "bass": ["sub", "acid", "pluck"],
 }
+VOICES: dict[str, list[str]] = {p: SYNTH_VOICES[p] + list(SAMPLED[p]) for p in SYNTH_VOICES}
+DRUM_KIT_NAMES = ["synth"] + list(DRUM_KITS)
 
 # Song forms. "sampled" draws a form from measured statistics (forms.py); the
 # rest are hand-written templates (compose.FORMS). "loop" is one section of `bars`.
@@ -65,7 +70,8 @@ STAGES: dict[int, dict] = {
         "tempo_drift": 0.6, "microtonal_drift_cents": 30, "brightness": 0.75,
         "fm_index": 5.0, "grit": 0.6, "compression": 0.1, "melody_wander": 0.9,
         "scale": "neutral",
-        "lead_voice": "fm", "chord_voice": "pluck", "bass_voice": "acid", "reverb": 0.6,
+        "lead_voice": "overdrive", "chord_voice": "clean_guitar", "bass_voice": "picked",
+        "drum_kit": "room", "reverb": 0.6,
         "form": "sampled", "form_temperature": 2.0, "section_bars": 6, "repetition": 0.2, "arc": 0.7,
     },
     2: {  # Scene-based: local, raw, energetic, played live
@@ -73,7 +79,8 @@ STAGES: dict[int, dict] = {
         "tempo_drift": 0.3, "microtonal_drift_cents": 12, "brightness": 0.6,
         "fm_index": 3.0, "grit": 0.5, "compression": 0.35, "melody_wander": 0.6,
         "scale": "blues",
-        "lead_voice": "pluck", "chord_voice": "organ", "bass_voice": "pluck", "reverb": 0.25,
+        "lead_voice": "harmonica", "chord_voice": "hammond", "bass_voice": "electric",
+        "drum_kit": "standard", "reverb": 0.25,
         "form": "sampled", "form_temperature": 1.1, "section_bars": 8, "repetition": 0.5, "arc": 0.5,
     },
     3: {  # Industry-based: commercial polish, on the grid
@@ -81,7 +88,8 @@ STAGES: dict[int, dict] = {
         "tempo_drift": 0.0, "microtonal_drift_cents": 0, "brightness": 0.55,
         "fm_index": 1.5, "grit": 0.1, "compression": 0.85, "melody_wander": 0.3,
         "scale": "major",
-        "lead_voice": "fm", "chord_voice": "pad", "bass_voice": "sub", "reverb": 0.35,
+        "lead_voice": "sax", "chord_voice": "piano", "bass_voice": "electric",
+        "drum_kit": "power", "reverb": 0.35,
         "form": "sampled", "form_temperature": 0.6, "section_bars": 8, "repetition": 0.8, "arc": 0.9,
     },
     4: {  # Traditionalist: heritage canon, conservative, warm
@@ -89,7 +97,8 @@ STAGES: dict[int, dict] = {
         "tempo_drift": 0.1, "microtonal_drift_cents": 3, "brightness": 0.35,
         "fm_index": 1.0, "grit": 0.15, "compression": 0.4, "melody_wander": 0.25,
         "scale": "mixolydian",
-        "lead_voice": "flute", "chord_voice": "epiano", "bass_voice": "pluck", "reverb": 0.4,
+        "lead_voice": "muted_trumpet", "chord_voice": "piano", "bass_voice": "upright",
+        "drum_kit": "jazz", "reverb": 0.4,
         "form": "sampled", "form_temperature": 0.45, "section_bars": 8, "repetition": 0.6, "arc": 0.4,
     },
 }
@@ -117,6 +126,7 @@ class Settings:
     lead_voice: str = "fm"
     chord_voice: str = "pad"
     bass_voice: str = "sub"
+    drum_kit: str = "synth"
     form: str = "sampled"
     form_temperature: float = 0.6
     section_bars: int = 8
@@ -151,6 +161,8 @@ class Settings:
             attr = {"lead": "lead_voice", "chords": "chord_voice", "bass": "bass_voice"}[part]
             if getattr(self, attr) not in choices:
                 setattr(self, attr, STAGES[self.stage][attr])
+        if self.drum_kit not in DRUM_KIT_NAMES:
+            self.drum_kit = STAGES[self.stage]["drum_kit"]
         if self.scale not in SCALES:
             self.scale = STAGES[self.stage]["scale"]
         key = str(self.key).strip().upper().replace("♯", "#")

@@ -28,6 +28,11 @@ VOICE_WORDS = {
     "fm": "FM synth", "pluck": "plucked string", "clarinet": "clarinet", "flute": "flute",
     "bowed": "bowed string", "pad": "pad", "epiano": "electric piano", "organ": "organ",
     "sub": "sub", "acid": "acid",
+    "clean_guitar": "clean guitar", "acoustic_guitar": "acoustic guitar",
+    "power_guitar": "power guitar", "overdrive": "overdriven guitar", "sax": "alto sax",
+    "tenor_sax": "tenor sax", "muted_trumpet": "muted trumpet", "horn": "French horn",
+    "horns": "brass section", "strings": "string section", "hammond": "Hammond organ",
+    "electric": "electric", "picked": "picked", "upright": "upright", "fretless": "fretless",
 }
 MIME = {".wav": "audio/wav", ".mid": "audio/midi", ".json": "application/json",
         ".txt": "text/plain; charset=utf-8"}
@@ -97,7 +102,9 @@ def describe_render(d: Path, root: Path) -> dict | None:
     seconds = meta.get("seconds") or (sections[-1]["end_sec"] if sections else 0)
     voices = (f"{VOICE_WORDS.get(s.get('lead_voice'), s.get('lead_voice'))} lead, "
               f"{VOICE_WORDS.get(s.get('chord_voice'), s.get('chord_voice'))} chords, "
-              f"{VOICE_WORDS.get(s.get('bass_voice'), s.get('bass_voice'))} bass")
+              f"{VOICE_WORDS.get(s.get('bass_voice'), s.get('bass_voice'))} bass, "
+              + ("synth drums" if s.get("drum_kit", "synth") == "synth"
+                 else f"{s.get('drum_kit')} kit"))
     form = s.get("form", "")
     form_words = (f"form sampled from {STAGE_NAMES.get(stage, '').lower()}-stage statistics "
                   f"(strictness {s.get('form_temperature', 1):.2g})" if form == "sampled"

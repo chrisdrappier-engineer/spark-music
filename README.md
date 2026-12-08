@@ -1,11 +1,13 @@
 # spark-music
 
-Short procedural music loops for the DGX Spark. Every sound comes from
-[Csound](https://csound.com) synthesis or physical models: oscillators, FM,
-filtered noise, and plucked, blown and bowed waveguides. Every note comes
-from Euclidean rhythms and Markov or random-walk choices. No recordings,
-samples, SoundFonts, MIDI files or trained music models go in. (Csound ships a
-small General MIDI SoundFont; spark-music never loads it.)
+Short procedural music loops for the DGX Spark. Sounds come from
+[Csound](https://csound.com): synthesis and physical models (oscillators, FM,
+filtered noise, plucked, blown and bowed waveguides) plus sampled instruments
+from FluidR3_GM, an MIT-licensed General MIDI SoundFont (pianos, guitars,
+horns, saxes, strings, organs, basses and drum kits). Every note comes from
+Euclidean rhythms and Markov or random-walk choices. No copyrighted songs,
+recordings or MIDI files and no trained music models go in. The rule is
+clean IP, not "synthesis only".
 
 This is a standalone project. It is not part of spark-voice or the Assistant.
 
@@ -14,8 +16,14 @@ This is a standalone project. It is not part of spark-voice or the Assistant.
 1. **Engine**: `compose.py` turns settings into notes. `synth.py` applies timing feel and
    pitch drift, writes a Csound score, and renders it with `orchestra.orc`, one
    output channel per part plus a stereo reverb. Then it pans, mixes and compresses.
-   Voices: lead `fm | pluck | clarinet | flute | bowed`, chords
-   `pad | epiano | organ | pluck`, bass `sub | acid | pluck`.
+   Synth voices: lead `fm | pluck | clarinet | flute | bowed`, chords
+   `pad | epiano | organ | pluck`, bass `sub | acid | pluck`. Sampled voices
+   (`samples.py`): lead `piano | guitar | overdrive | sax | tenor_sax |
+   muted_trumpet | horn | trombone | violin | harmonica | vibes`, chords `piano |
+   rhodes | clean_guitar | acoustic_guitar | power_guitar | strings | horns |
+   hammond | choir` (guitars strum), bass `electric | picked | upright |
+   fretless`. `drum_kit` is `synth` or a GM kit: `standard | room | power |
+   electronic | 808 | jazz | brush`. The stage presets use sampled voices.
 1b. **Structure** (`compose.FORMS`): a form is a list of sections. Each names
    its material (A, B, C: a 4-bar chord phrase plus a melodic motif, made once)
    and its role (intro, verse, chorus, bridge, solo, breakdown, outro: drum feel,
@@ -74,6 +82,25 @@ the audio), `sections.txt` / `sections.json` (the song map), `settings.json` (re
 `describe` calls an OpenAI-compatible endpoint. The default is the Spark's local vLLM
 (`http://127.0.0.1:18002/v1`, `gemma-4-26b-a4b-nvfp4`). Override it with
 `SPARK_MUSIC_LLM_URL` / `SPARK_MUSIC_LLM_MODEL`.
+
+## Sampled instruments
+
+The SoundFont is not committed. Get FluidR3_GM (MIT, Frank Wen) from the
+Ubuntu package without installing it system-wide:
+
+```bash
+mkdir -p data/raw/soundfonts && cd /tmp && apt-get download fluid-soundfont-gm
+dpkg-deb -x fluid-soundfont-gm_*.deb fluid && cd -
+cp /tmp/fluid/usr/share/sounds/sf2/FluidR3_GM.sf2 data/raw/soundfonts/
+cp /tmp/fluid/usr/share/doc/fluid-soundfont-gm/copyright data/raw/soundfonts/FluidR3_GM.copyright
+```
+
+Or set `SPARK_MUSIC_SOUNDFONT` to another GM `.sf2` and rerun
+`.venv/bin/python -I tools/scan_soundfont.py`. Under Csound 6.18 some presets
+play NaN or silence on particular keys. The scan records those keys in
+`spark_music/soundfont_keys.json`, and such notes borrow the nearest working
+key's sample at the right pitch. Without a SoundFont, the synth voices and
+`drum_kit=synth` still work.
 
 ## Form statistics
 

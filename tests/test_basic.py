@@ -9,8 +9,12 @@ import numpy as np
 from spark_music.compose import FORMS, compose, compose_song, euclid
 from spark_music.export import write_midi
 from spark_music.forms import MAX_SECTIONS, sample_form
+from spark_music.samples import DRUM_KITS, SAMPLED, SOUNDFONT, zone_key
 from spark_music.settings import FORM_NAMES, VOICES, Settings
-from spark_music.synth import render
+from spark_music.synth import _orchestra, render, run_csound
+
+HAVE_CSOUND = bool(shutil.which("csound"))
+HAVE_SF = HAVE_CSOUND and SOUNDFONT.exists()
 
 
 class TestSettings(unittest.TestCase):
@@ -22,7 +26,7 @@ class TestSettings(unittest.TestCase):
         self.assertEqual(s.key, "A#")
 
     def test_bad_voice_falls_back_to_stage_default(self):
-        self.assertEqual(Settings.from_dict({"stage": 4, "lead_voice": "kazoo"}).lead_voice, "flute")
+        self.assertEqual(Settings.from_dict({"stage": 4, "lead_voice": "kazoo"}).lead_voice, "muted_trumpet")
 
     def test_explicit_overrides_preset(self):
         self.assertEqual(Settings.from_dict({"stage": 1, "swing": 0.9}).swing, 0.9)
@@ -102,17 +106,44 @@ class TestStructure(unittest.TestCase):
 
 
 class TestRenderAndMidi(unittest.TestCase):
-    @unittest.skipUnless(shutil.which("csound"), "csound not installed")
+    @unittest.skipUnless(HAVE_CSOUND, "csound not installed")
     def test_every_voice_renders(self):
         for part, voices in VOICES.items():
             attr = {"lead": "lead_voice", "chords": "chord_voice", "bass": "bass_voice"}[part]
             for v in voices:
-                s = Settings.from_dict({"form": "loop", "bars": 2, attr: v})
+                if v in SAMPLED[part] and not HAVE_SF:
+                    continue
+                s = Settings.from_dict({"form": "loop", "bars": 2, attr: v, "drum_kit": "synth"})
                 stems, _ = render(compose(s), s)
                 rms = np.sqrt(np.mean(stems[part] ** 2))
                 self.assertGreater(rms, 0.003, f"{part} voice {v} is near-silent")
 
-    @unittest.skipUnless(shutil.which("csound"), "csound not installed")
+    @unittest.skipUnless(HAVE_SF, "csound or the SoundFont is missing")
+    def test_sampled_voices_play_every_key_without_nan(self):
+        # Raw Csound output, before render()'s NaN guard: zone_key must steer
+        # every note off the preset's broken keys.
+        s = Settings.from_dict({"stage": 3})
+        names = [(f"{p}_{n}", v) for p, vs in SAMPLED.items() for n, v in vs.items()]
+        lines, t = [], 0.0
+        for name, v in names:
+            for midi in range(24, 100):
+                hz = 440 * 2 ** ((midi - 69) / 12)
+                lines.append(f'i "{name}" {t:.2f} 0.1 1 {hz:.3f} 1 0 100 {zone_key(v, midi)}')
+                t += 0.12
+        audio = run_csound(_orchestra(s, all_samples=True), "\n".join(lines))
+        self.assertTrue(np.isfinite(audio).all())
+
+    @unittest.skipUnless(HAVE_SF, "csound or the SoundFont is missing")
+    def test_every_drum_kit_renders(self):
+        for kit in DRUM_KITS:
+            s = Settings.from_dict({"form": "loop", "bars": 2, "drum_kit": kit})
+            stems, mix = render(compose(s), s)
+            self.assertTrue(np.isfinite(mix).all(), kit)
+            for part in ("kick", "snare", "hat"):
+                rms = np.sqrt(np.mean(stems[part] ** 2))
+                self.assertGreater(rms, 0.001, f"{kit} {part} is near-silent")
+
+    @unittest.skipUnless(HAVE_SF, "csound or the SoundFont is missing")
     def test_every_stage_renders_finite_audio(self):
         for stage in range(1, 5):
             s = Settings.from_dict({"stage": stage, "form": "loop", "bars": 2})

@@ -11,7 +11,7 @@ import json
 import os
 import urllib.request
 
-from .settings import FORM_NAMES, NOTE_NAMES, RANGES, SCALES, STAGES, VOICES, Settings
+from .settings import DRUM_KIT_NAMES, FORM_NAMES, NOTE_NAMES, RANGES, SCALES, STAGES, VOICES, Settings
 
 DEFAULT_URL = "http://127.0.0.1:18002/v1"
 DEFAULT_MODEL = "gemma-4-26b-a4b-nvfp4"
@@ -28,6 +28,7 @@ def _schema() -> dict:
         "lead_voice": {"type": "string", "enum": VOICES["lead"]},
         "chord_voice": {"type": "string", "enum": VOICES["chords"]},
         "bass_voice": {"type": "string", "enum": VOICES["bass"]},
+        "drum_kit": {"type": "string", "enum": DRUM_KIT_NAMES},
         "reason": {"type": "string"},
     }
     for name, (lo, hi) in RANGES.items():
@@ -37,7 +38,8 @@ def _schema() -> dict:
 
 
 SYSTEM = f"""You set the controls of a procedural music generator. It makes short
-pieces (drums, bass, chords, lead) from pure synthesis and physical models; it cannot imitate
+pieces (drums, bass, chords, lead) from synthesis, physical models and sampled
+acoustic and electric instruments (a General MIDI SoundFont); it cannot imitate
 specific artists or songs, so translate any such reference into general traits.
 
 Pick the closest stage, start from its preset, then set EVERY knob, moving
@@ -52,8 +54,18 @@ through (through-composed, no repeats). section_bars = length of a main section;
 repetition = how literally motifs come back (high = hooky); arc = how much the
 arrangement builds and drops between sections.
 instrument voices: {json.dumps(VOICES)}
-(pluck = plucked string; epiano = electric piano; organ = tonewheel organ;
-acid = squelchy resonant bass; sub = deep round bass; bowed = bowed string)
+Synth voices: pluck = plucked string; epiano = FM electric piano; organ = synth
+organ; acid = squelchy resonant bass; sub = deep round bass; bowed = bowed string;
+fm = FM synth lead; pad = synth pad.
+Sampled voices (real instrument recordings): piano, rhodes, guitar/clean_guitar
+(clean electric), overdrive and power_guitar (distorted electric), acoustic_guitar,
+sax (alto), tenor_sax, muted_trumpet, horn (French horn), trombone, horns (brass
+section), violin, strings (string section), hammond (drawbar organ), harmonica,
+vibes, choir; basses electric (finger), picked, upright, fretless.
+Guitar chord voices are strummed.
+drum kits: synth (synthesized drums) or a sampled kit: {json.dumps(DRUM_KIT_NAMES[1:])}
+(room = live acoustic room; power = big rock kit; electronic and 808 = drum machines;
+jazz and brush = light jazz kits)
 scales: {list(SCALES)}  ("neutral" has quarter-tone thirds/sevenths)
 
 Stages follow Lena & Peterson's genre life cycle:
