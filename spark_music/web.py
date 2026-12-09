@@ -251,6 +251,8 @@ def make_handler(root: Path):
                 self._json(list_renders(root))
             elif path.startswith("/files/"):
                 self._file(path[len("/files/"):], versioned="v=" in query)
+            elif path == "/favicon.ico":
+                self._send(200, STATIC["icon-192.png"], "image/png", {"Cache-Control": "public, max-age=86400"})
             elif path.lstrip("/") in STATIC:
                 name = path.lstrip("/")
                 # The service worker must revalidate so a new player version reaches phones.

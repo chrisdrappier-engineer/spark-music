@@ -199,6 +199,8 @@ class HttpTest(unittest.TestCase):
         self.assertNotIn("__VERSION__", body.decode())
         r, _ = self.req("GET", "/apple-touch-icon.png")
         self.assertEqual(r.status, 200)
+        r, png = self.req("GET", "/favicon.ico")
+        self.assertEqual((r.status, png[:4]), (200, b"\x89PNG"))
         r, _ = self.req("GET", "/index.htm")
         self.assertEqual(r.status, 404)
 

@@ -10,7 +10,9 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k.startsWith("spark-music-") && k !== CACHE).map(k => caches.delete(k))))
+    // Also drops "sm-shell-v1", left by the first, simpler service worker (commit d53e605).
+    .then(ks => Promise.all(ks.filter(k => (k.startsWith("spark-music-") && k !== CACHE) || k.startsWith("sm-shell-"))
+      .map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
