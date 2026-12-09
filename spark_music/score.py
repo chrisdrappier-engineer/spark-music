@@ -33,6 +33,7 @@ class Note:
     pitch: int    # MIDI
     dur: int      # grid steps (ties merged, may cross bar lines)
     staff: int    # global staff index (part, staff) in score order
+    part: int = 0  # index into Score.parts
 
 
 @dataclass
@@ -51,6 +52,7 @@ class Score:
     dynamics: list[tuple[int, int, int]] = field(default_factory=list)  # (bar, pos, level 0-7)
     n_staves: int = 0
     irregular: int = 0  # bars whose content overflowed the time signature
+    parts: list[dict] = field(default_factory=list)  # per part: {"name", "program"} (GM program 0-127 or None)
 
 
 def key_index(fifths: int, mode: str) -> int:
@@ -90,6 +92,16 @@ def parse_mxl(path: str, max_irregular: float = 0.05, min_bars: int = 4) -> Scor
     parts = root.findall("part")
     if not parts:
         raise ScoreError("no parts")
+    info = {}
+    for sp in root.findall("part-list/score-part"):
+        prog = sp.findtext("midi-instrument/midi-program")
+        info[sp.get("id")] = {
+            "name": " ".join(x for x in (sp.findtext("part-name") or "", sp.findtext("score-instrument/instrument-name") or "")
+                             if x).strip(),
+            "program": (int(prog) - 1) if prog and prog.strip().isdigit() else None,  # MusicXML counts 1-128
+        }
+    part_info = [info.get(pt.get("id"), {"name": "", "program": None}) for pt in parts]
+    staff_part: list[int] = []  # global staff index -> part index
     n_meas = {len(p.findall("measure")) for p in parts}
     if len(n_meas) != 1:
         raise ScoreError("parts disagree on measure count")
@@ -199,6 +211,7 @@ def parse_mxl(path: str, max_irregular: float = 0.05, min_bars: int = 4) -> Scor
                 keys[mi] = key
             actual[mi] = max(actual[mi], round(reach * GRID / divisions))
         staff_base += max_staff
+        staff_part += [pi] * max_staff
 
     # Bars.
     bars = []
@@ -257,19 +270,20 @@ def parse_mxl(path: str, max_irregular: float = 0.05, min_bars: int = 4) -> Scor
         if not 21 <= pitch <= 108 or a >= total:
             continue
         mi = bisect.bisect_right(starts, a) - 1
-        notes.append(Note(mi, a - starts[mi], pitch, d, staff))
+        part = staff_part[staff] if staff < len(staff_part) else 0
+        notes.append(Note(mi, a - starts[mi], pitch, d, staff, part))
     notes.sort(key=lambda n: (n.bar, n.pos, n.pitch))
-    # Dedupe unisons (same onset and pitch on two staves).
+    # Dedupe unisons within a part (same onset and pitch on two of its staves).
     seen = set()
     uniq = []
     for n in notes:
-        k = (n.bar, n.pos, n.pitch)
+        k = (n.bar, n.pos, n.pitch, n.part)
         if k in seen:
             continue
         seen.add(k)
         uniq.append(n)
     dyn = sorted({(b, min(max(p + shift[b], 0), bars[b].length - 1), lv) for b, p, lv in dynamics})
-    return Score(bars, uniq, dyn, staff_base, irregular)
+    return Score(bars, uniq, dyn, staff_base, irregular, part_info)
 
 
 def texture(score: Score) -> dict:
