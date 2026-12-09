@@ -30,6 +30,7 @@ ERA_WORDS = {"baroque": "Baroque", "classical": "Classical", "romantic": "Romant
 
 SHORT = {"fluid": "FluidR3 (old)", "upright_kw": "Kawai upright", "iowa_steinway": "Steinway B",
          "salamander": "Yamaha C5"}
+DEFAULT_TAKE = "upright_kw"  # the player opens on this piano when a piece has it
 
 
 def versioned(d: Path, rel: str, name: str) -> str:
@@ -68,7 +69,7 @@ def describe_render(d: Path, root: Path) -> dict | None:
         "note": meta.get("note", ""),
         "sections": sections,
         "takes": [{"label": t.get("label", t["bank"]), "short": SHORT.get(t["bank"], t["bank"]),
-                   "url": versioned(d, rel, t["file"])}
+                   "url": versioned(d, rel, t["file"]), "default": t["bank"] == DEFAULT_TAKE}
                   for t in (meta.get("render", {}).get("takes") or []) if (d / t["file"]).exists()],
         "files": {
             "mix": versioned(d, rel, "mix.wav"),
@@ -246,6 +247,7 @@ const mmss = t => `${Math.floor(t/60)}:${String(Math.round(t%60)).padStart(2,"0"
 function card(r) {
   const tl = r.sections.map(x => `<div data-t="${x.start_sec}" title="bars ${x.from}–${x.to} · ${mmss(x.start_sec)}"
       style="flex:${Math.max(x.end_sec - x.start_sec, 0.5)}">${x.from}–${x.to}</div>`).join("");
+  const d = r.takes.findIndex(t => t.default), on = d >= 0 ? d : Math.max(0, r.takes.length - 1);
   const tags = (r.era ? `<span class="tag" style="background:var(--${esc(r.era)})">${esc(r.era_name)}</span>` : "")
     + (r.composer ? `<span class="tag plain">in the manner of ${esc(r.composer)}</span>` : "")
     + `<span class="tag plain">${esc(r.made_by === "model" ? "model" : r.made_by)}</span>`;
@@ -256,9 +258,9 @@ function card(r) {
     ${r.summary ? `<div class="facts">${esc(r.summary)}</div>` : ""}
     ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
     ${r.takes.length > 1 ? `<div class="takes">${r.takes.map((t, i) =>
-      `<button data-i="${i}" title="${esc(t.label)}" class="${i === r.takes.length - 1 ? "on" : ""}">${esc(t.short)}</button>`).join("")}</div>` : ""}
-    ${(r.takes.length ? r.takes : [{url: r.files.mix}]).map((t, i, a) =>
-      `<audio controls preload="none" src="${esc(t.url)}"${i === a.length - 1 ? "" : " hidden"}></audio>`).join("")}
+      `<button data-i="${i}" title="${esc(t.label)}" class="${i === on ? "on" : ""}">${esc(t.short)}</button>`).join("")}</div>` : ""}
+    ${(r.takes.length ? r.takes : [{url: r.files.mix}]).map((t, i) =>
+      `<audio controls preload="none" src="${esc(t.url)}"${i === on ? "" : " hidden"}></audio>`).join("")}
     ${tl ? `<div class="timeline">${tl}</div>` : ""}
     <div class="mute" style="margin-top:6px">${esc(r.model)}${r.sampling ? " · " + esc(r.sampling) : ""}</div>
     <div class="links">${r.files.midi ? `<a href="${esc(r.files.midi)}">MIDI</a>` : ""}${r.files.meta ? `<a href="${esc(r.files.meta)}" target="_blank">meta.json</a>` : ""}</div>

@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from spark_music import piano  # noqa: E402
+from spark_music import piano, sampler  # noqa: E402
 from spark_music.analysis import bar_grams, bars_from_tokens, distance, melody_grams, mode_of, stats  # noqa: E402
 from spark_music.generate import generate, load  # noqa: E402
 
@@ -92,6 +92,8 @@ def main():
                     help="one seed per plan entry: write exactly that draft (no candidate search)")
     ap.add_argument("--no-loop-guard", action="store_true", help="sample without the bar-repetition guard")
     ap.add_argument("--note", default="", help="shown on each piece in the player")
+    ap.add_argument("--banks", nargs="*", default=["upright_kw"],
+                    help="sample pianos to render besides the FluidR3 mix.wav (default: the Kawai upright)")
     a = ap.parse_args()
 
     model, v, ck = load(a.ckpt)
@@ -197,6 +199,13 @@ def main():
                                       "legato bass pedal"},
             "training_data": "PDMX (CC BY 4.0) piano scores by composers who died before 1931 + traditional tunes",
         }
+        takes = [{"bank": "fluid", "file": "mix.wav", "label": "FluidR3 GM piano (MIT)"}]
+        for bank in a.banks:
+            bmix, _ = piano.render(piece, seed=rec["seed"], bank=bank, era=era)
+            piano.write_wav(d / f"mix_{bank}.wav", bmix)
+            takes.append({"bank": bank, "file": f"mix_{bank}.wav", "label": sampler.BANKS[bank],
+                          "credit": sampler.bank(bank, piano.SR).credit, "pedal": piano.ERA_PEDAL.get(era, 0.6)})
+        meta["render"]["takes"] = takes
         (d / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
         print(f"[{n}] -> {d} ({seconds:.0f}s)", flush=True)
         entry_rep["published"] = {"dir": str(d), "seed": rec["seed"], "title": title, "seconds": round(seconds, 1)}
