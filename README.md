@@ -76,6 +76,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -I tools/rerender_pianos.py renders
 
 .venv/bin/python -m spark_music serve --host 100.117.217.58   # web player on the tailnet, port 8770
+# HTTPS on the tailnet (one-time, needs root; 8443 is taken by ntfy):
+#   sudo tailscale serve --bg --https=8771 http://100.117.217.58:8770
+#   -> https://spark-664c.tail4bf051.ts.net:8771
 .venv/bin/python -m unittest discover tests
 ```
 
