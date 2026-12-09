@@ -245,9 +245,7 @@ def kern_headers(text: str) -> dict:
     for line in text.splitlines():
         if line.startswith("!!!") and ":" in line:
             k, v = line[3:].split(":", 1)
-            h.setdefault(k.strip(), []).append(v.strip())
-        elif line.startswith("**"):
-            break
+            h.setdefault(k.strip(), []).append(v.strip())  # reference records can also follow the music
     return h
 
 

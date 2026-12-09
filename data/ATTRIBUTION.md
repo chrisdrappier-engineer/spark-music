@@ -88,6 +88,39 @@ minor, Brandenburg Concertos 3 and 4), Beethoven (the nine symphonies), Brahms
 "OpenScore Orchestra (CC0), transcribed by the OpenScore and MuseScore
 community".
 
+## The Fryderyk Chopin Institute (NIFC), CC BY 4.0 — dataset v3.1 (built, not yet trained on)
+
+Downloaded on 2026-12-09 by the parallel Codex research session to
+`/home/cdrappier/spark-music-source-research/nifc/` and read in place;
+every file is re-checked by `tools/build_dataset_v3.py --with-nifc`.
+
+- **First Editions of Fryderyk Chopin's Music**, pinned commit
+  95dfb105c1669c72d10b04088566154f12d3dc1c of
+  https://github.com/pl-wnifc/humdrum-chopin-first-editions. Its LICENSE.txt:
+  "License: https://creativecommons.org/licenses/by/4.0 ... Provided that you
+  acknowledge the source of the data (the first five lines of this file)".
+  Credit line (those five lines): "First Editions of Fryderyk Chopin's Music /
+  Copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl) /
+  Website: https://chopinscores.org / Digital scores:
+  https://github.com/pl-wnifc/humdrum-chopin-first-editions / License:
+  https://creativecommons.org/licenses/by/4.0". Chopin died 1849. 166 pieces
+  in v3.1 (other editions of the same works are dropped as duplicates).
+- **Polish Music Heritage in Open Access**, pinned commit
+  e8f3786920bef34e90dd4df4886e001a14d82de2 of
+  https://github.com/pl-wnifc/humdrum-polish-scores (https://polishscores.org).
+  Every file used carries "!!!YEM: License CC-BY-4.0
+  (https://creativecommons.org/licenses/by/4.0)" and "!!!YEC: Copyright 2022
+  Narodowy Instytut Fryderyka Chopina (https://polishscores.org)". Codex's
+  pre-selection (1,028 files) is re-checked here: composer death year (CDT,
+  cross-checked with Wikidata where it knows the composer) before 1931,
+  source date (PDT) through 1930, no arranger fields. 554 pieces in v3.1.
+  Credit: "Polish Music Heritage in Open Access, The Fryderyk Chopin
+  Institute (polishscores.org), CC BY 4.0", plus the file's encoder (ENC),
+  kept per piece in the v3.1 manifest.
+
+Conversion from Humdrum to tokens (`spark_music/kern.py`) is a modification
+and is described as such in a release's notes.
+
 ## VS Chamber Orchestra 2: Community Edition (CC0) — rendering samples
 
 https://github.com/sgossner/VSCO-2-CE, cloned 2026-12-09 to
