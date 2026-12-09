@@ -36,6 +36,20 @@ class InstrumentNames(unittest.TestCase):
         self.check("Alto Saxophone", 65, "saxophone")
         self.check("Bass Trombone", 57, "trombone")
 
+    def test_latin_and_polish_names(self):
+        self.check("tromt Tromboni", None, "trombone")
+        self.check("Clarino 1mo in E.", None, "trumpet")
+        self.check("Cornu Primo in C.", None, "horn")
+        self.check("Fortepian", None, "piano")
+        self.check("Bas.", None, "bass")
+        self.check("Clarinetto", None, "clarinet")
+
+    def test_continuo(self):
+        self.check("Basso continuo", None, "cello")
+        self.check("Continuo Cembalo", None, "harpsichord")
+        self.check("Continuo Organo", None, "organ")
+        self.check("Basso", None, "bass")
+
     def test_fallbacks(self):
         self.check("", 40, "violin")
         self.check("Midi_20", 19, "organ")
