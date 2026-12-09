@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up the spark-music taste event log hourly (copies only when it changed)
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=2min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

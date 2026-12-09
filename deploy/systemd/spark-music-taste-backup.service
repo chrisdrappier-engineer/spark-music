@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up the spark-music taste event log (verified, append-only check)
+Documentation=file://%h/opencode/spark-music/tools/backup_taste.py
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/opencode/spark-music
+ExecStart=%h/opencode/spark-music/.venv/bin/python tools/backup_taste.py --src data/taste --dest %h/backups/spark-music-taste
+Nice=10

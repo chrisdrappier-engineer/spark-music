@@ -193,7 +193,13 @@ are folded from it (latest wins), and nothing is written into `renders/`.
 Each event about a piece carries a `ref`: title, checkpoint, step, seed,
 conditioning and the sha1 of `piece.mid`. So a judgement still points at
 reproducible music after its render folder is trashed. The log is gitignored
-and personal, so back it up separately. Event shapes are described in
+and personal, so it has its own backup:
+`tools/backup_taste.py` runs hourly from
+`deploy/systemd/spark-music-taste-backup.timer`. It copies the log to
+`~/backups/spark-music-taste/` only when it has changed, verifies each copy,
+and checks that the log is still append-only. Install the timer with
+`cp deploy/systemd/spark-music-taste-backup.* ~/.config/systemd/user/ && systemctl --user daemon-reload && systemctl --user enable --now spark-music-taste-backup.timer`.
+Run `tools/backup_taste.py --check` to verify the newest backup. Event shapes are described in
 `spark_music/taste.py`, and the design they follow is in
 [docs/taste-data.md](docs/taste-data.md). `serve --taste <dir>` moves the log.
 
