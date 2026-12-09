@@ -26,6 +26,39 @@ metadata id, composer string, status, Wikidata id) is written to
 `tools/build_dataset.py`). Scores, tokens and model checkpoints are not
 committed.
 
+## OpenScore Lieder and String Quartets (CC0) — training data
+
+Two corpora transcribed by OpenScore volunteers and released under CC0:
+
+- OpenScore Lieder: about 1,460 nineteenth-century songs for voice and piano.
+  https://github.com/OpenScore/Lieder (mirror of
+  https://musescore.com/openscore-lieder-corpus)
+- OpenScore String Quartets: string quartets of the long nineteenth century.
+  https://github.com/OpenScore/StringQuartets (mirror of
+  https://musescore.com/openscore-string-quartets)
+
+Credit (requested by the project, not required by CC0): OpenScore,
+https://openscore.cc. Paper: Mark Gotham et al., "The 'OpenScore String
+Quartet' Corpus", DLfM 2023; Gotham and Jonas, "The OpenScore Lieder Corpus",
+MEC 2021. The engravings are CC0; as with PDMX, a piece is used only if its
+composer is verifiably out of copyright by the same rule (died before 1931).
+Downloaded 2026-12-09 to `data/raw/openscore/` (gitignored), using the
+MusicXML (.mxl) files shipped in the repositories.
+
+## Mutopia Project (public domain and CC BY pieces only) — training data
+
+https://www.mutopiaproject.org: about 2,300 pieces typeset in LilyPond by
+volunteers, each under its own licence (public domain, CC BY, or CC BY-SA).
+Only public-domain and CC BY (3.0/4.0) pieces are used: whether share-alike
+would bind a trained model is unclear, so CC BY-SA pieces are left out.
+CC BY pieces require credit to their typesetter: the per-piece catalogue
+(`data/raw/mutopia/catalogue.json`, from the LilyPond headers in
+https://github.com/MutopiaProject/MutopiaProject) records each piece's
+licence, and the credits go into a release's notes. The MIDI files are the
+project's own LilyPond renderings, fetched from mutopiaproject.org/ftp/ on
+2026-12-09 to `data/raw/mutopia/midi/` (gitignored). Composers are checked by
+the same died-before-1931 rule.
+
 ## Piano samples
 
 Renders can use these sample sets (downloaded to `data/raw/samples/`, not
