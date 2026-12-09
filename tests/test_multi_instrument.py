@@ -75,6 +75,23 @@ class TestInstrumentTokens(unittest.TestCase):
         # Body token ids are the same as the old vocabulary's up to the INST block.
         self.assertEqual(new.itos[: new["INST_piano"]], old.itos[: new["INST_piano"]])
 
+    def test_whole_note_metres_only_in_new_vocabularies(self):
+        from spark_music.tokens import TIME_SIGS, TIME_SIGS_WHOLE
+        old = Vocab(["X"], instruments=INSTRUMENTS)
+        new = Vocab(["X"], instruments=INSTRUMENTS, time_sigs=TIME_SIGS_WHOLE)
+        self.assertNotIn("TS_2/1", old.stoi)
+        self.assertIn("TS_2/1", new.stoi)
+        self.assertNotIn("time_sigs", old.to_json())
+        self.assertEqual(Vocab.from_json(new.to_json()).itos, new.itos)
+        self.assertEqual(Vocab.from_json(old.to_json()).time_sigs, TIME_SIGS)
+        s = trio()
+        for b in s.bars:
+            b.num, b.den, b.length = 2, 1, 96
+        with self.assertRaises(ValueError):
+            old.encode(s, ["violin", "cello", "violin"])
+        body, _ = new.encode(s, ["violin", "cello", "violin"])
+        self.assertEqual(new.itos[body[1]], "TS_2/1")
+
     def test_transpose_leaves_inst(self):
         import numpy as np
         v = self.v

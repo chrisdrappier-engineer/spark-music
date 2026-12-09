@@ -69,7 +69,7 @@ from spark_music.instruments import INSTRUMENTS, instrument_of  # noqa: E402
 from spark_music.kern import parse_kern  # noqa: E402
 from spark_music.midi import parse_midi  # noqa: E402
 from spark_music.score import ScoreError, parse_mxl, texture  # noqa: E402
-from spark_music.tokens import ERAS, STYLES, Vocab, era_of  # noqa: E402
+from spark_music.tokens import ERAS, STYLES, TIME_SIGS, TIME_SIGS_WHOLE, Vocab, era_of  # noqa: E402
 
 PDMX_ROOT = ROOT / "data/raw/pdmx/extracted"
 OPENSCORE = ROOT / "data/raw/openscore"
@@ -102,6 +102,8 @@ CHOPIN_CREDIT = ("First Editions of Fryderyk Chopin's Music, Copyright 2017-2021
 POLISH_CREDIT = ("Polish Music Heritage in Open Access, Copyright 2019-2022 Narodowy Instytut Fryderyka Chopina "
                  "(https://polishscores.org), https://github.com/pl-wnifc/humdrum-polish-scores, CC BY 4.0")
 
+# v3 (already trained on) keeps the original metres; --with-nifc builds (v3.1 on) add
+# whole-note beats (2/1, 3/1). Set in main() before the worker pool starts.
 VOCAB_TMP = Vocab([], ERAS, STYLES, INSTRUMENTS)
 
 
@@ -422,6 +424,9 @@ def main(out_dir, summary_json, *flags):
             cache[name] = classify(name, comps)
         return cache[name]
 
+    global VOCAB_TMP
+    ts_list = TIME_SIGS_WHOLE if "--with-nifc" in flags else TIME_SIGS
+    VOCAB_TMP = Vocab([], ERAS, STYLES, INSTRUMENTS, ts_list)
     lieder = openscore_candidates("lieder", read_lieder_composers(OPENSCORE / "lieder/data/composers.yaml"))
     qc = {r["path"]: {"name": r["name"], "died": r["died"], "wikidata": r["wikidata"], "path": r["path"]}
           for r in csv.DictReader(open(OPENSCORE / "quartets/data/composers.tsv"), delimiter="\t")}
@@ -541,7 +546,7 @@ def main(out_dir, summary_json, *flags):
         label = slug(re.sub(r"\(.*?\)|\[.*?\]", "", names[cid].most_common(1)[0][0]))
         if label and label not in composers.values():
             composers[cid] = label
-    vocab = Vocab(sorted(composers.values()), ERAS, STYLES, INSTRUMENTS)
+    vocab = Vocab(sorted(composers.values()), ERAS, STYLES, INSTRUMENTS, ts_list)
     assert vocab.itos[: vocab["COMP_other"]] == VOCAB_TMP.itos[: VOCAB_TMP["COMP_other"]]
     (out / "vocab.json").write_text(json.dumps(vocab.to_json()))
 

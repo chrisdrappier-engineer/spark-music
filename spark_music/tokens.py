@@ -46,6 +46,8 @@ ERAS_V1 = ["baroque", "classical", "romantic", "modern", "folk"]
 ERAS = ERAS_V1 + ["renaissance"]
 STYLES = ["keyboard", "hymn", "ensemble"]
 TIME_SIGS = [(n, d) for d in (2, 4, 8) for n in range(1, 13)] + [(n, 16) for n in range(1, 25)]
+# Whole-note beats (2/1, 3/1: Renaissance and early Baroque), for vocabularies from dataset v3.1 on.
+TIME_SIGS_WHOLE = TIME_SIGS + [(1, 1), (2, 1), (3, 1)]
 TEMPO_BINS = [round(40 * (208 / 40) ** (i / 15)) for i in range(16)]  # 40..208 bpm, log spaced
 MAX_POS = 12 * GRID  # 12 quarter notes
 DURS = list(range(1, 13)) + [14, 15, 16, 18, 20, 21, 24, 27, 30, 32, 36, 42, 48, 54, 60,
@@ -83,14 +85,15 @@ def sort_lineup(classes) -> list[str]:
 
 class Vocab:
     def __init__(self, composers: list[str], eras: list[str] = ERAS, styles: list[str] = STYLES,
-                 instruments: list[str] = ()):
+                 instruments: list[str] = (), time_sigs: list = TIME_SIGS):
         self.composers = list(composers)
+        self.time_sigs = [tuple(x) for x in time_sigs]
         self.eras, self.styles = list(eras), list(styles)
         self.instruments = list(instruments)
         toks = ["PAD", "BOS", "EOS", "CONT", "BAR"]
         toks += [f"ERA_{e}" for e in self.eras]
         toks += [f"STYLE_{s}" for s in self.styles]
-        toks += [f"TS_{n}/{d}" for n, d in TIME_SIGS]
+        toks += [f"TS_{n}/{d}" for n, d in self.time_sigs]
         toks += [f"KEY_{k}" for k in range(24)]
         toks += [f"TEMPO_{t}" for t in TEMPO_BINS]
         toks += [f"POS_{p}" for p in range(MAX_POS)]
@@ -112,12 +115,16 @@ class Vocab:
         return self.stoi[tok]
 
     def to_json(self) -> dict:
-        return {"composers": self.composers, "eras": self.eras, "styles": self.styles,
-                "instruments": self.instruments, "itos": self.itos}
+        d = {"composers": self.composers, "eras": self.eras, "styles": self.styles,
+             "instruments": self.instruments, "itos": self.itos}
+        if self.time_sigs != TIME_SIGS:
+            d["time_sigs"] = [list(x) for x in self.time_sigs]
+        return d
 
     @classmethod
     def from_json(cls, d: dict) -> "Vocab":
-        v = cls(d["composers"], d.get("eras", ERAS_V1), d.get("styles", []), d.get("instruments", []))
+        v = cls(d["composers"], d.get("eras", ERAS_V1), d.get("styles", []), d.get("instruments", []),
+                d.get("time_sigs", TIME_SIGS))
         assert v.itos == d["itos"], "vocabulary changed since this model was trained"
         return v
 
@@ -189,7 +196,7 @@ class Vocab:
         for bi, bar in enumerate(score.bars):
             bar_idx.append(len(out))
             out.append(self["BAR"])
-            ts = (bar.num, bar.den) if (bar.num, bar.den) in TIME_SIGS else None
+            ts = (bar.num, bar.den) if (bar.num, bar.den) in self.time_sigs else None
             if ts is None:
                 raise ValueError(f"time signature {bar.num}/{bar.den}")
             state = (ts, bar.key, self.tempo_bin(bar.tempo))
