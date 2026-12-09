@@ -1,0 +1,10 @@
+[Unit]
+Description=Thermal guard: alert when the Spark runs hot, pause training until it cools
+Documentation=file://%h/opencode/spark-music/tools/thermal_guard.py
+
+[Service]
+Type=oneshot
+# Installed copy (standard library only), so it doesn't depend on any checkout's branch.
+ExecStart=/usr/bin/python3 -I %h/.local/share/spark-thermal-guard/thermal_guard.py
+TimeoutStartSec=50s
+UMask=0077
