@@ -28,7 +28,7 @@ import torch
 
 from .model import Config, MusicLM
 from .score import GRID
-from .tokens import Vocab
+from .tokens import INST_RANK, Vocab, sort_lineup
 
 
 def load(path: str, device: str = "cuda") -> tuple[MusicLM, Vocab, dict]:
@@ -109,11 +109,16 @@ class Grammar:
             "TS": mask("KEY", "TEMPO", "POS", extra=("BAR",)),
             "KEY": mask("TEMPO", "POS", extra=("BAR",)),
             "TEMPO": mask("POS", extra=("BAR",)),
-            "POS": mask("DYN", "PITCH"),
-            "DYN": mask("PITCH"),
+            "POS": mask("DYN", "PITCH", "INST"),
+            "DYN": mask("PITCH", "INST"),
+            "INST": mask("PITCH"),
             "PITCH": mask("DUR"),
-            "DUR": mask("PITCH", "POS", extra=("BAR", "EOS")),
+            "DUR": mask("PITCH", "POS", "INST", extra=("BAR", "EOS")),
         }
+        # Instrument token id by class rank (INSTRUMENTS order), for the lineup rules.
+        self.inst_ids = {INST_RANK[c]: v[f"INST_{c}"] for c in v.instruments}
+        self.all_inst = torch.tensor(sorted(self.inst_ids.values()), dtype=torch.long, device=device) \
+            if self.inst_ids else None
         self.pos_ids = torch.tensor([v[f"POS_{p}"] for p in range(12 * GRID)], device=device)
         self.pitch_ids = torch.tensor([v[f"PITCH_{p}"] for p in range(21, 109)], device=device)
         self.eos = v["EOS"]
@@ -125,12 +130,17 @@ def generate(model: MusicLM, v: Vocab, era: str, composer: str | None, seconds: 
              temperature: float = 0.95, top_p: float = 0.95, seed: int = 0, device: str = "cuda",
              min_fraction: float = 0.6, max_fraction: float = 1.4, log=None,
              loop_guard: bool = True, max_retries: int = 6, info: dict | None = None,
-             style: str = "keyboard") -> list[int]:
+             style: str = "keyboard", lineup: list[str] | None = None) -> list[int]:
     """Body tokens (BAR ... ), ending on a bar line. Prefix tokens are not included.
-    info, if given, receives counts of bars the loop guard rejected."""
+    info, if given, receives counts of bars the loop guard rejected.
+    lineup: instrument classes (instrument models; default solo piano). INST
+    tokens are limited to it, and the model is asked for it in the prefix."""
     g = torch.Generator(device=device).manual_seed(seed)
     gram = Grammar(v, device)
-    prefix = v.prefix(era, composer, style)
+    prefix = v.prefix(era, composer, style, lineup)
+    use_inst = bool(v.instruments)
+    ranks = [INST_RANK[c] for c in sort_lineup(lineup or ["piano"])] if use_inst else []
+    cur = -1            # rank of the instrument in force in this bar (-1: none yet)
     ctx = model.c.ctx
     body: list[int] = []
     bar_starts: list[int] = []
@@ -169,6 +179,16 @@ def generate(model: MusicLM, v: Vocab, era: str, composer: str | None, seconds: 
         # Chord tones ascend at one position.
         if prev_kind in ("DUR",) and last_pitch >= 21:
             allowed[gram.pitch_ids[: last_pitch - 21 + 1]] = False
+        if use_inst:
+            # Only the lineup's instruments; never the one already in force; within
+            # one onset, instruments come in INSTRUMENTS order; no note without one.
+            allowed[gram.all_inst] = False
+            if prev_kind in ("POS", "DYN", "DUR"):
+                for r in ranks:
+                    if r != cur and (prev_kind != "DUR" or r > cur):
+                        allowed[gram.inst_ids[r]] = True
+            if cur < 0:
+                allowed[gram.pitch_ids] = False
         if elapsed < seconds * min_fraction:
             allowed[gram.eos] = False
         if empty_run >= 2 and prev_kind in ("BAR", "TS", "KEY", "TEMPO"):
@@ -195,7 +215,7 @@ def generate(model: MusicLM, v: Vocab, era: str, composer: str | None, seconds: 
                 rejected += 1
                 del body[bar_starts[-1] + 1:]
                 tempo, bar_len, empty_run = snap
-                pos, last_pitch, prev_kind = -1, -1, "BAR"
+                pos, last_pitch, prev_kind, cur = -1, -1, "BAR", -1
                 continue
             if retries >= max_retries and not guard.allows(sig):
                 forced += 1
@@ -218,6 +238,7 @@ def generate(model: MusicLM, v: Vocab, era: str, composer: str | None, seconds: 
             snap = (tempo, bar_len, empty_run)
             pos = -1
             last_pitch = -1
+            cur = -1
         elif kind == "TS":
             n, d = map(int, tok[3:].split("/"))
             bar_len = round(n * 4 * GRID / d)
@@ -228,6 +249,9 @@ def generate(model: MusicLM, v: Vocab, era: str, composer: str | None, seconds: 
             last_pitch = -1
         elif kind == "PITCH":
             last_pitch = int(tok[6:])
+        elif kind == "INST":
+            cur = INST_RANK[tok[5:]]
+            last_pitch = -1  # each instrument's chord ascends on its own
         body.append(t)
         prev_kind = kind if kind in gram.after else prev_kind
         if log and len(body) % 2000 == 0:

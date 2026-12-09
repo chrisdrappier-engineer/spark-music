@@ -17,6 +17,21 @@ keyboard. Vocabularies saved before STYLE and the renaissance era existed
 (the first piano model) load without them and write no STYLE token.
 Positions and durations count GRID steps (1/12 quarter note). Transposing a
 piece shifts PITCH and KEY tokens only (see transpose()).
+
+Instruments (vocabularies built with `instruments`, dataset v3 on): the prefix
+ends with the piece's lineup, one INST token per instrument class in
+INSTRUMENTS order,
+
+    BOS ERA_x STYLE_x COMP_x INST_violin INST_viola INST_cello  BAR ...
+
+and in the body an INST token comes before a note whenever its instrument
+differs from the previous note's in the same bar. Instrument state resets at
+every BAR: the first note of a bar always carries its INST token, so a window
+that starts at any bar line (CONT windows, the sliding generation window)
+needs no hidden state, at about one token per bar. Within a POS, notes are
+ordered by instrument (INSTRUMENTS order) then pitch; unisons merge only
+within one instrument. Solo piano is `INST_piano` in the lineup and once per
+bar. Vocabularies without instruments (piano models v1/v2) are unchanged.
 """
 
 from __future__ import annotations
@@ -24,6 +39,7 @@ from __future__ import annotations
 import bisect
 import math
 
+from .instruments import INSTRUMENTS
 from .score import DYNAMICS, GRID, Score
 
 ERAS_V1 = ["baroque", "classical", "romantic", "modern", "folk"]
@@ -58,10 +74,19 @@ def era_of(status: str, died) -> str | None:
     return "modern"
 
 
+INST_RANK = {c: i for i, c in enumerate(INSTRUMENTS)}
+
+
+def sort_lineup(classes) -> list[str]:
+    return sorted(set(classes), key=lambda c: INST_RANK.get(c, len(INST_RANK)))
+
+
 class Vocab:
-    def __init__(self, composers: list[str], eras: list[str] = ERAS, styles: list[str] = STYLES):
+    def __init__(self, composers: list[str], eras: list[str] = ERAS, styles: list[str] = STYLES,
+                 instruments: list[str] = ()):
         self.composers = list(composers)
         self.eras, self.styles = list(eras), list(styles)
+        self.instruments = list(instruments)
         toks = ["PAD", "BOS", "EOS", "CONT", "BAR"]
         toks += [f"ERA_{e}" for e in self.eras]
         toks += [f"STYLE_{s}" for s in self.styles]
@@ -72,6 +97,7 @@ class Vocab:
         toks += [f"DYN_{d}" for d in DYNAMICS]
         toks += [f"PITCH_{p}" for p in range(PITCH_LO, PITCH_HI + 1)]
         toks += [f"DUR_{d}" for d in DURS]
+        toks += [f"INST_{c}" for c in self.instruments]
         # Composer tokens last, so body token ids don't depend on the composer list.
         toks += ["COMP_other"] + [f"COMP_{c}" for c in self.composers]
         self.itos = toks
@@ -86,11 +112,12 @@ class Vocab:
         return self.stoi[tok]
 
     def to_json(self) -> dict:
-        return {"composers": self.composers, "eras": self.eras, "styles": self.styles, "itos": self.itos}
+        return {"composers": self.composers, "eras": self.eras, "styles": self.styles,
+                "instruments": self.instruments, "itos": self.itos}
 
     @classmethod
     def from_json(cls, d: dict) -> "Vocab":
-        v = cls(d["composers"], d.get("eras", ERAS_V1), d.get("styles", []))
+        v = cls(d["composers"], d.get("eras", ERAS_V1), d.get("styles", []), d.get("instruments", []))
         assert v.itos == d["itos"], "vocabulary changed since this model was trained"
         return v
 
@@ -113,30 +140,51 @@ class Vocab:
             return DURS[-1]
         return DURS[j] if DURS[j] - d < d - DURS[j - 1] else DURS[j - 1]
 
-    def prefix(self, era: str, composer: str | None, style: str | None = None) -> list[int]:
+    def prefix(self, era: str, composer: str | None, style: str | None = None,
+               lineup: list[str] | None = None) -> list[int]:
+        """BOS ERA [STYLE] COMP [INST...]. lineup defaults to solo piano on
+        instrument vocabularies and is ignored on the others."""
         comp = f"COMP_{composer}" if composer in self.composers else "COMP_other"
         if not self.styles:
             return [self["BOS"], self[f"ERA_{era}"], self[comp]]
         style = style if style in self.styles else self.styles[0]
-        return [self["BOS"], self[f"ERA_{era}"], self[f"STYLE_{style}"], self[comp]]
+        out = [self["BOS"], self[f"ERA_{era}"], self[f"STYLE_{style}"], self[comp]]
+        if self.instruments:
+            lineup = sort_lineup(lineup or ["piano"])
+            bad = [c for c in lineup if c not in self.instruments]
+            if bad:
+                raise ValueError(f"no instrument token for {bad}")
+            out += [self[f"INST_{c}"] for c in lineup]
+        return out
+
+    def lineup_of(self, score: Score, part_class: list[str] | None) -> list[str]:
+        """Instrument classes that have notes in the score, in INSTRUMENTS order."""
+        if not part_class:
+            return ["piano"]
+        return sort_lineup(part_class[n.part] for n in score.notes if PITCH_LO <= n.pitch <= PITCH_HI)
 
     # -------------------------------------------------------------- encode
 
-    def encode(self, score: Score) -> tuple[list[int], list[int]]:
-        """Body tokens (no prefix, ending in EOS) and the index of every BAR token."""
+    def encode(self, score: Score, part_class: list[str] | None = None) -> tuple[list[int], list[int]]:
+        """Body tokens (no prefix, ending in EOS) and the index of every BAR token.
+        part_class: instrument class of each score part (instrument vocabularies;
+        default: everything is piano)."""
         out: list[int] = []
         bar_idx: list[int] = []
         by_bar: dict[int, list] = {}
-        longest: dict[tuple[int, int, int], int] = {}  # one note per (bar, onset, pitch): doublings merge
+        inst = bool(self.instruments)
+        # One note per (bar, onset, pitch[, instrument]): doublings merge.
+        longest: dict[tuple[int, int, int, int], int] = {}
         for n in score.notes:
-            k = (n.bar, n.pos, n.pitch)
+            r = INST_RANK[part_class[n.part] if part_class else "piano"] if inst else 0
+            k = (n.bar, n.pos, n.pitch, r)
             longest[k] = max(longest.get(k, 0), n.dur)
-        for (bar, pos, pitch), dur in longest.items():
+        for (bar, pos, pitch, r), dur in longest.items():
             if not PITCH_LO <= pitch <= PITCH_HI:
                 continue  # off the keyboard (ensemble scores)
-            by_bar.setdefault(bar, []).append(("n", pos, pitch, dur))
+            by_bar.setdefault(bar, []).append(("n", pos, r, pitch, dur))
         for b, p, lv in score.dynamics:
-            by_bar.setdefault(b, []).append(("d", p, -1, lv))
+            by_bar.setdefault(b, []).append(("d", p, -1, -1, lv))
         prev = None
         for bi, bar in enumerate(score.bars):
             bar_idx.append(len(out))
@@ -153,7 +201,8 @@ class Vocab:
                 out.append(self[f"TEMPO_{state[2]}"])
             prev = state
             last_pos = None
-            for kind, pos, pitch, val in sorted(by_bar.get(bi, []), key=lambda e: (e[1], e[0] == "n", e[2])):
+            cur = None  # instrument state resets at each bar line
+            for kind, pos, r, pitch, val in sorted(by_bar.get(bi, []), key=lambda e: (e[1], e[0] == "n", e[2], e[3])):
                 if pos >= MAX_POS or pos < 0:
                     continue
                 if pos != last_pos:
@@ -162,6 +211,9 @@ class Vocab:
                 if kind == "d":
                     out.append(self[f"DYN_{DYNAMICS[val]}"])
                 else:
+                    if inst and r != cur:
+                        out.append(self[f"INST_{INSTRUMENTS[r]}"])
+                        cur = r
                     out.append(self[f"PITCH_{pitch}"])
                     out.append(self[f"DUR_{self.dur_bin(val)}"])
         out.append(self["EOS"])
@@ -191,10 +243,16 @@ class Vocab:
         dyn = 4
         notes, bars, tempos, dyns = [], [], [], []
         pending_pitch = None
+        inst = "piano"
+        lineup: list[str] = []
         for t in toks:
             s = self.itos[t]
             k, _, v = s.partition("_")
-            if s == "BAR":
+            if k == "INST":
+                inst = v
+                if bar_no < 0 and v not in lineup:
+                    lineup.append(v)
+            elif s == "BAR":
                 if bar_no >= 0:
                     beat += bar_len
                 bar_no += 1
@@ -222,14 +280,16 @@ class Vocab:
                 pending_pitch = int(v)
             elif k == "DUR" and pending_pitch is not None:
                 notes.append({"start": beat + pos / GRID, "len": int(v) / GRID,
-                              "pitch": pending_pitch, "bar": bar_no, "dyn": dyn})
+                              "pitch": pending_pitch, "bar": bar_no, "dyn": dyn, "inst": inst})
                 pending_pitch = None
             elif s == "EOS":
                 break
         if bars:
             beat += bar_len
+        if not lineup:
+            lineup = sort_lineup({n["inst"] for n in notes}) or ["piano"]
         return {"notes": notes, "bars": bars, "tempos": tempos or [(0.0, tempo)],
-                "dynamics": dyns, "total_beats": beat}
+                "dynamics": dyns, "total_beats": beat, "lineup": lineup}
 
 
 def transpose(toks, shift: int, v: Vocab):

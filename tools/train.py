@@ -5,7 +5,7 @@ Usage (from the repo root):
 
 Each training row is 2048 tokens packed from random windows of random pieces.
 A window starts at a bar line (a quarter of them at the very start of the
-piece), is prefixed with BOS ERA [STYLE] COMP (plus CONT and the current TS/KEY/TEMPO
+piece), is prefixed with BOS ERA [STYLE] COMP [INST lineup] (plus CONT and the current TS/KEY/TEMPO
 when it starts mid-piece), and is transposed by a random -5..+6 semitones that
 keeps it on the piano. One composer tag in ten is replaced by COMP_other so
 that tag also works as "unspecified". The best checkpoint by validation loss
@@ -47,7 +47,7 @@ class Data:
             start_bar = 0 if rng.random() < 0.25 else int(rng.integers(len(p["bars"])))
         s = p["bars"][start_bar]
         comp = p["composer"] if rng.random() >= drop_comp else None
-        pre = v.prefix(p["era"], comp, p.get("style"))
+        pre = v.prefix(p["era"], comp, p.get("style"), p.get("lineup"))
         if s > 0:
             pre += [v["CONT"]] + v.state_at(body.tolist(), s)
             # The BAR token itself, then the rest of the body after its own state tokens.
