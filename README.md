@@ -139,11 +139,47 @@ that would be the third identical bar in a row, or push close-range (within
 re-written, up to 6 times at a rising temperature. `--no-loop-guard` turns it
 off; `--seeds` writes given drafts without the candidate search.
 
-The web player lists every piece with its era and composer tags, length,
-key, metre and the checkpoint that wrote it, with an 8-bar timeline you can
-click to jump. It binds to 127.0.0.1 unless `--host` is given; it has no
-login, so keep it on localhost or the tailnet. A composer tag means "write
-in this composer's manner"; every piece is new music by the model, and the
+### Web player
+
+`spark_music/web.py` serves the page in `spark_music/player/`. It lists every
+piece under its batch, with era and composer tags, length, star rating and an
+8-bar timeline you can click to jump. A "Details" toggle shows the key,
+stats, model, sampling and download links. When the notes fit a different
+scale than the written key, the card says so in plain words (relative
+major/minor keys don't count). Filter by era, composer (the list follows the
+era) and rating. Sort by batch, rating, length or number. Filters are saved
+in the browser.
+
+One sticky bar at the bottom plays everything: play/pause, previous, next, a
+seek bar, the piano choice, and auto-advance through the filtered list.
+"Play these" starts at the top of the list.
+
+**Ratings and notes.** Click 1–5 stars (click the same star again to clear)
+and "Add a note" to write what you hear. Both are saved through
+`POST /api/opinion` to `renders/<piece>/opinion.json`
+(`{"rating": 0-5, "note": "...", "updated": "..."}`). The opinion lives in
+the piece's own folder, so it travels with the render dir when it's copied or
+archived, and training or sampling scripts can read it there.
+
+**Keyboard:** <kbd>space</kbd> play/pause, <kbd>n</kbd>/<kbd>p</kbd>
+next/previous, <kbd>←</kbd>/<kbd>→</kbd> 10 s back/forward, <kbd>1</kbd>–<kbd>5</kbd>
+rate what's playing, <kbd>0</kbd> clears the rating.
+
+**Install it as an app (PWA).** Open the HTTPS address,
+https://spark-664c.tail4bf051.ts.net:8771. Service workers need HTTPS, so the
+plain :8770 address plays but can't be installed. On iPhone, use Safari →
+Share → Add to Home Screen. On Android, use Chrome → Install app. The
+installed app gets lock-screen and headset controls through the Media
+Session API (play, pause, next, previous, seek) and shows the piece title on
+the lock screen. The service worker caches only the page shell and icons;
+audio and the piece list always come from the server. The icons are drawn
+by `tools/make_player_icons.py` (Pillow). Re-run it to change them and
+commit the PNGs. The page version is a hash of the files in
+`spark_music/player/`, so after a restart browsers pick up a new player.
+
+The server binds to 127.0.0.1 unless `--host` is given. It has no login, so
+keep it on localhost or the tailnet. A composer tag means "write in this
+composer's manner": every piece is new music by the model, and the
 memorisation check keeps near-copies of training pieces out.
 
 ## Retired: the procedural engine (knobs)

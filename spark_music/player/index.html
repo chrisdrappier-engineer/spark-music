@@ -55,11 +55,14 @@ select { font-size: 13px; border: 1px solid var(--line); background: var(--card)
 .stars { display: inline-flex; margin-left: auto; }
 .stars button { border: 0; background: none; padding: 2px 1px; cursor: pointer; font-size: 19px; line-height: 1; color: var(--line); }
 .stars button.on { color: var(--star); }
-.stars:hover button { color: var(--star); }
-.stars button:hover ~ button { color: var(--line); }
+/* Hover preview only where there is a real pointer, so a tap doesn't leave stars lit on phones. */
+@media (hover: hover) {
+  .stars:hover button { color: var(--star); }
+  .stars button:hover ~ button { color: var(--line); }
+}
 .timeline { position: relative; display: flex; height: 20px; border-radius: 6px; overflow: hidden; margin-top: 10px; cursor: pointer; gap: 1px; }
 .timeline div.seg { background: var(--seg); font-size: 11px; line-height: 20px; padding: 0 4px; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis; color: var(--mute); }
+  overflow: hidden; text-overflow: clip; color: var(--mute); }
 .timeline div.seg.now { color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent); }
 .timeline .head-pos { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); pointer-events: none; display: none; }
 .card.playing .timeline .head-pos { display: block; }
@@ -67,9 +70,10 @@ select { font-size: 13px; border: 1px solid var(--line); background: var(--card)
 .opnote { margin-top: 8px; font-size: 13px; white-space: pre-wrap; cursor: text; border-left: 3px solid var(--accent); padding: 2px 0 2px 8px; }
 textarea { width: 100%; margin-top: 8px; min-height: 64px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--bg); resize: vertical; font-size: 13px; }
 .save { font-size: 11px; color: var(--mute); }
+.save:empty { display: none; }
 .foot { display: flex; gap: 14px; margin-top: 8px; font-size: 12px; align-items: center; flex-wrap: wrap; }
 details { font-size: 12.5px; color: var(--mute); }
-details summary { cursor: pointer; color: var(--accent); list-style: none; display: inline; }
+details summary { -webkit-tap-highlight-color: transparent; cursor: pointer; color: var(--accent); list-style: none; display: inline; }
 details summary::-webkit-details-marker { display: none; }
 details[open] { flex-basis: 100%; }
 details[open] summary { display: block; margin-bottom: 6px; }
@@ -102,9 +106,13 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
 #oops { color: var(--warn); text-align: center; padding: 8px; font-size: 13px; }
 @media (max-width: 560px) {
   .hide-sm { display: none; }
-  #piano { max-width: 120px; }
+  #piano { max-width: 104px; font-size: 12px; padding: 4px 2px; }
+  #player .top { gap: 4px; }
   .stars button { font-size: 22px; padding: 2px; }
+  .timeline .to { display: none; }   /* "17" instead of a clipped "17–24" */
+  .show-sm { display: inline; }
 }
+@media (min-width: 561px) { .show-sm { display: none; } }
 </style></head><body><main>
 <h1>spark-music</h1>
 <p class="sub">Solo piano pieces written by a small transformer trained only on public-domain scores
@@ -140,7 +148,7 @@ every piece here is new music by the model.</p>
   </div>
   <div class="seek"><span id="tc">0:00</span><input type="range" id="pos" min="0" max="1000" value="0" aria-label="Position">
     <span id="td">0:00</span>
-    <label class="auto" title="Play the next piece in the list when one ends"><input type="checkbox" id="auto" checked><span class="hide-sm">Auto-advance</span><span>⏭</span></label></div>
+    <label class="auto" title="Play the next piece in the list when one ends"><input type="checkbox" id="auto" checked><span class="hide-sm">Auto-advance</span><span class="show-sm">Auto</span></label></div>
 </div></div>
 <audio id="audio" preload="none"></audio>
 
@@ -217,7 +225,7 @@ function filtered() {
 
 function card(r) {
   const tl = r.sections.map(x => `<div class="seg" data-t="${x.start_sec}" title="bars ${x.from}–${x.to} · ${mmss(x.start_sec)}"
-      style="flex:${Math.max(x.end_sec - x.start_sec, 0.5)}">${x.from}–${x.to}</div>`).join("");
+      style="flex:${Math.max(x.end_sec - x.start_sec, 0.5)}">${x.from}<span class="to">–${x.to}</span></div>`).join("");
   const kc = r.key_check;
   const flag = kc ? `<div class="flag">Written in ${esc(kc.written)}, but the notes fit ${esc(kc.fits)} better${
       kc.share ? ` (${Math.round(kc.share * 100)}% of notes)` : ""}</div>` : "";

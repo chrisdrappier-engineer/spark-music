@@ -80,8 +80,13 @@ def read_opinion(d: Path) -> dict:
         o = json.loads((d / OPINION).read_text())
     except (OSError, ValueError):
         return {"rating": 0, "note": ""}
-    return {"rating": int(o.get("rating") or 0), "note": str(o.get("note") or ""),
-            "updated": o.get("updated")}
+    if not isinstance(o, dict):
+        return {"rating": 0, "note": ""}
+    # A hand-edited or damaged file shouldn't hide the piece from the list.
+    rating = o.get("rating")
+    rating = rating if isinstance(rating, int) and not isinstance(rating, bool) and 0 <= rating <= 5 else 0
+    note = o.get("note")
+    return {"rating": rating, "note": "" if note is None else str(note), "updated": o.get("updated")}
 
 
 def write_opinion(root: Path, rid: str, rating, note) -> dict:
