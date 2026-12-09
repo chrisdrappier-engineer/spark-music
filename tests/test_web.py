@@ -9,6 +9,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from spark_music import web as W
+from spark_music.taste import NOTE_MAX, TasteLog
 
 
 def tiny_wav(n: int = 2000) -> bytes:
@@ -66,48 +67,93 @@ class BatchTest(unittest.TestCase):
         self.assertEqual(W.batch_of({})["label"], "Unbatched")
 
 
-class OpinionTest(unittest.TestCase):
+class TasteLogTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.root = self.tmp / "renders"
-        fake_piece(self.root, "p1")
+        fake_piece(self.root, "p1", model={"name": "piano-v2", "checkpoint": "best.pt", "step": 6000},
+                   sampling={"seed": 42})
+        (self.root / "p1" / "piece.mid").write_bytes(b"MThd fake")
+        self.log = TasteLog(self.tmp / "taste")
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
-    def test_round_trip(self):
-        o = W.write_opinion(self.root, "p1", 4, "  nice cadence  ")
-        self.assertEqual((o["rating"], o["note"]), (4, "nice cadence"))
-        self.assertEqual(W.read_opinion(self.root / "p1")["rating"], 4)
-        self.assertFalse((self.root / "p1" / "opinion.json.tmp").exists())
-        W.write_opinion(self.root, "p1", 0, "")
-        self.assertEqual(W.read_opinion(self.root / "p1")["rating"], 0)
+    def ev(self, *events, session="s_test1"):
+        return self.log.validate({"session": session, "events": list(events)}, self.root, "pv1")
 
-    def test_missing_or_corrupt_opinion(self):
-        self.assertEqual(W.read_opinion(self.root / "p1"), {"rating": 0, "note": ""})
-        (self.root / "p1" / "opinion.json").write_text("{not json")
-        self.assertEqual(W.read_opinion(self.root / "p1")["rating"], 0)
-        (self.root / "p1" / "opinion.json").write_text('{"rating": "lots", "note": 5}')
-        self.assertEqual(W.read_opinion(self.root / "p1"), {"rating": 0, "note": "5", "updated": None})
+    def test_rating_and_note_fold(self):
+        self.assertEqual(self.log.opinions(), {})  # no log yet
+        self.log.append(self.ev({"type": "session.start", "device": "UA"},
+                                {"type": "rating.point", "piece": "p1", "value": 4},
+                                {"type": "note.set", "piece": "p1", "text": "  nice cadence  "}))
+        self.assertEqual(self.log.opinion("p1")["rating"], 4)
+        self.assertEqual(self.log.opinion("p1")["note"], "nice cadence")
+        self.log.append(self.ev({"type": "rating.point", "piece": "p1", "value": 2}))
+        self.assertEqual(self.log.opinion("p1")["rating"], 2)
+        self.log.append(self.ev({"type": "rating.clear", "piece": "p1"}))
+        self.assertEqual(self.log.opinion("p1")["rating"], 0)
+        self.assertEqual(self.log.opinion("p1")["note"], "nice cadence")
+        self.assertEqual(self.log.opinion("nope"), {"rating": 0, "note": "", "updated": None})
+
+    def test_events_are_append_only_and_carry_ref(self):
+        self.log.append(self.ev({"type": "session.start", "device": "UA"}))
+        self.log.append(self.ev({"type": "rating.point", "piece": "p1", "value": 5}))
+        lines = self.log.path.read_text().splitlines()
+        self.assertEqual(len(lines), 2)
+        start, rating = (json.loads(x) for x in lines)
+        self.assertEqual((start["type"], start["page"], start["session"]), ("session.start", "pv1", "s_test1"))
+        self.assertEqual((rating["level"], rating["dimension"], rating["scale"]), ("piece", "overall", "stars5"))
+        ref = rating["ref"]
+        self.assertEqual((ref["checkpoint"], ref["seed"], ref["step"]), ("best.pt", 42, 6000))
+        self.assertEqual(len(ref["midi_sha1"]), 40)
+        self.assertEqual(ref["title"], "p1")
+
+    def test_playback(self):
+        evs = self.ev({"type": "playback", "piece": "p1", "event": "seek", "at": 30.5, "from": 10, "take": "upright_kw"},
+                      {"type": "playback", "piece": "p1", "event": "skip", "at": 31, "duration": 92.5},
+                      {"type": "playback", "piece": "p1", "event": "pause", "at": 3})
+        self.assertEqual((evs[0]["from"], evs[0]["take"]), (10.0, "upright_kw"))
+        self.assertNotIn("ref", evs[0])     # seeks and pauses are frequent: no ref
+        self.assertEqual(evs[1]["duration"], 92.5)
+        self.assertIn("ref", evs[1])        # a skip is a judgement: keep what made the piece
+        self.log.append(evs)
+        self.assertEqual(self.log.opinion("p1")["rating"], 0)
 
     def test_rejects(self):
         (self.tmp / "x").mkdir()
         (self.tmp / "x" / "mix.wav").write_bytes(b"")
-        for rid in ("nope", "", "..", "../x", "p1/..", "/etc", "p1/../../x"):
-            with self.assertRaises(ValueError, msg=rid):
-                W.write_opinion(self.root, rid, 3, "")
-        self.assertFalse((self.tmp / "x" / "opinion.json").exists())
-        for rating in (6, -1, True, 2.5, "3", None):
-            with self.assertRaises(ValueError, msg=repr(rating)):
-                W.write_opinion(self.root, "p1", rating, "")
-        for note in (None, 3, ["a"]):
-            with self.assertRaises(ValueError):
-                W.write_opinion(self.root, "p1", 3, note)
-        self.assertFalse((self.root / "p1" / "opinion.json").exists())
+        bad_events = [
+            *({"type": "rating.point", "piece": pid, "value": 3} for pid in ("nope", "", "..", "../x", "p1/..", "/etc", None)),
+            *({"type": "rating.point", "piece": "p1", "value": v} for v in (6, 0, -1, True, 2.5, "3", None)),
+            {"type": "rating.point", "piece": "p1", "value": 3, "level": "bar"},
+            {"type": "rating.point", "piece": "p1", "value": 3, "level": "galaxy"},
+            {"type": "rating.point", "piece": "p1", "value": 3, "dimension": "vibes"},
+            *({"type": "note.set", "piece": "p1", "text": t} for t in (None, 3, ["a"])),
+            {"type": "playback", "piece": "p1", "event": "dance", "at": 1},
+            {"type": "playback", "piece": "p1", "event": "seek", "at": -1},
+            {"type": "playback", "piece": "p1", "event": "seek", "at": "1"},
+            {"type": "made.up", "piece": "p1"},
+            "not an object",
+        ]
+        for e in bad_events:
+            with self.assertRaises(ValueError, msg=repr(e)):
+                self.ev(e)
+        for body in ([1], {"session": "s_ok1", "events": []}, {"session": "bad id!", "events": [{"type": "session.start"}]},
+                     {"session": "s_ok1", "events": [{"type": "session.start"}] * 201}, {"events": [{"type": "session.start"}]}):
+            with self.assertRaises(ValueError, msg=repr(body)[:80]):
+                self.log.validate(body, self.root)
+        self.assertFalse(self.log.path.exists())
 
     def test_long_note_truncated(self):
-        o = W.write_opinion(self.root, "p1", 2, "a" * (W.NOTE_MAX + 500))
-        self.assertEqual(len(o["note"]), W.NOTE_MAX)
+        e, = self.ev({"type": "note.set", "piece": "p1", "text": "a" * (NOTE_MAX + 500)})
+        self.assertEqual(len(e["text"]), NOTE_MAX)
+
+    def test_torn_line_is_skipped(self):
+        self.log.append(self.ev({"type": "rating.point", "piece": "p1", "value": 3}))
+        with open(self.log.path, "a") as f:
+            f.write('{"type": "rating.point", "piece": "p1", "val')  # a write cut short
+        self.assertEqual(self.log.opinion("p1")["rating"], 3)
 
     def test_list_renders(self):
         fake_piece(self.root, "p2", order=2, batch=5)
@@ -116,18 +162,20 @@ class OpinionTest(unittest.TestCase):
         bad.mkdir()
         (bad / "mix.wav").write_bytes(tiny_wav())
         (bad / "meta.json").write_text("{broken")  # unreadable meta: skipped, not fatal
-        W.write_opinion(self.root, "p2", 5, "best so far")
-        rs = W.list_renders(self.root)
+        self.log.append(self.ev({"type": "rating.point", "piece": "p2", "value": 5},
+                                {"type": "note.set", "piece": "p2", "text": "best so far"}))
+        rs = W.list_renders(self.root, self.log)
         self.assertEqual([r["id"] for r in rs], ["p1", "p2"])
         by = {r["id"]: r for r in rs}
         self.assertEqual(by["p2"]["opinion"]["rating"], 5)
         self.assertEqual(by["p2"]["opinion"]["note"], "best so far")
-        self.assertEqual(by["p1"]["opinion"], {"rating": 0, "note": ""})
+        self.assertEqual(by["p1"]["opinion"], {"rating": 0, "note": "", "updated": None})
         self.assertEqual(by["p2"]["batch"]["label"], "Batch 5")
         self.assertIsNone(by["p1"]["key_check"])  # E major vs C# minor: relative keys
         self.assertEqual(by["p1"]["composer"], "chopin")
         self.assertTrue(by["p1"]["files"]["mix"].startswith("/files/p1/mix.wav?v="))
         self.assertEqual(W.list_renders(self.tmp / "missing"), [])
+        self.assertEqual(W.list_renders(self.root)[0]["opinion"]["rating"], 0)  # no log given
 
 
 class HttpTest(unittest.TestCase):
@@ -138,7 +186,8 @@ class HttpTest(unittest.TestCase):
         fake_piece(cls.root, "p1")
         fake_piece(cls.root, "p2", order=2,
                    stats={"best_key": "A major", "scale_consistency": 0.8})
-        handler = W.make_handler(cls.root)
+        cls.log = TasteLog(cls.tmp / "taste")
+        handler = W.make_handler(cls.root, cls.log)
         handler.log_message = lambda *a: None
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         cls.port = cls.httpd.server_address[1]
@@ -158,9 +207,9 @@ class HttpTest(unittest.TestCase):
         c.close()
         return r, data
 
-    def post(self, obj):
+    def post(self, obj, ctype="application/json"):
         raw = obj if isinstance(obj, bytes) else json.dumps(obj).encode()
-        return self.req("POST", "/api/opinion", raw, {"Content-Type": "application/json"})
+        return self.req("POST", "/api/events", raw, {"Content-Type": ctype})
 
     def test_page(self):
         r, body = self.req("GET", "/")
@@ -204,19 +253,36 @@ class HttpTest(unittest.TestCase):
         r, _ = self.req("GET", "/index.htm")
         self.assertEqual(r.status, 404)
 
-    def test_opinion_post(self):
-        r, body = self.post({"id": "p1", "rating": 3, "note": "ok"})
+    def test_events_post(self):
+        r, body = self.post({"session": "s_http1", "events": [
+            {"type": "session.start", "device": "test"},
+            {"type": "rating.point", "piece": "p1", "value": 3},
+            {"type": "note.set", "piece": "p1", "text": "ok"},
+            {"type": "playback", "piece": "p1", "event": "play", "at": 0}]})
         self.assertEqual(r.status, 200, body)
-        self.assertEqual(json.loads(body)["rating"], 3)
-        saved = json.loads((self.root / "p1" / "opinion.json").read_text())
-        self.assertEqual((saved["rating"], saved["note"]), (3, "ok"))
+        out = json.loads(body)
+        self.assertEqual(out["saved"], 4)
+        self.assertEqual((out["opinions"]["p1"]["rating"], out["opinions"]["p1"]["note"]), (3, "ok"))
+        self.assertFalse((self.root / "p1" / "opinion.json").exists())
         _, body = self.req("GET", "/api/renders")
         self.assertEqual({x["id"]: x for x in json.loads(body)}["p1"]["opinion"]["rating"], 3)
-        for bad in ({"id": "p1", "rating": 6}, {"id": "../x", "rating": 1}, {"id": "p1", "rating": True},
-                    {"id": "p1", "note": 4}, [1, 2], b"{nope"):
+        # sendBeacon posts text/plain
+        r, _ = self.post({"session": "s_http1", "events": [{"type": "rating.clear", "piece": "p1"}]}, "text/plain")
+        self.assertEqual(r.status, 200)
+        self.assertEqual(self.log.opinion("p1")["rating"], 0)
+        before = self.log.path.read_text()
+        for bad in ({"session": "s_http1", "events": [{"type": "rating.point", "piece": "p1", "value": 6}]},
+                    {"session": "s_http1", "events": [{"type": "rating.point", "piece": "../x", "value": 1}]},
+                    # one bad event refuses the whole batch
+                    {"session": "s_http1", "events": [{"type": "rating.point", "piece": "p1", "value": 2},
+                                                      {"type": "note.set", "piece": "p1", "text": 4}]},
+                    [1, 2], b"{nope"):
             r, body = self.post(bad)
             self.assertEqual(r.status, 400, bad)
             self.assertIn("error", json.loads(body))
+        self.assertEqual(self.log.path.read_text(), before)
+        r, _ = self.req("POST", "/api/opinion", b"{}")
+        self.assertEqual(r.status, 410)
         r, _ = self.req("POST", "/api/other", b"{}")
         self.assertEqual(r.status, 404)
 

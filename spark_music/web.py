@@ -6,24 +6,27 @@ Standard library only. Serves the page (spark_music/player/), the render files
 (with HTTP Range so audio can seek), the PWA files (manifest, service worker,
 icons) and a small JSON API:
 
-    GET  /api/renders          every render, newest first, with what made it
-    POST /api/opinion          {"id", "rating" 0-5, "note"} -> renders/<id>/opinion.json
+    GET  /api/renders          every render, newest first, with what made it and its opinion
+    POST /api/events           {"session", "events": [...]} -> appended to the taste log
 
 Pieces come from the trained piano model (tools/generate_pieces.py writes
-renders/<dir>/ with mix.wav, piece.mid, meta.json and sections.json). Ratings
-and notes live next to each piece in opinion.json, so they travel with it.
+renders/<dir>/ with mix.wav, piece.mid, meta.json and sections.json). Ratings,
+notes and playback go to the append-only taste event log (spark_music/taste.py,
+data/taste/events.jsonl; see docs/taste-data.md). A piece's current rating and
+note are folded from that log.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+from .taste import TasteLog
 
 MIME = {".wav": "audio/wav", ".mid": "audio/midi", ".json": "application/json",
         ".txt": "text/plain; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml",
@@ -34,10 +37,8 @@ ERA_WORDS = {"baroque": "Baroque", "classical": "Classical", "romantic": "Romant
 SHORT = {"fluid": "FluidR3 (old)", "upright_kw": "Kawai upright", "iowa_steinway": "Steinway B",
          "salamander": "Yamaha C5"}
 DEFAULT_TAKE = "upright_kw"  # the player opens on this piano when a piece has it
-NOTE_MAX = 4000
 
 PLAYER = Path(__file__).with_name("player")
-OPINION = "opinion.json"
 
 
 def versioned(d: Path, rel: str, name: str) -> str:
@@ -73,40 +74,6 @@ def key_check(written: str, stats: dict) -> dict | None:
     return {"written": written, "fits": best, "share": stats.get("scale_consistency")}
 
 
-# ------------------------------------------------------------------ opinions
-
-def read_opinion(d: Path) -> dict:
-    try:
-        o = json.loads((d / OPINION).read_text())
-    except (OSError, ValueError):
-        return {"rating": 0, "note": ""}
-    if not isinstance(o, dict):
-        return {"rating": 0, "note": ""}
-    # A hand-edited or damaged file shouldn't hide the piece from the list.
-    rating = o.get("rating")
-    rating = rating if isinstance(rating, int) and not isinstance(rating, bool) and 0 <= rating <= 5 else 0
-    note = o.get("note")
-    return {"rating": rating, "note": "" if note is None else str(note), "updated": o.get("updated")}
-
-
-def write_opinion(root: Path, rid: str, rating, note) -> dict:
-    """Save a rating (0 clears, 1-5 stars) and note for one render. Raises ValueError."""
-    root = root.resolve()
-    d = (root / str(rid)).resolve()
-    if d.parent != root or not (d / "mix.wav").is_file():
-        raise ValueError("no such piece")
-    if isinstance(rating, bool) or not isinstance(rating, int) or not 0 <= rating <= 5:
-        raise ValueError("rating must be a whole number from 0 to 5")
-    if not isinstance(note, str):
-        raise ValueError("note must be text")
-    note = note.strip()[:NOTE_MAX]
-    o = {"rating": rating, "note": note, "updated": time.strftime("%Y-%m-%dT%H:%M:%S")}
-    tmp = d / (OPINION + ".tmp")
-    tmp.write_text(json.dumps(o, indent=1) + "\n")
-    os.replace(tmp, d / OPINION)
-    return o
-
-
 # ------------------------------------------------------------------ pieces
 
 def batch_of(meta: dict) -> dict:
@@ -121,7 +88,7 @@ def batch_of(meta: dict) -> dict:
     return {"key": f"{model}|{b if b is not None else day}", "label": label, "model": model}
 
 
-def describe_render(d: Path, root: Path) -> dict | None:
+def describe_render(d: Path, root: Path, opinions: dict | None = None) -> dict | None:
     if not (d / "mix.wav").exists():
         return None
     meta = json.loads((d / "meta.json").read_text()) if (d / "meta.json").exists() else {}
@@ -156,7 +123,7 @@ def describe_render(d: Path, root: Path) -> dict | None:
                  + (f" · val loss {model['val_loss']:.3f}" if model.get("val_loss") else ""),
         "sampling": ", ".join(f"{k} {v}" for k, v in sampling.items()),
         "note": meta.get("note", ""),
-        "opinion": read_opinion(d),
+        "opinion": {"rating": 0, "note": "", "updated": None, **((opinions or {}).get(rel) or {})},
         "sections": sections,
         "takes": [{"bank": t["bank"], "label": t.get("label", t["bank"]),
                    "short": SHORT.get(t["bank"], t["bank"]),
@@ -170,13 +137,14 @@ def describe_render(d: Path, root: Path) -> dict | None:
     }
 
 
-def list_renders(root: Path) -> list[dict]:
+def list_renders(root: Path, taste: TasteLog | None = None) -> list[dict]:
     out = []
+    opinions = taste.opinions() if taste else {}
     if root.exists():
         for d in root.iterdir():
             if d.is_dir():
                 try:
-                    r = describe_render(d, root)
+                    r = describe_render(d, root, opinions)
                 except (OSError, ValueError, KeyError):
                     r = None
                 if r:
@@ -203,7 +171,7 @@ PAGE, PAGE_VERSION, STATIC = _load_player()
 
 # ------------------------------------------------------------------ http
 
-def make_handler(root: Path):
+def make_handler(root: Path, taste: TasteLog):
     root = root.resolve()
 
     class Handler(BaseHTTPRequestHandler):
@@ -239,7 +207,7 @@ def make_handler(root: Path):
             if path in ("/", "/index.html"):
                 # The piece list goes into the page itself, so the page works even where
                 # a browser or extension blocks its follow-up fetch to a tailnet address.
-                data = json.dumps(list_renders(root)).replace("</", "<\\/")
+                data = json.dumps(list_renders(root, taste)).replace("</", "<\\/")
                 extra = {}
                 if f"sm_page={PAGE_VERSION}" not in (self.headers.get("Cookie") or ""):
                     # First visit since the player changed: drop anything this browser
@@ -248,7 +216,7 @@ def make_handler(root: Path):
                              "Set-Cookie": f"sm_page={PAGE_VERSION}; Path=/; Max-Age=31536000; SameSite=Lax"}
                 self._send(200, PAGE.replace("/*INITIAL*/null", data).encode(), "text/html; charset=utf-8", extra)
             elif path == "/api/renders":
-                self._json(list_renders(root))
+                self._json(list_renders(root, taste))
             elif path.startswith("/files/"):
                 self._file(path[len("/files/"):], versioned="v=" in query)
             elif path == "/favicon.ico":
@@ -264,21 +232,24 @@ def make_handler(root: Path):
 
         def do_POST(self):
             path = self.path.partition("?")[0]
-            if path != "/api/opinion":
+            if path == "/api/opinion":
+                return self._json({"error": "ratings and notes now go to POST /api/events "
+                                            "(the taste event log); reload the player"}, 410)
+            if path != "/api/events":
                 return self._json({"error": "not found"}, 404)
             try:
                 n = int(self.headers.get("Content-Length") or 0)
-                if n > 64_000:
+                if n > 256_000:
                     raise ValueError("too large")
-                body = json.loads(self.rfile.read(n) or b"{}")
-                if not isinstance(body, dict):
-                    raise ValueError("expected an object")
-                o = write_opinion(root, body.get("id", ""), body.get("rating", 0), body.get("note", ""))
+                # sendBeacon posts text/plain, so the body is parsed whatever its type.
+                events = taste.validate(json.loads(self.rfile.read(n) or b"{}"), root, PAGE_VERSION)
+                taste.append(events)
             except ValueError as e:  # includes bad JSON
                 return self._json({"error": str(e)}, 400)
             except OSError as e:
                 return self._json({"error": f"could not save: {e}"}, 500)
-            self._json(o)
+            pieces = {e["piece"] for e in events if "piece" in e}
+            self._json({"saved": len(events), "opinions": {p: taste.opinion(p) for p in pieces}})
 
         def _file(self, rel: str, versioned: bool = False):
             from urllib.parse import unquote
@@ -307,8 +278,10 @@ def make_handler(root: Path):
     return Handler
 
 
-def serve(root: Path, host: str = "127.0.0.1", port: int = 8770) -> None:
+def serve(root: Path, host: str = "127.0.0.1", port: int = 8770, taste_dir: Path = Path("data/taste")) -> None:
     root.mkdir(parents=True, exist_ok=True)
-    httpd = ThreadingHTTPServer((host, port), make_handler(root))
-    print(f"spark-music player on http://{host}:{port}  (renders: {root.resolve()}, page {PAGE_VERSION})")
+    taste = TasteLog(taste_dir)
+    httpd = ThreadingHTTPServer((host, port), make_handler(root, taste))
+    print(f"spark-music player on http://{host}:{port}  (renders: {root.resolve()}, "
+          f"taste log: {taste.path.resolve()}, page {PAGE_VERSION})")
     httpd.serve_forever()

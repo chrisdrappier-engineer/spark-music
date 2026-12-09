@@ -169,33 +169,89 @@ let cur = null;           // id of the loaded piece
 let known = "";           // signature of what is drawn
 const openDetails = new Set(), editing = new Set();
 
-// ---------------------------------------------------------------- opinions
-const pending = new Map();  // id -> timer
+// ---------------------------------------------------------------- taste log
+// Every rating, note and playback event is appended to the server's taste log
+// (data/taste/events.jsonl). A piece's stars and note are folded from that log.
+const SESSION = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+let queue = [], started = false, flushing = null;
+const dirty = new Set();         // pieces with rating/note events not yet saved
+const noteTimers = new Map();    // id -> debounce timer for note.set
+function log(ev, urgent) {
+  if (!started) { started = true; queue.push({type: "session.start", device: navigator.userAgent, ct: new Date().toISOString()}); }
+  queue.push(Object.assign({ct: new Date().toISOString()}, ev));
+  if (urgent) flush();
+}
+function setSave(id, text) { const st = cardEl(id) && cardEl(id).querySelector(".save"); if (st) st.textContent = text; }
+function flush() {
+  if (flushing || !queue.length) return flushing;
+  const batch = queue.splice(0, 200);
+  const touched = [...new Set(batch.filter(e => e.type !== "playback" && e.piece).map(e => e.piece))];
+  touched.forEach(id => setSave(id, "saving…"));
+  flushing = fetch("/api/events", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({session: SESSION, events: batch})})
+    .then(async res => {
+      const out = await res.json().catch(() => ({}));
+      if (res.status === 400) {   // the server refused this batch for good: don't retry it
+        touched.forEach(id => { dirty.delete(id); setSave(id, "not saved: " + (out.error || "refused")); });
+        oops("the taste log refused an event: " + (out.error || res.status));
+        return;
+      }
+      if (!res.ok) throw new Error(out.error || res.status);
+      touched.forEach(id => {
+        if (!queue.some(e => e.piece === id && e.type !== "playback")) { dirty.delete(id); setSave(id, "saved"); }
+      });
+    })
+    .catch(e => { queue.unshift(...batch); touched.forEach(id => setSave(id, "not saved yet, will retry")); console.warn("taste log:", e); })
+    .finally(() => { flushing = null; });
+  return flushing;
+}
+setInterval(flush, 5000);
+function flushOnLeave() {
+  // Last chance when the page is hidden or closed: a beacon survives the page going away.
+  noteTimers.forEach((t, id) => { clearTimeout(t); sendNote(id); });
+  if (!queue.length || !navigator.sendBeacon) return;
+  if (navigator.sendBeacon("/api/events", JSON.stringify({session: SESSION, events: queue.slice(0, 200)}))) queue.splice(0, 200);
+}
+addEventListener("pagehide", flushOnLeave);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushOnLeave(); });
+
 function rate(id, n) {
   const r = byId.get(id); if (!r) return;
-  r.opinion.rating = r.opinion.rating === n ? 0 : n;
-  paintStars(id); saveOpinion(id, 0); if (id === cur) setMeta();
+  const v = r.opinion.rating === n ? 0 : n;
+  r.opinion.rating = v; dirty.add(id);
+  log(v ? {type: "rating.point", piece: id, level: "piece", dimension: "overall", value: v}
+        : {type: "rating.clear", piece: id, level: "piece", dimension: "overall"}, true);
+  paintStars(id); if (id === cur) setMeta();
 }
-function saveOpinion(id, delay) {
-  clearTimeout(pending.get(id));
-  pending.set(id, setTimeout(async () => {
-    pending.delete(id);
-    const r = byId.get(id); if (!r) return;
-    const st = document.querySelector(`.card[data-id="${CSS.escape(id)}"] .save`);
-    if (st) st.textContent = "saving…";
-    try {
-      const res = await fetch("/api/opinion", {method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({id, rating: r.opinion.rating, note: r.opinion.note})});
-      const out = await res.json();
-      if (!res.ok) throw new Error(out.error || res.status);
-      if (st) st.textContent = "saved";
-    } catch (e) { if (st) st.textContent = "not saved: " + e.message; else oops("could not save: " + e.message); }
-  }, delay));
+function sendNote(id) {
+  noteTimers.delete(id);
+  const r = byId.get(id); if (!r) return;
+  if (r.opinion.note === r.opinion.sentNote) return;
+  r.opinion.sentNote = r.opinion.note;
+  log({type: "note.set", piece: id, text: r.opinion.note}, true);
+}
+function noteChanged(id) {
+  dirty.add(id); setSave(id, "…");
+  clearTimeout(noteTimers.get(id));
+  noteTimers.set(id, setTimeout(() => sendNote(id), 800));
 }
 function paintStars(id) {
-  const el = document.querySelector(`.card[data-id="${CSS.escape(id)}"] .stars`); if (!el) return;
+  const el = cardEl(id) && cardEl(id).querySelector(".stars"); if (!el) return;
   const n = byId.get(id).opinion.rating;
   el.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i < n));
+}
+
+// Playback, logged against the piece the audio element holds.
+const at = () => Math.round((audio.currentTime || 0) * 1000) / 1000;
+const dur = () => isFinite(audio.duration) ? Math.round(audio.duration * 1000) / 1000 : undefined;
+function logPlay(event, extra) {
+  const piece = audio.dataset.piece; if (!piece) return;
+  log(Object.assign({type: "playback", piece, event, at: at(), take: audio.dataset.bank || undefined}, extra));
+}
+function seekTo(t) {
+  const from = at(); t = Math.max(0, Math.min(t, audio.duration || t));
+  audio.currentTime = t;
+  if (Math.abs(t - from) > 0.5) logPlay("seek", {from});
 }
 
 // ---------------------------------------------------------------- list
@@ -306,8 +362,11 @@ function draw() {
 function load(id, {play = true, at = 0} = {}) {
   const r = byId.get(id); if (!r) return;
   const t = takeFor(r);
+  // Leaving a piece before its end is a skip (an implicit negative, kept as an event).
+  if (cur && cur !== id && !audio.ended && audio.currentTime > 1) logPlay("skip", {duration: dur()});
   if (cur !== id || audio.dataset.bank !== t.bank || !audio.src) {
-    audio.src = t.url; audio.dataset.bank = t.bank;
+    if (cur === id && audio.dataset.bank !== t.bank) log({type: "playback", piece: id, event: "take", at: Math.round((audio.currentTime || 0) * 1000) / 1000, take: t.bank});
+    audio.src = t.url; audio.dataset.bank = t.bank; audio.dataset.piece = id;
     if (at) audio.addEventListener("loadedmetadata", () => { try { audio.currentTime = at; } catch (_) {} }, {once: true});
   }
   const prev = cur; cur = id;
@@ -324,7 +383,7 @@ function step(dir) {
   const list = visible.length ? visible : all;
   if (!list.length) return;
   const i = list.findIndex(r => r.id === cur);
-  if (dir < 0 && audio.currentTime > 3) { audio.currentTime = 0; return; }
+  if (dir < 0 && audio.currentTime > 3) { seekTo(0); return; }
   const j = i < 0 ? 0 : i + dir;
   if (j < 0 || j >= list.length) return;
   load(list[j].id);
@@ -375,9 +434,13 @@ function tick() {
 }
 let seeking = false;
 ["timeupdate", "play", "pause", "loadedmetadata", "durationchange"].forEach(ev => audio.addEventListener(ev, tick));
-audio.addEventListener("play", () => { if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; });
-audio.addEventListener("pause", () => { if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; });
+audio.addEventListener("play", () => { logPlay("play"); if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; });
+audio.addEventListener("pause", () => {
+  if (!audio.ended && audio.currentTime > 0.05) logPlay("pause", {duration: dur()});
+  if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+});
 audio.addEventListener("ended", () => {
+  logPlay("ended", {duration: dur()});
   const list = visible.length ? visible : all, i = list.findIndex(r => r.id === cur);
   if (prefs.auto && i >= 0 && i < list.length - 1) step(1); else tick();
 });
@@ -389,9 +452,9 @@ if ("mediaSession" in navigator) {
   set("pause", () => audio.pause());
   set("previoustrack", () => step(-1));
   set("nexttrack", () => step(1));
-  set("seekbackward", d => { audio.currentTime = Math.max(0, audio.currentTime - (d.seekOffset || 10)); });
-  set("seekforward", d => { audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + (d.seekOffset || 10)); });
-  set("seekto", d => { if (d.fastSeek && "fastSeek" in audio) audio.fastSeek(d.seekTime); else audio.currentTime = d.seekTime; });
+  set("seekbackward", d => seekTo(audio.currentTime - (d.seekOffset || 10)));
+  set("seekforward", d => seekTo(audio.currentTime + (d.seekOffset || 10)));
+  set("seekto", d => seekTo(d.seekTime));
 }
 
 // ---------------------------------------------------------------- events
@@ -400,7 +463,7 @@ $("#prev").onclick = () => step(-1);
 $("#next").onclick = () => step(1);
 $("#nt").onclick = () => { const el = cur && cardEl(cur); if (el) el.scrollIntoView({block: "center", behavior: "smooth"}); };
 $("#pos").addEventListener("input", () => { seeking = true; const d = audio.duration || 0; $("#tc").textContent = mmss($("#pos").value / 1000 * d); });
-$("#pos").addEventListener("change", () => { seeking = false; if (audio.duration) audio.currentTime = $("#pos").value / 1000 * audio.duration; });
+$("#pos").addEventListener("change", () => { seeking = false; if (audio.duration) seekTo($("#pos").value / 1000 * audio.duration); });
 $("#auto").onchange = () => { prefs.auto = $("#auto").checked; savePrefs(); };
 $("#piano").onchange = () => {
   prefs.piano = $("#piano").value; savePrefs();
@@ -425,7 +488,7 @@ $("#list").addEventListener("click", e => {
     const box = seg.getBoundingClientRect(), frac = (e.clientX - box.left) / box.width;
     // A click on a section jumps to its start; on the playing piece, jump to the exact spot.
     const at = id === cur && audio.duration ? frac * audio.duration : s ? +s.dataset.t : 0;
-    if (id === cur) { audio.currentTime = at; audio.play().catch(() => {}); } else load(id, {at});
+    if (id === cur) { seekTo(at); audio.play().catch(() => {}); } else load(id, {at});
     return;
   }
   const act = e.target.closest("[data-act]"), note = e.target.closest(".opnote");
@@ -436,8 +499,7 @@ $("#list").addEventListener("input", e => {
   if (e.target.tagName !== "TEXTAREA") return;
   const id = e.target.closest(".card").dataset.id;
   byId.get(id).opinion.note = e.target.value;
-  const st = e.target.closest(".card").querySelector(".save"); if (st) st.textContent = "…";
-  saveOpinion(id, 800);
+  noteChanged(id);
 });
 $("#list").addEventListener("focusout", e => {
   if (e.target.tagName !== "TEXTAREA") return;
@@ -452,14 +514,14 @@ $("#list").addEventListener("toggle", e => {
 function finishNote(id) {
   if (!editing.has(id)) return;
   editing.delete(id);
-  if (pending.has(id)) saveOpinion(id, 0);
+  if (noteTimers.has(id)) { clearTimeout(noteTimers.get(id)); sendNote(id); }
   redrawCard(id);
 }
 function redrawCard(id, focus) {
   const el = cardEl(id), r = byId.get(id); if (!el || !r) return;
   const tmp = document.createElement("div"); tmp.innerHTML = card(r);
   const fresh = tmp.firstElementChild; el.replaceWith(fresh);
-  const st = fresh.querySelector(".save"); if (st && !pending.has(id)) st.textContent = "";
+  const st = fresh.querySelector(".save"); if (st && !dirty.has(id)) st.textContent = "";
   if (focus) { const ta = fresh.querySelector("textarea"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
   tick();
 }
@@ -469,8 +531,8 @@ document.addEventListener("keydown", e => {
   if (e.key === " " && !/^(BUTTON|SUMMARY|A)$/.test(document.activeElement.tagName)) { e.preventDefault(); toggle(); }
   else if (e.key === "n") step(1);
   else if (e.key === "p") step(-1);
-  else if (e.key === "ArrowRight" && cur) audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10);
-  else if (e.key === "ArrowLeft" && cur) audio.currentTime = Math.max(0, audio.currentTime - 10);
+  else if (e.key === "ArrowRight" && cur) seekTo(audio.currentTime + 10);
+  else if (e.key === "ArrowLeft" && cur) seekTo(audio.currentTime - 10);
   else if (/^[0-5]$/.test(e.key) && cur) { const r = byId.get(cur); if (+e.key === 0) { if (r.opinion.rating) rate(cur, r.opinion.rating); } else if (r.opinion.rating !== +e.key) rate(cur, +e.key); }
 });
 
@@ -488,7 +550,8 @@ window.addEventListener("unhandledrejection", e => { const st = String(e.reason 
 
 function show(rs) {
   // Keep local edits that haven't reached the server yet.
-  for (const r of rs) { const old = byId.get(r.id); if (old && (pending.has(r.id) || editing.has(r.id))) r.opinion = old.opinion; }
+  for (const r of rs) { const old = byId.get(r.id); if (old && (dirty.has(r.id) || editing.has(r.id))) r.opinion = old.opinion;
+    else r.opinion.sentNote = r.opinion.note; }
   const sig = JSON.stringify(rs.map(r => [r.id, r.opinion.rating, r.opinion.note]));
   if (sig === known) return;
   if (editing.size && document.activeElement && document.activeElement.tagName === "TEXTAREA") return;  // next refresh

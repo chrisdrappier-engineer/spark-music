@@ -194,6 +194,26 @@ rebuilt.
 Lives under `data/taste/` (gitignored: it is personal, and it is
 regenerable from nothing else, so it needs its own backup).
 
+### What the player writes today
+
+The web player (2026-12-09) is the first writer. It covers only the
+simplest rows of this design:
+
+- `session.start`: one per page load, with the browser and page version.
+- `rating.point` / `rating.clear`: level `piece`, dimension `overall`,
+  `value` 1–5, `scale: "stars5"`.
+- `note.set`: the piece's whole note as it now reads. This is a free-text
+  stand-in until reasons and tags exist.
+- `playback`: `play`, `pause`, `seek` (with `from`), `skip` (left before the
+  end, with `duration`), `ended`, and `take` (piano changed), each with `at`
+  in audio seconds.
+
+Player pieces are renders, not tree nodes yet, so events name a `piece` (the
+render id) instead of a `node`. Each carries `ref` (title, checkpoint, step,
+seed, conditioning, sha1 of `piece.mid`) so it stays tied to reproducible
+music. The server stamps `t`, and the browser's own time is kept as `ct`.
+Validation and the fold live in `spark_music/taste.py`.
+
 ## Buildable now vs. later
 
 | | now | needs |

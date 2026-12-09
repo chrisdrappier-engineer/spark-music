@@ -184,12 +184,18 @@ One sticky bar at the bottom plays everything: play/pause, previous, next, a
 seek bar, the piano choice, and auto-advance through the filtered list.
 "Play these" starts at the top of the list.
 
-**Ratings and notes.** Click 1–5 stars (click the same star again to clear)
-and "Add a note" to write what you hear. Both are saved through
-`POST /api/opinion` to `renders/<piece>/opinion.json`
-(`{"rating": 0-5, "note": "...", "updated": "..."}`). The opinion lives in
-the piece's own folder, so it travels with the render dir when it's copied or
-archived, and training or sampling scripts can read it there.
+**Ratings, notes and listening go to the taste log.** Click 1–5 stars (click
+the same star again to clear) and "Add a note" to write what you hear. The
+player appends each change, plus play, pause, seek, skip, ended and piano
+changes, as an event to `data/taste/events.jsonl` through
+`POST /api/events`. The log is append-only. A piece's current stars and note
+are folded from it (latest wins), and nothing is written into `renders/`.
+Each event about a piece carries a `ref`: title, checkpoint, step, seed,
+conditioning and the sha1 of `piece.mid`. So a judgement still points at
+reproducible music after its render folder is trashed. The log is gitignored
+and personal, so back it up separately. Event shapes are described in
+`spark_music/taste.py`, and the design they follow is in
+[docs/taste-data.md](docs/taste-data.md). `serve --taste <dir>` moves the log.
 
 **Keyboard:** <kbd>space</kbd> play/pause, <kbd>n</kbd>/<kbd>p</kbd>
 next/previous, <kbd>←</kbd>/<kbd>→</kbd> 10 s back/forward, <kbd>1</kbd>–<kbd>5</kbd>
