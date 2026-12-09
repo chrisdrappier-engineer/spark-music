@@ -263,6 +263,21 @@ def nifc_candidates(cl) -> tuple[list[dict], Counter]:
                     items.append(("nifc-chopin", f"{zp}::{name}", z.read(name).decode("utf-8", "replace")))
     for p in sorted((NIFC / "polish-heritage-selected").rglob("*.krn")):
         items.append(("nifc-polish", str(p), p.read_text(encoding="utf-8", errors="replace")))
+    # The publisher's own MusicXML export of a Humdrum file (Codex's manifest links them by
+    # archive member). Used only when that Humdrum file passes every check below but the
+    # kern reader can't read it; the export itself carries only the copyright line.
+    xml_of = {}
+    man = NIFC / "polish-heritage-musicxml" / "manifest.jsonl"
+    if man.exists():
+        for line in open(man):
+            r = json.loads(line)
+            if "path" not in r:
+                continue  # an export that failed to download
+            member = r.get("archive_member", "")
+            rel = "/".join(member.split("/")[1:])
+            xp = NIFC / "polish-heritage-musicxml" / r["path"]
+            if rel and xp.exists() and ".." not in Path(r["path"]).parts:  # rows without a file are skipped above
+                xml_of[rel] = str(xp)
     for src, path, text in items:
         h = kern_headers(text)
         com = (h.get("COM") or [""])[0]
@@ -293,7 +308,9 @@ def nifc_candidates(cl) -> tuple[list[dict], Counter]:
         title = " / ".join(x for x in ((h.get("OTL") or [""])[0], (h.get("OPS") or [""])[0],
                                         (h.get("OMV") or [""])[0]) if x) or Path(path.split("::")[-1]).stem
         enc = "; ".join(h.get("ENC", [])[:2])
+        rel = str(Path(path).relative_to(NIFC / "polish-heritage-selected")) if src == "nifc-polish" else ""
         out.append({"source": src, "licence": LICENCE[src], "fmt": "kern", "path": path, "composer": name,
+                    "fallback_xml": xml_of.get(rel),
                     "qid": qid if status == "safe" else "", "died": died, "status": "safe",
                     "detail": f"CDT {died}; wikidata: {status} {wd_died}", "title": title,
                     "credit": (CHOPIN_CREDIT if src == "nifc-chopin" else POLISH_CREDIT)
@@ -340,7 +357,13 @@ def work(c):
                     text = z.read(member).decode("utf-8", "replace")
             else:
                 text = Path(c["path"]).read_text(encoding="utf-8", errors="replace")
-            s, kern_info = parse_kern(text)
+            try:
+                s, kern_info = parse_kern(text)
+            except ScoreError:
+                if not c.get("fallback_xml"):
+                    raise
+                s = parse_mxl(c["fallback_xml"])  # the publisher's MusicXML of the same file
+                c = dict(c, fmt="mxl", path=c["fallback_xml"], kern_path=c["path"])
         else:
             s = parse_mxl(c["path"])
     except ScoreError as e:
@@ -580,7 +603,8 @@ def main(out_dir, summary_json, *flags):
                "source": c["source"], "licence": c["licence"], "credit": c["credit"], "path": c["path"],
                "title": c["title"], "composer_string": c["composer"], "status": c["status"], "qid": c["qid"],
                "died": c["died"], "detail": c["detail"], "parts": e["parts"], "texture": e["tx"]}
-        for k in ("mxl", "metadata", "mutopia_piece", "maintainer", "header_copyright", "pickup", "composer_from"):
+        for k in ("mxl", "metadata", "mutopia_piece", "maintainer", "header_copyright", "pickup", "composer_from",
+                  "kern_path"):
             if k in c:
                 rec[k] = c[k]
         pieces.append(rec)
