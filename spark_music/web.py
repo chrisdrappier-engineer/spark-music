@@ -140,6 +140,14 @@ def make_handler(root: Path):
                     extra = {"Clear-Site-Data": '"cache"',
                              "Set-Cookie": f"sm_page={PAGE_VERSION}; Path=/; Max-Age=31536000; SameSite=Lax"}
                 self._send(200, PAGE.replace("/*INITIAL*/null", data).encode(), "text/html; charset=utf-8", extra)
+            elif path == "/manifest.webmanifest":
+                self._send(200, json.dumps(MANIFEST).encode(), "application/manifest+json",
+                           {"Cache-Control": "no-cache"})
+            elif path == "/sw.js":
+                self._send(200, SW.encode(), "text/javascript; charset=utf-8", {"Cache-Control": "no-cache"})
+            elif path in ("/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/favicon.ico"):
+                size = 512 if "512" in path else 192
+                self._send(200, icon_png(size), "image/png", {"Cache-Control": "public, max-age=86400"})
             elif path == "/api/renders":
                 self._json(list_renders(root))
             elif path.startswith("/files/"):
@@ -178,6 +186,56 @@ def make_handler(root: Path):
     return Handler
 
 
+# ------------------------------------------------------------------ PWA
+# The player installs as an app (manifest + icon + service worker). The
+# service worker never touches audio or the API: it only keeps the last page
+# it saw, so an installed player still opens when the Spark is unreachable.
+
+MANIFEST = {
+    "name": "spark-music", "short_name": "spark-music", "start_url": "/", "scope": "/",
+    "display": "standalone", "background_color": "#f7f6f3", "theme_color": "#3a5bd9",
+    "description": "Pieces written by the spark-music model",
+    "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+              {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
+}
+
+SW = r"""// spark-music service worker: offline fallback for the page only.
+const CACHE = "sm-shell-v1";
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", e => {
+  if (e.request.mode !== "navigate") return;  // audio, API, icons: straight to the network
+  e.respondWith(fetch(e.request).then(res => {
+    const copy = res.clone();
+    caches.open(CACHE).then(c => c.put("/", copy));
+    return res;
+  }).catch(() => caches.match("/")));
+});
+"""
+
+_ICONS: dict[int, bytes] = {}
+
+
+def icon_png(size: int) -> bytes:
+    """A beamed pair of eighth notes on the accent colour, full-bleed (maskable)."""
+    if size not in _ICONS:
+        import io
+        from PIL import Image, ImageDraw
+        k = size / 512
+        im = Image.new("RGB", (size, size), "#3a5bd9")
+        d = ImageDraw.Draw(im)
+        white = "#ffffff"
+        for cx, cy in ((190, 340), (330, 310)):  # note heads (tilted ellipses approximated)
+            d.ellipse([(cx - 48) * k, (cy - 34) * k, (cx + 48) * k, (cy + 34) * k], fill=white)
+        d.rectangle([228 * k, 150 * k, 242 * k, 340 * k], fill=white)   # stems
+        d.rectangle([368 * k, 120 * k, 382 * k, 310 * k], fill=white)
+        d.polygon([(228 * k, 150 * k), (382 * k, 120 * k), (382 * k, 165 * k), (228 * k, 195 * k)], fill=white)  # beam
+        buf = io.BytesIO()
+        im.save(buf, "PNG")
+        _ICONS[size] = buf.getvalue()
+    return _ICONS[size]
+
+
 def serve(root: Path, host: str = "127.0.0.1", port: int = 8770) -> None:
     root.mkdir(parents=True, exist_ok=True)
     httpd = ThreadingHTTPServer((host, port), make_handler(root))
@@ -192,6 +250,10 @@ PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>spark-music</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#3a5bd9">
 <style>
 :root { --bg:#f7f6f3; --card:#fff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e4e2dc; --accent:#3a5bd9;
   --baroque:#c9a86a; --classical:#8fb0d9; --romantic:#d98f8f; --modern:#9fc79a; --folk:#c2a3d6; --seg:#d9dde6; }
@@ -335,6 +397,7 @@ async function load() {
   } catch (e) { console.warn("piece list refresh failed:", e); return; }
   return show(rs);
 }
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(e => console.warn("service worker:", e));
 const INITIAL = /*INITIAL*/null;
 if (INITIAL) show(INITIAL); else load();
 setInterval(load, 15000);
