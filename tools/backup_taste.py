@@ -2,6 +2,7 @@
 
     .venv/bin/python tools/backup_taste.py [--src data/taste] [--dest ~/backups/spark-music-taste] [--keep 48]
     .venv/bin/python tools/backup_taste.py --check      # verify the newest backup, copy nothing
+    ... --remote spark-taste:spark-music-taste          # also upload to Google Drive (rclone)
 
 Run hourly by deploy/systemd/spark-music-taste-backup.timer. Standard library only.
 
@@ -16,6 +17,14 @@ Every run does the following:
     holds everything, so the older ones guard against a bad write.
 Extra destinations (another disk, a synced folder) can be added with
 --dest more than once.
+
+--remote uploads the newest snapshot with rclone, to <remote>/events.jsonl and
+to <remote>/daily/events-YYYYMMDD.jsonl, which is overwritten through the day.
+Each upload is verified against the file's MD5 on the remote. Nothing is
+uploaded when the remote copy already matches, and nothing on the remote is
+ever deleted. The rclone config is private (~/.config/spark-music/rclone.conf,
+mode 0600, outside any repo). On Drive the remote uses the drive.file scope,
+so it can only see files rclone created.
 """
 
 from __future__ import annotations
@@ -25,6 +34,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -126,12 +136,57 @@ def check_one(src: Path, dest: Path) -> tuple[bool, str]:
     return True, f"{dest}: {newest.name} ok, {meta['events']} events, written {age_h:.1f} h ago"
 
 
+def rclone(binary: str, config: Path, *args: str) -> str:
+    r = subprocess.run([binary, "--config", str(config), "--contimeout", "30s", "--timeout", "120s",
+                        "--retries", "3", *args], capture_output=True, text=True, timeout=600)
+    if r.returncode:
+        raise RuntimeError((r.stderr or r.stdout).strip().splitlines()[-1] if (r.stderr or r.stdout).strip()
+                           else f"rclone exited {r.returncode}")
+    return r.stdout
+
+
+def md5(path: Path) -> str:
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def remote_md5(binary: str, config: Path, target: str) -> str | None:
+    try:
+        out = rclone(binary, config, "md5sum", target).split()
+    except RuntimeError as e:
+        if "not found" in str(e):  # first upload: the file or its folder isn't there yet
+            return None
+        raise
+    return out[0] if out else None
+
+
+def upload_one(snap: Path, remote: str, binary: str, config: Path) -> tuple[bool, str]:
+    remote = remote.rstrip("/")
+    latest = f"{remote}/{NAME}"
+    daily = f"{remote}/daily/events-{time.strftime('%Y%m%d')}.jsonl"
+    want = md5(snap)
+    if remote_md5(binary, config, latest) == want:
+        return True, f"{remote}: unchanged"
+    for target in (latest, daily):
+        rclone(binary, config, "copyto", str(snap), target)
+        got = remote_md5(binary, config, target)
+        if got != want:
+            return False, f"{target}: uploaded copy's md5 {got} != {want}"
+    return True, f"{remote}: uploaded {snap.name} ({snap.stat().st_size} bytes), verified"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--src", default="data/taste", help="folder holding events.jsonl")
     ap.add_argument("--dest", action="append", help="backup folder (repeatable); default ~/backups/spark-music-taste")
     ap.add_argument("--keep", type=int, default=48, help="snapshots to keep per destination")
     ap.add_argument("--check", action="store_true", help="verify the newest backups; copy nothing")
+    ap.add_argument("--remote", action="append", default=[], help="rclone destination, e.g. spark-taste:spark-music-taste")
+    ap.add_argument("--rclone-config", default="~/.config/spark-music/rclone.conf")
+    ap.add_argument("--rclone", default=shutil.which("rclone") or str(Path("~/.local/bin/rclone").expanduser()))
     a = ap.parse_args(argv)
     src = Path(a.src).expanduser() / NAME
     dests = [Path(d).expanduser() for d in (a.dest or ["~/backups/spark-music-taste"])]
@@ -146,6 +201,20 @@ def main(argv=None) -> int:
             good, msg = False, f"{d}: {e}"
         ok &= good
         print(("" if good else "PROBLEM: ") + msg)
+    if a.remote and not a.check:
+        snaps = snapshots(dests[0])
+        config = Path(a.rclone_config).expanduser()
+        for r in a.remote:
+            try:
+                if not snaps:
+                    raise RuntimeError("no local snapshot to upload")
+                if not config.is_file():
+                    raise RuntimeError(f"no rclone config at {config}")
+                good, msg = upload_one(snaps[-1], r, a.rclone, config)
+            except (RuntimeError, OSError, subprocess.SubprocessError) as e:
+                good, msg = False, f"{r}: upload failed: {e}"
+            ok &= good
+            print(("" if good else "PROBLEM: ") + msg)
     return 0 if ok else 1
 
 

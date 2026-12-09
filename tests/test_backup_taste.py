@@ -95,5 +95,49 @@ class BackupTasteTest(unittest.TestCase):
         self.assertIn("1 unparseable", out)
 
 
+@unittest.skipUnless(shutil.which("rclone") or Path("~/.local/bin/rclone").expanduser().exists(), "rclone not installed")
+class RemoteTest(BackupTasteTest):
+    """--remote, against rclone's local backend (no network)."""
+
+    def setUp(self):
+        super().setUp()
+        self.conf = self.tmp / "rclone.conf"
+        self.conf.write_text("[fake]\ntype = local\n")
+        self.remote = f"fake:{self.tmp / 'drive' / 'spark-music-taste'}"
+        self.drive = self.tmp / "drive" / "spark-music-taste"
+
+    def up(self, stamp):
+        return self.run_tool("--remote", self.remote, "--rclone-config", str(self.conf), stamp=stamp)
+
+    def test_upload_verify_and_skip(self):
+        self.add(3)
+        with mock.patch.object(B.time, "strftime", return_value="20261209-010000"):
+            code, out = self.run_tool("--remote", self.remote, "--rclone-config", str(self.conf))
+        self.assertEqual(code, 0, out)
+        self.assertIn("verified", out)
+        self.assertEqual((self.drive / "events.jsonl").read_bytes(), self.log.read_bytes())
+        self.assertEqual((self.drive / "daily" / "events-20261209-010000.jsonl").read_bytes(), self.log.read_bytes())
+        code, out = self.run_tool("--remote", self.remote, "--rclone-config", str(self.conf))
+        self.assertEqual(code, 0, out)
+        self.assertIn("unchanged", out)
+        self.add()
+        code, out = self.run_tool("--remote", self.remote, "--rclone-config", str(self.conf))
+        self.assertIn("verified", out)
+        self.assertEqual((self.drive / "events.jsonl").read_bytes(), self.log.read_bytes())
+
+    def test_missing_config_fails_loudly_but_local_backup_still_made(self):
+        self.add()
+        code, out = self.run_tool("--remote", self.remote, "--rclone-config", str(self.tmp / "nope.conf"))
+        self.assertEqual(code, 1)
+        self.assertIn("no rclone config", out)
+        self.assertEqual(len(B.snapshots(self.dest)), 1)
+
+    def test_bad_remote_fails(self):
+        self.add()
+        code, out = self.run_tool("--remote", "nosuchremote:x", "--rclone-config", str(self.conf))
+        self.assertEqual(code, 1)
+        self.assertIn("upload failed", out)
+
+
 if __name__ == "__main__":
     unittest.main()
