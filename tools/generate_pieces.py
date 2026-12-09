@@ -70,7 +70,11 @@ def training_index(data: Path, v, lineups=()):
 
 GROUPS = {("violin", "viola", "cello"): "String quartet", ("piano", "voice"): "Voice and piano",
           ("piano", "soprano"): "Soprano and piano", ("soprano", "alto", "tenor", "bass"): "Choir",
-          ("flute", "oboe", "clarinet", "bassoon", "horn"): "Wind quintet"}
+          ("flute", "oboe", "clarinet", "bassoon", "horn"): "Wind quintet",
+          ("piano", "violin"): "Violin and piano", ("piano", "cello"): "Cello and piano",
+          ("harpsichord", "violin", "viola", "cello"): "Strings and harpsichord",
+          ("violin", "viola", "cello", "contrabass", "flute", "oboe", "clarinet", "bassoon", "horn", "trumpet",
+           "timpani"): "Classical orchestra"}
 
 
 def lineup_words(lineup: list[str]) -> str:
