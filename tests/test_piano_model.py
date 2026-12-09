@@ -85,6 +85,7 @@ class TestScore(unittest.TestCase):
 
     def test_era(self):
         self.assertEqual(era_of("safe", 1750), "baroque")   # Bach
+        self.assertEqual(era_of("safe", 1600), "renaissance")
         self.assertEqual(era_of("safe", 1791), "classical")
         self.assertEqual(era_of("safe", 1849), "romantic")
         self.assertEqual(era_of("safe", "1918"), "modern")

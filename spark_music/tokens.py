@@ -2,15 +2,19 @@
 
 A piece is
 
-    BOS ERA_x COMP_x  BAR TS_n/d KEY_k TEMPO_t  POS_p [DYN_d] PITCH_m DUR_l PITCH_m DUR_l ... BAR ... EOS
+    BOS ERA_x STYLE_x COMP_x  BAR TS_n/d KEY_k TEMPO_t  POS_p [DYN_d] PITCH_m DUR_l ... BAR ... EOS
 
 TS/KEY/TEMPO follow a BAR only when they change (and always in the first bar).
 Within a bar, notes are ordered by onset, then pitch from low to high. A
 training window that starts mid-piece is written
 
-    BOS ERA_x COMP_x CONT TS KEY TEMPO  BAR ...
+    BOS ERA_x STYLE_x COMP_x CONT TS KEY TEMPO  BAR ...
 
 so the model always sees the conditioning tags and the current metre/key.
+STYLE says what kind of writing the piece is: idiomatic keyboard music, a
+hymn/chorale/part-song in block chords, or an ensemble score folded onto the
+keyboard. Vocabularies saved before STYLE and the renaissance era existed
+(the first piano model) load without them and write no STYLE token.
 Positions and durations count GRID steps (1/12 quarter note). Transposing a
 piece shifts PITCH and KEY tokens only (see transpose()).
 """
@@ -22,7 +26,9 @@ import math
 
 from .score import DYNAMICS, GRID, Score
 
-ERAS = ["baroque", "classical", "romantic", "modern", "folk"]
+ERAS_V1 = ["baroque", "classical", "romantic", "modern", "folk"]
+ERAS = ERAS_V1 + ["renaissance"]
+STYLES = ["keyboard", "hymn", "ensemble"]
 TIME_SIGS = [(n, d) for d in (2, 4, 8) for n in range(1, 13)] + [(n, 16) for n in range(1, 25)]
 TEMPO_BINS = [round(40 * (208 / 40) ** (i / 15)) for i in range(16)]  # 40..208 bpm, log spaced
 MAX_POS = 12 * GRID  # 12 quarter notes
@@ -41,6 +47,8 @@ def era_of(status: str, died) -> str | None:
     # Death year as a proxy for style. The late-Baroque masters died 1750-1767
     # (Bach 1750, Scarlatti 1757, Handel 1759, Rameau 1764, Telemann 1767), so
     # the baroque cutoff is 1770 rather than 1750.
+    if d < 1630:
+        return "renaissance"
     if d < 1770:
         return "baroque"
     if d < 1820:
@@ -51,10 +59,12 @@ def era_of(status: str, died) -> str | None:
 
 
 class Vocab:
-    def __init__(self, composers: list[str]):
+    def __init__(self, composers: list[str], eras: list[str] = ERAS, styles: list[str] = STYLES):
         self.composers = list(composers)
+        self.eras, self.styles = list(eras), list(styles)
         toks = ["PAD", "BOS", "EOS", "CONT", "BAR"]
-        toks += [f"ERA_{e}" for e in ERAS]
+        toks += [f"ERA_{e}" for e in self.eras]
+        toks += [f"STYLE_{s}" for s in self.styles]
         toks += [f"TS_{n}/{d}" for n, d in TIME_SIGS]
         toks += [f"KEY_{k}" for k in range(24)]
         toks += [f"TEMPO_{t}" for t in TEMPO_BINS]
@@ -76,11 +86,11 @@ class Vocab:
         return self.stoi[tok]
 
     def to_json(self) -> dict:
-        return {"composers": self.composers, "itos": self.itos}
+        return {"composers": self.composers, "eras": self.eras, "styles": self.styles, "itos": self.itos}
 
     @classmethod
     def from_json(cls, d: dict) -> "Vocab":
-        v = cls(d["composers"])
+        v = cls(d["composers"], d.get("eras", ERAS_V1), d.get("styles", []))
         assert v.itos == d["itos"], "vocabulary changed since this model was trained"
         return v
 
@@ -103,9 +113,12 @@ class Vocab:
             return DURS[-1]
         return DURS[j] if DURS[j] - d < d - DURS[j - 1] else DURS[j - 1]
 
-    def prefix(self, era: str, composer: str | None) -> list[int]:
+    def prefix(self, era: str, composer: str | None, style: str | None = None) -> list[int]:
         comp = f"COMP_{composer}" if composer in self.composers else "COMP_other"
-        return [self["BOS"], self[f"ERA_{era}"], self[comp]]
+        if not self.styles:
+            return [self["BOS"], self[f"ERA_{era}"], self[comp]]
+        style = style if style in self.styles else self.styles[0]
+        return [self["BOS"], self[f"ERA_{era}"], self[f"STYLE_{style}"], self[comp]]
 
     # -------------------------------------------------------------- encode
 
@@ -114,8 +127,14 @@ class Vocab:
         out: list[int] = []
         bar_idx: list[int] = []
         by_bar: dict[int, list] = {}
+        longest: dict[tuple[int, int, int], int] = {}  # one note per (bar, onset, pitch): doublings merge
         for n in score.notes:
-            by_bar.setdefault(n.bar, []).append(("n", n.pos, n.pitch, n.dur))
+            k = (n.bar, n.pos, n.pitch)
+            longest[k] = max(longest.get(k, 0), n.dur)
+        for (bar, pos, pitch), dur in longest.items():
+            if not PITCH_LO <= pitch <= PITCH_HI:
+                continue  # off the keyboard (ensemble scores)
+            by_bar.setdefault(bar, []).append(("n", pos, pitch, dur))
         for b, p, lv in score.dynamics:
             by_bar.setdefault(b, []).append(("d", p, -1, lv))
         prev = None

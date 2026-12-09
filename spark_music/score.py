@@ -111,6 +111,7 @@ def parse_mxl(path: str, max_irregular: float = 0.05, min_bars: int = 4) -> Scor
         divisions = 1
         num, den, key = 4, 4, 0
         max_staff = 1
+        shift = 0  # <transpose>: written -> sounding pitch (clarinets, horns, ...)
         for mi, meas in enumerate(part.findall("measure")):
             if pi == 0 and meas.get("implicit") == "yes":
                 implicit[mi] = True
@@ -123,10 +124,15 @@ def parse_mxl(path: str, max_irregular: float = 0.05, min_bars: int = 4) -> Scor
                     d = el.find("divisions")
                     if d is not None:
                         divisions = max(1, _int(d, 1))
+                    tr = el.find("transpose")
+                    if tr is not None:
+                        shift = _int(tr.find("chromatic")) + 12 * _int(tr.find("octave-change"))
                     k = el.find("key")
                     if k is not None and k.find("fifths") is not None:
                         mode = (k.findtext("mode") or "major").strip().lower()
                         key = key_index(_int(k.find("fifths")), mode)
+                        if shift % 12:  # a transposing first part writes its key transposed too
+                            key = (key // 12) * 12 + (key % 12 + shift) % 12
                     t = el.find("time")
                     if t is not None and t.find("beats") is not None:
                         try:
@@ -156,7 +162,7 @@ def parse_mxl(path: str, max_irregular: float = 0.05, min_bars: int = 4) -> Scor
                         continue
                     alter = p.findtext("alter")
                     try:
-                        pitch = 12 * (int(p.findtext("octave")) + 1) + STEP[step]
+                        pitch = 12 * (int(p.findtext("octave")) + 1) + STEP[step] + shift
                         pitch += int(round(float(alter))) if alter else 0
                     except (TypeError, ValueError):
                         continue

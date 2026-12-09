@@ -37,7 +37,7 @@ from collections import Counter, defaultdict
 SAFE_DIED, PD_DIED = 1931, 1956
 TRAD = re.compile(
     r"\b(trad|traditional|traditionnel|tradicional|traditionell|traditioneel|tradizionale|"
-    r"anon|anonymous|anonyme|anonym|anonim|anonimo|anónimo|unattributed|unbekannt|unknown|"
+    r"anon|anonymous|anonyme|anonym|anonymus|anonim|anonimo|anónimo|unattributed|unbekannt|unknown|"
     r"folk ?song|folk tune|volkslied|volksweise|ľudová|ludova|ludowa|lidová|narodna|"
     r"canción popular|chanson populaire|melodia popolare)\b", re.I)
 PREFIX = re.compile(r"^(after|arr\.?|arranged by|music by|comp\.?|composed by|by|von|de|di)\s+", re.I)
@@ -77,11 +77,40 @@ def norm(s):
     return " ".join(s.split())
 
 
+# 19th-century abbreviated given names ("Chas. H. Gabriel", "Wm. B. Bradbury").
+ABBREV = {"chas": "charles", "wm": "william", "jas": "james", "jno": "john", "thos": "thomas", "geo": "george",
+          "saml": "samuel", "robt": "robert", "benj": "benjamin", "edw": "edward", "edwd": "edward",
+          "richd": "richard", "danl": "daniel", "fredk": "frederick", "hy": "henry", "alexr": "alexander",
+          "jos": "joseph", "chs": "charles", "w m": "william"}
+HONORIFICS = {"rev", "revd", "mrs", "mr", "miss", "dr", "prof", "sir", "sgt", "sg", "chief", "capt", "lieut", "col"}
+
+
+def given_ok(query, names):
+    """Do the query's given names fit this full name ("J. Lincoln" in
+    "Joseph Lincoln")? Initials match a name's first letter, words match whole,
+    in order, and the first given name must match the candidate's first."""
+    if not query or not names:
+        return False
+    def fits(q, g):
+        return g[0] == q if len(q) == 1 else g == q
+    if not fits(query[0], names[0]):
+        return False
+    j = 1
+    for q in query[1:]:
+        while j < len(names) and not fits(q, names[j]):
+            j += 1
+        if j == len(names):
+            return False
+        j += 1
+    return True
+
+
 class Composers:
     def __init__(self, people):
         self.full = defaultdict(set)
         self.initials = defaultdict(set)
         self.surname = defaultdict(set)
+        self.given = defaultdict(list)  # surname -> [(id, given-name tokens)]
         self.people = {p["id"]: p for p in people}
         for p in people:
             for name in p["names"]:
@@ -93,6 +122,7 @@ class Composers:
                 if len(toks) >= 2 and toks[-2] not in PARTICLES:
                     self.initials[" ".join(t[0] for t in toks[:-1]) + " " + toks[-1]].add(p["id"])
                     self.surname[toks[-1]].add(p["id"])
+                    self.given[toks[-1]].append((p["id"], toks[:-1]))
 
     def lookup(self, name):
         n = norm(name)
@@ -121,6 +151,15 @@ class Composers:
             key = " ".join(first) + " " + toks[-1]
             if key in self.initials:
                 return self.initials[key], "initials"
+        # Expanded abbreviations, honorifics dropped, then any composer whose
+        # full name the given names fit ("J. Lincoln Hall" = Joseph Lincoln Hall).
+        q = [ABBREV.get(t, t) for t in toks if t not in HONORIFICS]
+        if len(q) >= 2 and len(q[-1]) >= 3:
+            if " ".join(q) in self.full:
+                return self.full[" ".join(q)], "full (expanded)"
+            ids = {pid for pid, g in self.given.get(q[-1], []) if given_ok(q[:-1], g)}
+            if ids:
+                return ids, "given names fit"
         return set(), ""
 
     def died(self, pid):
@@ -219,8 +258,8 @@ def main(pdmx_csv, composers_json, out_csv, summary_json):
     top = defaultdict(Counter)
     with open(pdmx_csv) as f, open(out_csv, "w", newline="") as g:
         w = csv.writer(g)
-        w.writerow(["mxl", "status", "composer", "detail", "qid", "died", "piano", "keyboard", "genres", "n_tokens",
-                    "metadata", "title"])
+        w.writerow(["mxl", "status", "composer", "detail", "qid", "died", "piano", "keyboard", "parts", "genres",
+                    "n_tokens", "metadata", "title"])
         for r in csv.DictReader(f):
             if r["subset:no_license_conflict"] != "True" or r["subset:deduplicated"] != "True":
                 continue
@@ -236,8 +275,8 @@ def main(pdmx_csv, composers_json, out_csv, summary_json):
                 piano_counts[status] += 1
                 piano_tokens[status] += n
             top[status][name] += 1
-            w.writerow([r["mxl"], status, name, detail, qid, died, int(piano), int(keyboard), r["genres"], n,
-                        r["metadata"], r["title"][:120]])
+            w.writerow([r["mxl"], status, name, detail, qid, died, int(piano), int(keyboard), len(tracks), r["genres"],
+                        n, r["metadata"], r["title"][:120]])
     summary = {
         "rule": f"safe = composer died before {SAFE_DIED}; eu_only = died {SAFE_DIED}-{PD_DIED - 1}; "
                 "scores from PDMX no_license_conflict + deduplicated subsets",

@@ -5,7 +5,7 @@ Usage (from the repo root):
 
 Each training row is 2048 tokens packed from random windows of random pieces.
 A window starts at a bar line (a quarter of them at the very start of the
-piece), is prefixed with BOS ERA COMP (plus CONT and the current TS/KEY/TEMPO
+piece), is prefixed with BOS ERA [STYLE] COMP (plus CONT and the current TS/KEY/TEMPO
 when it starts mid-piece), and is transposed by a random -5..+6 semitones that
 keeps it on the piano. One composer tag in ten is replaced by COMP_other so
 that tag also works as "unspecified". The best checkpoint by validation loss
@@ -32,7 +32,8 @@ class Data:
         self.v = Vocab.from_json(json.loads((root / "vocab.json").read_text()))
         self.tokens = np.load(root / "tokens.npy")
         self.pieces = [p for p in map(json.loads, open(root / "pieces.jsonl")) if p["split"] == split]
-        w = np.array([p["length"] for p in self.pieces], dtype=float)
+        # Pieces are drawn in proportion to length x style weight (build_dataset.STYLE_WEIGHT).
+        w = np.array([p["length"] * p.get("weight", 1.0) for p in self.pieces], dtype=float)
         self.weights = w / w.sum()
         self.rng = np.random.default_rng(seed)
 
@@ -46,7 +47,7 @@ class Data:
             start_bar = 0 if rng.random() < 0.25 else int(rng.integers(len(p["bars"])))
         s = p["bars"][start_bar]
         comp = p["composer"] if rng.random() >= drop_comp else None
-        pre = v.prefix(p["era"], comp)
+        pre = v.prefix(p["era"], comp, p.get("style"))
         if s > 0:
             pre += [v["CONT"]] + v.state_at(body.tolist(), s)
             # The BAR token itself, then the rest of the body after its own state tokens.

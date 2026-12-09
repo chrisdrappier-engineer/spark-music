@@ -1,35 +1,39 @@
 {
  "rule": "safe = composer died before 1931; eu_only = died 1931-1955; scores from PDMX no_license_conflict + deduplicated subsets",
  "pieces": {
-  "unknown": 47423,
-  "no": 10731,
-  "eu_only": 2012,
-  "safe": 13683,
-  "trad": 3505
+  "unknown": 46460,
+  "no": 11037,
+  "eu_only": 2401,
+  "safe": 13919,
+  "trad": 3537
  },
  "pdmx_tokens": {
-  "unknown": 39519072,
-  "no": 19568520,
-  "eu_only": 1827328,
-  "safe": 19677697,
-  "trad": 1093450
+  "unknown": 38978552,
+  "no": 19739235,
+  "eu_only": 1974171,
+  "safe": 19860055,
+  "trad": 1134054
  },
  "piano_pieces": {
-  "unknown": 27102,
-  "no": 3909,
-  "eu_only": 1364,
-  "trad": 2833,
-  "safe": 6205
+  "unknown": 26388,
+  "no": 4140,
+  "eu_only": 1685,
+  "trad": 2836,
+  "safe": 6364
  },
  "piano_pdmx_tokens": {
-  "unknown": 10997728,
-  "no": 3991970,
-  "eu_only": 788991,
-  "trad": 602542,
-  "safe": 6084516
+  "unknown": 10745746,
+  "no": 4075364,
+  "eu_only": 904893,
+  "trad": 603923,
+  "safe": 6135821
  },
  "top_composers": {
   "eu_only": [
+   [
+    "Chas. H. Gabriel",
+    340
+   ],
    [
     "Adam Geibel",
     205
@@ -185,10 +189,6 @@
    [
     "Kurt Weill",
     6
-   ],
-   [
-    "Jehan ALAIN 1911-1940",
-    5
    ]
   ],
   "safe": [
@@ -322,7 +322,7 @@
    ],
    [
     "Felix Mendelssohn",
-    60
+    61
    ],
    [
     "Jan Tollius",
@@ -423,6 +423,10 @@
     18
    ],
    [
+    "Anonymus",
+    17
+   ],
+   [
     "Traditional Irish",
     16
    ],
@@ -433,6 +437,10 @@
    [
     "Traditional?",
     16
+   ],
+   [
+    "anonymus",
+    12
    ],
    [
     "Anonymous (Gregorian chant)",
@@ -505,14 +513,6 @@
    [
     "traditionnel",
     5
-   ],
-   [
-    "trad Shetland",
-    4
-   ],
-   [
-    "unknown",
-    4
    ]
   ]
  },
@@ -532,6 +532,10 @@
   [
    "Toby Fox",
    119
+  ],
+  [
+   "C. Harold Lowden",
+   114
   ],
   [
    "Koji Kondo",
@@ -576,6 +580,10 @@
   [
    "Traditional Irish",
    30
+  ],
+  [
+   "Florence W. Williams",
+   27
   ],
   [
    "Nobuo Uematsu",
@@ -667,14 +675,6 @@
   ],
   [
    "Lucky Chops",
-   15
-  ],
-  [
-   "Stevie Wonder",
-   15
-  ],
-  [
-   "Frank Sinatra",
    15
   ]
  ]

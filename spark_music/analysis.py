@@ -161,3 +161,68 @@ def distance(s: dict, ref: dict) -> float:
         if k in s and sd > 0:
             d += ((s[k] - mu) / sd) ** 2
     return math.sqrt(d)
+
+
+def label_modes(body, v) -> tuple[list[int], int]:
+    """Rewrite major KEY tokens as the relative minor where the music is minor.
+
+    MusicXML key signatures rarely state the mode, so most KEY tokens only
+    name the signature. Each stretch under one KEY token gets mode_of(); the
+    token becomes the relative minor's (KEY_12-23) when it says minor. Returns
+    the new body and how many tokens changed."""
+    body = [int(t) for t in body]
+    keys = [i for i, t in enumerate(body) if v.key0 <= t < v.key0 + 24]
+    changed = 0
+    for a, b in zip(keys, keys[1:] + [len(body)]):
+        k = body[a] - v.key0
+        if k >= 12:
+            continue  # the score already says minor
+        start = max((i for i in range(a, -1, -1) if v.itos[body[i]] == "BAR"), default=a)
+        if mode_of(bars_from_tokens(body[start:b], v), k) == "minor":
+            body[a] = v.key0 + 12 + (k + 9) % 12
+            changed += 1
+    return body, changed
+
+
+def texture_features(body, v) -> list[float]:
+    """What separates hymn/chorale block-chord writing from keyboard figuration:
+    onsets per bar, notes per onset, share of 3- and 4-note onsets, share of
+    long (>= quarter) and short (< eighth) notes, notes per bar, log length."""
+    ons: dict[tuple[int, int], int] = {}
+    durs: list[int] = []
+    bar, pos = -1, 0
+    for t in body:
+        s = v.itos[int(t)]
+        if s == "BAR":
+            bar += 1
+        elif s.startswith("POS_"):
+            pos = int(s[4:])
+        elif s.startswith("PITCH_"):
+            ons[(bar, pos)] = ons.get((bar, pos), 0) + 1
+        elif s.startswith("DUR_"):
+            durs.append(int(s[4:]))
+    nb = max(1, bar + 1)
+    c = np.array(list(ons.values()) or [0])
+    d = np.array(durs or [0])
+    return [len(ons) / nb, float(c.mean()), float((c >= 3).mean()), float((c >= 4).mean()),
+            float((d >= 12).mean()), float((d < 6).mean()), len(durs) / nb, math.log(nb)]
+
+
+class LogReg:
+    """A tiny standardised logistic regression (numpy, deterministic)."""
+
+    def fit(self, X, y, steps: int = 3000, lr: float = 0.1, l2: float = 1e-3):
+        X = np.asarray(X, dtype=float)
+        self.mu, self.sd = X.mean(0), X.std(0) + 1e-9
+        Z = np.c_[(X - self.mu) / self.sd, np.ones(len(X))]
+        y = np.asarray(y, dtype=float)
+        w = np.zeros(Z.shape[1])
+        for _ in range(steps):
+            p = 1 / (1 + np.exp(-Z @ w))
+            w -= lr * (Z.T @ (p - y) / len(y) + l2 * w)
+        self.w = w
+        return self
+
+    def prob(self, X):
+        X = np.asarray(X, dtype=float)
+        return 1 / (1 + np.exp(-np.c_[(X - self.mu) / self.sd, np.ones(len(X))] @ self.w))

@@ -124,12 +124,13 @@ class Grammar:
 def generate(model: MusicLM, v: Vocab, era: str, composer: str | None, seconds: float = 90,
              temperature: float = 0.95, top_p: float = 0.95, seed: int = 0, device: str = "cuda",
              min_fraction: float = 0.6, max_fraction: float = 1.4, log=None,
-             loop_guard: bool = True, max_retries: int = 6, info: dict | None = None) -> list[int]:
+             loop_guard: bool = True, max_retries: int = 6, info: dict | None = None,
+             style: str = "keyboard") -> list[int]:
     """Body tokens (BAR ... ), ending on a bar line. Prefix tokens are not included.
     info, if given, receives counts of bars the loop guard rejected."""
     g = torch.Generator(device=device).manual_seed(seed)
     gram = Grammar(v, device)
-    prefix = v.prefix(era, composer)
+    prefix = v.prefix(era, composer, style)
     ctx = model.c.ctx
     body: list[int] = []
     bar_starts: list[int] = []

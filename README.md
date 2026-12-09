@@ -21,19 +21,49 @@ This is a standalone project. It is not part of spark-voice or the Assistant.
    dates, and `tools/filter_pdmx.py` keeps a score only if its composer died
    before 1931 (`safe`) or it is a traditional tune (`trad`), after dropping
    modern-genre scores, media/franchise/jazz titles, scores naming an arranger
-   who isn't out of copyright, and lyricist-only credits. Counts:
+   who isn't out of copyright, and lyricist-only credits. Names are matched in
+   full, by initials ("J. S. Bach"), with 19th-century abbreviations expanded
+   ("Chas.", "Wm.", "Rev." dropped) and by partial given names ("J. Lincoln
+   Hall" = Joseph Lincoln Hall); every person a name could mean must be out of
+   copyright. Scores with no composer stay out: few have two-hand texture, and
+   those include film, game and musical arrangements. Counts:
    `data/pdmx_selection_summary.json`.
-2. **Dataset**: `tools/build_dataset.py` keeps keyboard scores (piano, or up
-   to two harpsichord/organ/piano parts) with real two-hand texture, reads them
-   (`spark_music/score.py`, a fast MusicXML reader on a 1/12-quarter grid), and
-   writes REMI-style tokens (`spark_music/tokens.py`): `BAR`, time signature,
-   key, tempo, `POS` (onset in the bar), dynamics, `PITCH`, `DUR`. Each piece
-   is prefixed with an era tag (from the composer's death year: baroque
-   before 1770, classical to 1820, romantic to 1900, early modern to 1930,
-   folk for trad) and a composer tag for composers with 15+ pieces. A
+2. **Dataset**: `tools/build_dataset.py` takes keyboard scores (piano, or up
+   to two harpsichord/organ/piano parts) and, from `safe` composers only,
+   ensemble scores of 2-6 parts (quartets, choirs, songs, trios) folded onto
+   the keyboard. It keeps those with real two-hand texture, reads them
+   (`spark_music/score.py`, a fast MusicXML reader on a 1/12-quarter grid that
+   sounds transposing instruments at concert pitch), and writes REMI-style
+   tokens (`spark_music/tokens.py`): `BAR`, time signature, key, tempo, `POS`
+   (onset in the bar), dynamics, `PITCH`, `DUR`. Each piece is prefixed with
+   - an era tag from the composer's death year: renaissance before 1630,
+     baroque before 1770, classical to 1820, romantic to 1900, early modern to
+     1930, folk for trad;
+   - a style tag: `keyboard` (idiomatic piano writing), `hymn` (hymns,
+     chorales, part-songs in block chords: a texture classifier fitted on 19
+     known hymn writers vs. 7 piano composers, 97% accurate) or `ensemble`;
+   - a composer tag for composers with 15+ pieces.
+
+   KEY tokens say major or minor (`analysis.label_modes`: the score's key
+   signature rarely does). Training samples pieces by length x style weight
+   (keyboard 1, ensemble 0.5, hymn 0.35), so hymns, a quarter of the first
+   model's data, are now 6% of what it sees. A copyright melody check
+   compares the top line of every weakly attributed piece (`trad`, or a name
+   matched only by abbreviation/partial given names) with every score by a
+   composer who is or may be in copyright; an 8-bar match drops it. A
    provenance manifest (PDMX path and id, composer string, status, Wikidata
-   id) goes to `data/raw/dataset/pieces.jsonl`; counts go to
-   `data/dataset_summary.json`.
+   id, style) goes to `data/raw/dataset_v2/pieces.jsonl`; counts go to
+   `data/dataset_v2_summary.json` (the first model's set:
+   `data/dataset_summary.json`).
+
+   | | first model | v2 |
+   |---|---|---|
+   | pieces | 4,838 | 9,858 |
+   | tokens | 8.2M | 16.9M |
+   | classical era | 0.43M | 1.09M |
+   | idiomatic keyboard / hymn / ensemble tokens | 6.1M / 2.0M / 0 | 6.2M / 2.0M / 8.7M |
+   | pieces labelled minor | (not labelled) | 1,373 |
+
 3. **Model**: `spark_music/model.py`, a decoder-only transformer (RoPE,
    SwiGLU, 2048-token context), trained by `tools/train.py` on random
    bar-aligned windows with random transposition (-5..+6 semitones) and
@@ -63,7 +93,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -I tools/fetch_composers.py data/raw/wikidata/composers.json
 .venv/bin/python -I tools/filter_pdmx.py data/raw/pdmx/PDMX.csv data/raw/wikidata/composers.json \
     data/raw/pdmx/selected.csv data/pdmx_selection_summary.json
-.venv/bin/python -I tools/build_dataset.py data/raw/pdmx/selected.csv data/raw/dataset data/dataset_summary.json
+.venv/bin/python -I tools/build_dataset.py data/raw/pdmx/selected.csv data/raw/dataset_v2 data/dataset_v2_summary.json
 
 # train (about 7 GB of GPU memory for the 25M model; leaves the Assistant running)
 .venv/bin/python -I tools/train.py data/raw/dataset data/raw/models/piano-25m --minutes 150

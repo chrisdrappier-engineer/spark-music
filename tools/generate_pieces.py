@@ -92,6 +92,7 @@ def main():
                     help="one seed per plan entry: write exactly that draft (no candidate search)")
     ap.add_argument("--no-loop-guard", action="store_true", help="sample without the bar-repetition guard")
     ap.add_argument("--note", default="", help="shown on each piece in the player")
+    ap.add_argument("--style", default="keyboard", help="STYLE tag for models that have one: keyboard, hymn, ensemble")
     ap.add_argument("--banks", nargs="*", default=["upright_kw"],
                     help="sample pianos to render besides the FluidR3 mix.wav (default: the Kawai upright)")
     a = ap.parse_args()
@@ -122,7 +123,7 @@ def main():
             guard_info: dict = {}
             body = generate(model, v, era, comp, seconds=float(secs), temperature=a.temperature,
                             top_p=a.top_p, seed=seed, min_fraction=a.min_fraction,
-                            loop_guard=not a.no_loop_guard, info=guard_info)
+                            loop_guard=not a.no_loop_guard, info=guard_info, style=a.style)
             bars = bars_from_tokens(body, v)
             s = stats(bars)
             mine8, mine4 = bar_grams(bars, 8), bar_grams(bars, 4)
@@ -180,7 +181,8 @@ def main():
             "bars": nb,
             "summary": f"{key_name} · {ts} · written tempo ♩={tempo:.0f} · {len(piece['notes'])} notes · "
                        f"best-fit scale {rec['stats']['best_key']} ({rec['stats']['scale_consistency']:.0%} of notes)",
-            "conditioning": {"era": era, "composer": comp, "composer_label": comp_words},
+            "conditioning": {"era": era, "composer": comp, "composer_label": comp_words,
+                             "style": a.style if v.styles else None},
             "model": {"name": a.model_name, "checkpoint": str(a.ckpt), "step": ck["step"],
                       "val_loss": round(ck["val_loss"], 4), "params_m": round(model.n_params() / 1e6, 1)},
             "sampling": {"temperature": a.temperature, "top_p": a.top_p, "seed": rec["seed"],
