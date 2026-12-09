@@ -88,6 +88,19 @@ minor, Brandenburg Concertos 3 and 4), Beethoven (the nine symphonies), Brahms
 "OpenScore Orchestra (CC0), transcribed by the OpenScore and MuseScore
 community".
 
+## Versilian Community Sample Library (CC0) — rendering samples
+
+https://github.com/sgossner/VCSL, pinned commit
+b6e6ac82d22248edee98a0bde185eb9ef6d439ad. README: "This collection is under a
+Creative Commons 0 license. Essentially it's Public Domain- you can do
+whatever you want with these sounds (even make commercial software), no
+royalties, no credit, no special terms." Downloaded on 2026-12-09 by the
+Codex research session to
+`/home/cdrappier/spark-music-source-research/large-downloads/vcsl/` and read
+in place by `spark_music/ensemble.py`: the Flemish harpsichord, the
+Renaissance organ (8' stop) and the Baroque alto recorder. Credit (optional):
+Versilian Studios.
+
 ## The Fryderyk Chopin Institute (NIFC), CC BY 4.0 — dataset v3.1 (built, not yet trained on)
 
 Downloaded on 2026-12-09 by the parallel Codex research session to

@@ -12,10 +12,13 @@ Not in VSCO, or left out, and what plays instead (`SUBSTITUTE`):
         violin above middle C, viola around it, cello below. No clean sung
         samples exist in the set; a GM "choir aahs" patch would be presented
         as a real choir, which it is not.
-  harpsichord, organ   the Kawai upright without pedal. VSCO's organ comes with
-        its own note ("Bearer is granted right to redistribute") instead of a
-        plain CC0 grant, so it is not used.
-  guitar, lute, other  harp.   recorder  flute.   saxophone  clarinet.
+  harpsichord, organ, recorder   from the Versilian Community Sample Library
+        (VCSL, CC0): Flemish harpsichord, Renaissance organ (8' stop), Baroque
+        alto recorder; when VCSL is not on disk, the Kawai upright without
+        pedal (harpsichord, organ) and the flute (recorder). VSCO's own organ
+        comes with a narrower note ("Bearer is granted right to redistribute")
+        instead of a plain CC0 grant, so it is not used.
+  guitar, lute, other  harp.   saxophone  clarinet.
   strings (an unnamed section)  violin/viola/cello by register.
 
 Small groups (up to five instruments) use the solo violin; larger ones the
@@ -41,6 +44,9 @@ from . import sampler
 from .sampler import NOTE_PC, Bank, Layer, Zone, _read, _trim_onset, _voice
 
 VSCO = sampler.SAMPLES / "vsco2" / "src"
+# Versilian Community Sample Library (CC0: "no royalties, no credit, no special terms"),
+# downloaded by the Codex research session and read in place.
+VCSL = Path("/home/cdrappier/spark-music-source-research/large-downloads/vcsl/src")
 CREDIT = ("Orchestral samples: VS Chamber Orchestra 2 Community Edition by Versilian Studios "
           "(Sam Gossner) and Ivy Audio (Simon Dalzell), CC0 1.0, vis.versilstudios.net/vsco-community.html")
 
@@ -61,11 +67,18 @@ SPEC = {
     "tuba": ("Brass/Tuba/sus", (26, 67), "wind"),
     "harp": ("Strings/Harp", (23, 104), "plucked"),
     "timpani": ("Percussion/Timpani", None, "drum"),
+    # From VCSL (root below): a Flemish harpsichord, a Renaissance organ's 8' stop,
+    # a Baroque alto recorder.
+    "harpsichord": ("Chordophones/Zithers/Harpsichord, Flemish/Sustains/Low", (29, 89), "keyplucked"),
+    "organ": ("Aerophones/Edge-blown Aerophones/Renaissance Organ/8'", (24, 96), "wind"),
+    "recorder": ("Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain", (65, 98), "wind"),
 }
+ROOT_OF = {"harpsichord": VCSL, "organ": VCSL, "recorder": VCSL}
 SUBSTITUTE = {
-    "harpsichord": "piano", "organ": "piano", "guitar": "harp", "lute": "harp", "other": "harp",
-    "recorder": "flute", "saxophone": "clarinet",
+    "guitar": "harp", "lute": "harp", "other": "harp", "saxophone": "clarinet",
 }
+# Used when the VCSL folder is not on disk.
+FALLBACK = {"harpsichord": "piano", "organ": "piano", "recorder": "flute"}
 BY_REGISTER = {"soprano", "alto", "tenor", "bass", "voice", "strings"}
 # Seating: pan -1 (left) .. 1 (right), and a balance gain.
 PAN = {"violin": -0.45, "violin_solo": -0.4, "viola": 0.15, "cello": 0.35, "contrabass": 0.5,
@@ -74,7 +87,7 @@ PAN = {"violin": -0.45, "violin_solo": -0.4, "viola": 0.15, "cello": 0.35, "cont
 GAIN = {"violin": 1.0, "violin_solo": 1.0, "viola": 0.9, "cello": 0.95, "contrabass": 0.8, "flute": 0.75,
         "oboe": 0.7, "clarinet": 0.75, "bassoon": 0.75, "horn": 0.7, "trumpet": 0.6, "trombone": 0.6,
         "tuba": 0.6, "harp": 0.8, "timpani": 0.55, "piano": 1.0}
-RELEASE = {"bowed": 0.18, "wind": 0.10, "plucked": 1.2, "drum": 1.0}
+RELEASE = {"bowed": 0.18, "wind": 0.10, "plucked": 1.2, "drum": 1.0, "keyplucked": 0.12}
 DB_RANGE = 24.0
 NOTE = re.compile(r"(?:^|_)([A-G])(#?)(-?\d)(?=[_.])")
 LAYER = re.compile(r"_(v\d|ppp|pp|p|mp|mf|f|ff|fff)(?=[_.])", re.I)
@@ -93,8 +106,9 @@ def _layer_rank(tag: str) -> int:
     return int(tag[1:]) if tag.startswith("v") else DYN_ORDER.index(tag)
 
 
-def load_vsco(cls: str, sr: int, root: Path = VSCO) -> Bank:
+def load_vsco(cls: str, sr: int, root: Path | None = None) -> Bank:
     folder, rng, kind = SPEC[cls]
+    root = root or ROOT_OF.get(cls, VSCO)
     files = sorted(p for p in (root / folder).glob("*.wav"))
     if cls == "timpani":
         return _load_timpani(files, sr)
@@ -191,6 +205,8 @@ def bank_for(cls: str, sr: int) -> Bank:
 def voice_for(inst: str, pitches: list[int], lineup_size: int) -> str:
     """Which sampled instrument plays a part of class `inst`."""
     inst = SUBSTITUTE.get(inst, inst)
+    if inst in FALLBACK and not (ROOT_OF[inst] / SPEC[inst][0]).is_dir():
+        inst = FALLBACK[inst]
     if inst in BY_REGISTER:
         med = float(np.median(pitches)) if pitches else 60.0
         inst = "violin" if med >= 62 else "viola" if med >= 50 else "cello"
@@ -206,7 +222,8 @@ def play_part(b: Bank, notes: list[dict], kind: str) -> np.ndarray:
     total = max((n["t"] + n["dur"] + rel * 5 for n in notes), default=1.0) + 0.1
     out = np.zeros((int(total * sr) + 1, 2), dtype=np.float32)
     for n in notes:
-        held = n["dur"] if kind in ("bowed", "wind") else min(n["dur"], 0.05)
+        # Harpsichord strings ring until the key is let go; harp and drums ring on.
+        held = n["dur"] if kind in ("bowed", "wind", "keyplucked") else min(n["dur"], 0.05)
         m = int((held + rel * 5) * sr)
         s = int(n["t"] * sr)
         if m <= 0:

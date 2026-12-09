@@ -73,7 +73,8 @@ class EnsembleTest(unittest.TestCase):
         self.assertEqual(E.voice_for("voice", [72, 74, 76], 8), "violin")
         self.assertEqual(E.voice_for("tenor", [55, 57], 4), "viola")
         self.assertEqual(E.voice_for("bass", [43, 45], 4), "cello")
-        self.assertEqual(E.voice_for("organ", [60], 2), "piano")
+        self.assertIn(E.voice_for("organ", [60], 2), ("organ", "piano"))  # VCSL organ if on disk
+        self.assertIn(E.voice_for("harpsichord", [60], 2), ("harpsichord", "piano"))
         self.assertEqual(E.voice_for("guitar", [60], 2), "harp")
         self.assertEqual(E.voice_for("saxophone", [60], 2), "clarinet")
         for v in ("violin", "viola", "cello", "flute", "oboe", "horn", "timpani", "harp"):
