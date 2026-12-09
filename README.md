@@ -1,8 +1,9 @@
 # spark-music
 
-Solo piano music written by a small transformer trained only on public-domain
-scores, for the DGX Spark. The goal is to grow it to chamber music, then
-orchestral pieces.
+Piano, chamber and orchestral music written by a small transformer trained
+only on public-domain scores, for the DGX Spark. From dataset v3 on, every
+note carries its instrument, so the model writes for a requested lineup
+(solo piano, string quartet, voice and piano, a classical orchestra...).
 
 The one hard rule is clean IP: the user may release what this makes, so the
 training data must be clean end to end. The model trains only on scores whose
@@ -64,6 +65,21 @@ This is a standalone project. It is not part of spark-voice or the Assistant.
    | idiomatic keyboard / hymn / ensemble tokens | 6.1M / 2.0M / 0 | 6.2M / 2.0M / 8.7M |
    | pieces labelled minor | (not labelled) | 1,373 |
 
+   **Dataset v3** (`tools/build_dataset_v3.py`, counts in
+   `data/dataset_v3_summary.json`, provenance per piece in
+   `data/raw/dataset_v3/pieces.jsonl` with `source`, `licence` and credit):
+   12,561 pieces, 40.4M tokens from PDMX, OpenScore Lieder, String Quartets
+   and Orchestra (CC0), and Mutopia (public domain and CC BY; MIDI read by
+   `spark_music/midi.py`, bar lines from the LilyPond sources via
+   `tools/scan_mutopia.py`). Ensembles keep their real instruments: each
+   part gets one of ~28 classes (`spark_music/instruments.py`), the piece's
+   lineup goes into the prefix (`INST_violin INST_viola INST_cello`) and an
+   `INST` token names the instrument whenever it changes (and at the start of
+   every bar). Pieces are de-duplicated across sources by 8-bar melody
+   passages. **v3.1** (`--with-nifc`, `data/dataset_v3_1_summary.json`) adds the
+   Chopin Institute's CC BY 4.0 Humdrum collections (`spark_music/kern.py`):
+   13,268 pieces, 44.7M tokens.
+
 3. **Model**: `spark_music/model.py`, a decoder-only transformer (RoPE,
    SwiGLU, 2048-token context), trained by `tools/train.py` on random
    bar-aligned windows with random transposition (-5..+6 semitones) and
@@ -75,7 +91,13 @@ This is a standalone project. It is not part of spark-voice or the Assistant.
    (transposition-invariant) with a training piece, keeps the one whose
    statistics sit closest to the training set's (`spark_music/analysis.py`),
    and renders it.
-5. **Rendering**: `spark_music/piano.py` plays the notes on the FluidR3_GM
+5. **Rendering**: anything other than solo piano is played by
+   `spark_music/ensemble.py` on sampled instruments: VSCO 2 Community Edition
+   (CC0) strings, woodwinds, brass, harp and timpani, VCSL (CC0)
+   harpsichord, organ and recorder, piano parts on the Kawai upright. Voices
+   are played by strings (violin, viola or cello by register): no clean
+   sung samples exist. Solo piano:
+   `spark_music/piano.py` plays the notes on the FluidR3_GM
    piano through Csound with a little performance: phrase-end rubato, a final
    ritardando, velocities from dynamics, a simple bass pedal and gentle
    reverb. Each piece gets `renders/<dir>/` with `mix.wav`, `piece.mid`,
@@ -97,6 +119,14 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 # train (about 7 GB of GPU memory for the 25M model; leaves the Assistant running)
 .venv/bin/python -I tools/train.py data/raw/dataset data/raw/models/piano-25m --minutes 150
+
+# dataset v3 (after fetching Mutopia: tools/fetch_mutopia.py, tools/scan_mutopia.py; see data/ATTRIBUTION.md)
+.venv/bin/python -I tools/build_dataset_v3.py data/raw/dataset_v3 data/dataset_v3_summary.json [--with-nifc]
+# compare checkpoints without listening: repetition, scale consistency, memorisation
+.venv/bin/python -I tools/check_model.py data/raw/dataset_v3 out.json ckpt1.pt ckpt2.pt
+# multi-instrument pieces: era:composer:seconds:mode:lineup:style
+.venv/bin/python -I tools/generate_pieces.py data/raw/models/v3-25m/best.pt data/raw/dataset_v3 renders \
+    --plan "classical:Joseph_Haydn:90::violin,viola,cello:ensemble" "romantic:Franz_Schubert:90::piano,voice:ensemble"
 
 # write, check and render pieces: era:composer:seconds (composer tags are in data/dataset_summary.json)
 .venv/bin/python -I tools/generate_pieces.py data/raw/models/piano-25m/best.pt data/raw/dataset renders \
