@@ -2,6 +2,7 @@
 
 Usage (from the repo root):
     python3 -I tools/build_dataset_v3.py data/raw/dataset_v3 data/dataset_v3_summary.json
+    python3 -I tools/build_dataset_v3.py data/raw/dataset_v3_1 data/dataset_v3_1_summary.json --with-nifc
 
 Sources (each piece carries `source` and `licence` in the manifest):
 
@@ -16,6 +17,14 @@ Sources (each piece carries `source` and `licence` in the manifest):
                        composer string from the .ly header via Wikidata or
                        life dates; pickups from the .ly source
                        (tools/scan_mutopia.py); CC BY typesetters credited
+  nifc-chopin          (--with-nifc) First Editions of Fryderyk Chopin's Music,
+                       The Fryderyk Chopin Institute, CC BY 4.0, **kern
+  nifc-polish          (--with-nifc) Polish Music Heritage in Open Access, The
+                       Fryderyk Chopin Institute, CC BY 4.0, **kern; each
+                       file's own CC BY line, composer death year (CDT, cross-
+                       checked with Wikidata), source date (PDT) through 1930
+                       and no arranger fields are re-checked here. Both read
+                       in place from the Codex research folder.
   pdmx                 PDMX (CC BY 4.0), keyboard scores by `safe`/`trad`
                        composers as in v2, and ensembles of any size by
                        `safe` composers (tools/filter_pdmx.py)
@@ -57,6 +66,7 @@ from build_dataset import HYMN_WRITERS, PIANO_WRITERS, TEXTURE, WEAK_MATCH, keep
 from filter_pdmx import ARR, Composers, classify  # noqa: E402
 from spark_music.analysis import LogReg, bars_from_tokens, label_modes, melody_grams, texture_features  # noqa: E402
 from spark_music.instruments import INSTRUMENTS, instrument_of  # noqa: E402
+from spark_music.kern import parse_kern  # noqa: E402
 from spark_music.midi import parse_midi  # noqa: E402
 from spark_music.score import ScoreError, parse_mxl, texture  # noqa: E402
 from spark_music.tokens import ERAS, STYLES, Vocab, era_of  # noqa: E402
@@ -65,6 +75,7 @@ PDMX_ROOT = ROOT / "data/raw/pdmx/extracted"
 OPENSCORE = ROOT / "data/raw/openscore"
 ORCHESTRA = Path("/home/cdrappier/spark-music-source-research/openscore-orchestra/data")
 MUTOPIA_MANIFEST = ROOT / "data/raw/mutopia/manifest.jsonl"
+NIFC = Path("/home/cdrappier/spark-music-source-research/nifc")
 WIKIDATA = ROOT / "data/raw/wikidata/composers.json"
 SAFE_DIED = 1931
 MIN_COMPOSER_PIECES = 15
@@ -73,15 +84,23 @@ KEYBOARDS = {"piano", "organ", "harpsichord"}
 VOICES = {"soprano", "alto", "tenor", "bass", "voice"}
 ENSEMBLE_RULE = {"bars": 8, "notes": 80, "notes_per_bar": 3.0, "active_parts": 2, "active_share": 0.2}
 DUP_SHARE = 0.5
-SOURCE_RANK = {"openscore-lieder": 0, "openscore-quartets": 0, "openscore-orchestra": 0, "mutopia": 1, "pdmx": 2}
+SOURCE_RANK = {"openscore-lieder": 0, "openscore-quartets": 0, "openscore-orchestra": 0, "nifc-chopin": 1,
+               "nifc-polish": 1, "mutopia": 2, "pdmx": 3}
 # Sampling weight = style weight x source weight x (0.5 for all-voice choirs).
 STYLE_WEIGHT = {"keyboard": 1.0, "hymn": 0.35, "ensemble": 0.8}
 SOURCE_WEIGHT = {"openscore-lieder": 1.5, "openscore-quartets": 1.5, "openscore-orchestra": 1.5,
-                 "mutopia": 1.2, "pdmx": 1.0}
+                 "nifc-chopin": 1.5, "nifc-polish": 1.2, "mutopia": 1.2, "pdmx": 1.0}
 CHOIR_WEIGHT = 0.5
 LICENCE = {"openscore-lieder": "CC0 1.0", "openscore-quartets": "CC0 1.0",
            "openscore-orchestra": "CC0 1.0 (scores; CC BY-SA annotations not used)",
-           "pdmx": "CC BY 4.0 (PDMX); uploader marked public domain / CC0"}
+           "pdmx": "CC BY 4.0 (PDMX); uploader marked public domain / CC0",
+           "nifc-chopin": "CC BY 4.0 (The Fryderyk Chopin Institute)",
+           "nifc-polish": "CC BY 4.0 (The Fryderyk Chopin Institute)"}
+CHOPIN_CREDIT = ("First Editions of Fryderyk Chopin's Music, Copyright 2017-2021 The Fryderyk Chopin Institute "
+                 "(https://nifc.pl), https://chopinscores.org, "
+                 "https://github.com/pl-wnifc/humdrum-chopin-first-editions, CC BY 4.0")
+POLISH_CREDIT = ("Polish Music Heritage in Open Access, Copyright 2019-2022 Narodowy Instytut Fryderyka Chopina "
+                 "(https://polishscores.org), https://github.com/pl-wnifc/humdrum-polish-scores, CC BY 4.0")
 
 VOCAB_TMP = Vocab([], ERAS, STYLES, INSTRUMENTS)
 
@@ -221,6 +240,67 @@ def mutopia_candidates(cl) -> tuple[list[dict], Counter]:
     return out, skipped
 
 
+def kern_headers(text: str) -> dict:
+    h: dict[str, list[str]] = {}
+    for line in text.splitlines():
+        if line.startswith("!!!") and ":" in line:
+            k, v = line[3:].split(":", 1)
+            h.setdefault(k.strip(), []).append(v.strip())
+        elif line.startswith("**"):
+            break
+    return h
+
+
+def nifc_candidates(cl) -> tuple[list[dict], Counter]:
+    """Both NIFC collections, re-checked file by file (see the module doc)."""
+    import zipfile
+    out, skipped = [], Counter()
+    items = []
+    for zp in sorted((NIFC / "chopin-first-editions").glob("first-editions-*.zip")):
+        with zipfile.ZipFile(zp) as z:
+            for name in z.namelist():
+                if name.endswith(".krn") and ".." not in Path(name).parts:
+                    items.append(("nifc-chopin", f"{zp}::{name}", z.read(name).decode("utf-8", "replace")))
+    for p in sorted((NIFC / "polish-heritage-selected").rglob("*.krn")):
+        items.append(("nifc-polish", str(p), p.read_text(encoding="utf-8", errors="replace")))
+    for src, path, text in items:
+        h = kern_headers(text)
+        com = (h.get("COM") or [""])[0]
+        if len(h.get("COM", [])) != 1 or not com:
+            skipped[f"{src}: no single composer"] += 1
+            continue
+        if src == "nifc-polish":
+            if "CC-BY-4.0" not in " ".join(h.get("YEM", [])):
+                skipped[f"{src}: no per-file CC BY 4.0 line"] += 1
+                continue
+            m = re.fullmatch(r"(\d{4})(?:/\d{1,2}){0,2}", (h.get("PDT") or [""])[0])
+            if not m or int(m.group(1)) > 1930:
+                skipped[f"{src}: source date unknown or after 1930"] += 1
+                continue
+        if any(v.strip() for k in ("ARR", "LAR") for v in h.get(k, [])):
+            skipped[f"{src}: names an arranger"] += 1
+            continue
+        last, _, first = com.partition(",")
+        name = f"{first.strip()} {last.strip()}".strip()
+        cdt = re.search(r"-~?(\d{4})", (h.get("CDT") or [""])[0])
+        died = int(cdt.group(1)) if cdt else None
+        status, detail, qid, wd_died = cl(name)
+        if src == "nifc-chopin":
+            died = died or 1849
+        if died is None or died >= SAFE_DIED or (status in ("no", "eu_only")):
+            skipped[f"{src}: composer not verifiably dead before 1931"] += 1
+            continue
+        title = " / ".join(x for x in ((h.get("OTL") or [""])[0], (h.get("OPS") or [""])[0],
+                                        (h.get("OMV") or [""])[0]) if x) or Path(path.split("::")[-1]).stem
+        enc = "; ".join(h.get("ENC", [])[:2])
+        out.append({"source": src, "licence": LICENCE[src], "fmt": "kern", "path": path, "composer": name,
+                    "qid": qid if status == "safe" else "", "died": died, "status": "safe",
+                    "detail": f"CDT {died}; wikidata: {status} {wd_died}", "title": title,
+                    "credit": (CHOPIN_CREDIT if src == "nifc-chopin" else POLISH_CREDIT)
+                    + (f"; encoded by {enc}" if enc else "")})
+    return out, skipped
+
+
 def pdmx_candidates() -> list[dict]:
     out = []
     for r in csv.DictReader(open(ROOT / "data/raw/pdmx/selected.csv")):
@@ -248,9 +328,19 @@ def active_parts(s, share: float) -> int:
 
 
 def work(c):
+    kern_info = None
     try:
         if c["fmt"] == "midi":
             s = parse_midi(c["path"], pickup=c["pickup"])
+        elif c["fmt"] == "kern":
+            if "::" in c["path"]:
+                import zipfile
+                zp, member = c["path"].split("::", 1)
+                with zipfile.ZipFile(zp) as z:
+                    text = z.read(member).decode("utf-8", "replace")
+            else:
+                text = Path(c["path"]).read_text(encoding="utf-8", errors="replace")
+            s, kern_info = parse_kern(text)
         else:
             s = parse_mxl(c["path"])
     except ScoreError as e:
@@ -261,6 +351,14 @@ def work(c):
         classes = c["track_classes"]
         if len(classes) != len(s.parts):
             return c, None, "midi tracks changed"
+    elif c["fmt"] == "kern":
+        # Unnamed parts: two staves are a keyboard (piano); a single unnamed staff is unknown.
+        classes = []
+        for p, st in zip(s.parts, kern_info["staves_per_part"]):
+            k = instrument_of(p["name"])
+            classes.append(k if k != "other" else ("piano" if st >= 2 else None))
+        if None in classes:
+            return c, None, "instruments unknown"
     else:
         classes = [instrument_of(p["name"], p["program"]) for p in s.parts]
     lineup = VOCAB_TMP.lineup_of(s, classes)
@@ -315,7 +413,7 @@ def family(lineup: list[str]) -> str:
 
 # ------------------------------------------------------------------ main
 
-def main(out_dir, summary_json):
+def main(out_dir, summary_json, *flags):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     comps = Composers(json.load(open(WIKIDATA)))
@@ -333,7 +431,11 @@ def main(out_dir, summary_json):
     orchestra = orchestra_candidates(cl)
     mutopia, reasons = mutopia_candidates(cl)
     pdmx = pdmx_candidates()
-    cands = lieder + quartets + orchestra + mutopia + pdmx
+    nifc = []
+    if "--with-nifc" in flags:
+        nifc, skipped = nifc_candidates(cl)
+        reasons.update(skipped)
+    cands = lieder + quartets + orchestra + nifc + mutopia + pdmx
     # Composer rule for the non-PDMX sources (PDMX rows were classified by filter_pdmx).
     ok = []
     for c in cands:
@@ -347,7 +449,8 @@ def main(out_dir, summary_json):
     all_rows = list(csv.DictReader(open(ROOT / "data/raw/pdmx/selected.csv")))
     refs = [r for r in all_rows if r["status"] in ("no", "eu_only")]
     kept = []
-    with Pool(18) as pool:
+    workers = next((int(f.split("=")[1]) for f in flags if f.startswith("--workers=")), 18)
+    with Pool(workers) as pool:
         for i, (c, enc, why) in enumerate(pool.imap_unordered(work, cands, chunksize=8)):
             if why:
                 reasons[f"{c['source']}: {why}"] += 1
@@ -355,7 +458,7 @@ def main(out_dir, summary_json):
                 kept.append((c, enc))
             if i % 4000 == 0:
                 print(f"  {i}/{len(cands)} parsed, {len(kept)} kept", file=sys.stderr, flush=True)
-        ref_path = out / "ref_melody_grams.json"  # cached: the reference set does not change between builds
+        ref_path = ROOT / "data/raw/dataset_v3/ref_melody_grams.json"  # cached: the reference set is fixed
         if ref_path.exists():
             ref = {int(h): m for h, m in json.loads(ref_path.read_text()).items()}
         else:
@@ -417,7 +520,18 @@ def main(out_dir, summary_json):
     print(f"hymn classifier: {len(lab)} labelled, accuracy {acc:.3f}", file=sys.stderr)
 
     def ident(c):
-        return c["qid"] or ("trad" if c["status"] == "trad" else c["composer"])
+        if c["qid"]:
+            return c["qid"]
+        if c["status"] == "trad":
+            return "trad"
+        # Names written with life dates ("W. A. Mozart (1756-1791)") were classified
+        # by the dates, without a Wikidata id: look the bare name up for identity.
+        bare = re.sub(r"[\(\[].*?[\)\]]", "", c["composer"]).strip()
+        if bare != c["composer"].strip():
+            st, _, qid, _ = cl(bare)
+            if qid and st == "safe":
+                return qid
+        return c["composer"]
     names = defaultdict(Counter)
     for c, _ in kept:
         names[ident(c)][c["composer"].strip()] += 1
@@ -516,4 +630,4 @@ def main(out_dir, summary_json):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:])
