@@ -107,7 +107,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("data")
     ap.add_argument("out")
-    ap.add_argument("--minutes", type=float, default=180)
+    ap.add_argument("--minutes", type=float, default=180,
+                    help="wall-clock budget; 0 = no limit (stop only by early stopping or --max-steps)")
     ap.add_argument("--max-steps", type=int, default=10**9)
     ap.add_argument("--d", type=int, default=512)
     ap.add_argument("--layers", type=int, default=8)
@@ -166,11 +167,12 @@ def main():
         tokens_seen += x.numel()
         step += 1
         elapsed = (time.time() - t0) / 60
+        over_time = a.minutes > 0 and elapsed > a.minutes
         if step % 50 == 0:
             print(f"step {step} loss {loss.item():.4f} gn {gn:.2f} lr {lr_at(step):.2e} "
                   f"{tokens_seen / (time.time() - t0) / 1e3:.0f}k tok/s {elapsed:.1f} min "
                   f"mem {torch.cuda.max_memory_allocated() / 2**30:.1f}G", flush=True)
-        if step % a.eval_every == 0 or elapsed > a.minutes or step >= a.max_steps:
+        if step % a.eval_every == 0 or over_time or step >= a.max_steps:
             vl = evaluate(model, val, a.bs, dev)
             rec = {"step": step, "train_loss": round(loss.item(), 4), "val_loss": round(vl, 4),
                    "tokens": tokens_seen, "minutes": round(elapsed, 1)}
@@ -188,7 +190,7 @@ def main():
                 if bad >= a.patience:
                     print("validation loss stopped improving; stopping", flush=True)
                     break
-            if elapsed > a.minutes:
+            if over_time:
                 print("time budget reached", flush=True)
                 break
     print(f"best val loss {best:.4f}", flush=True)
