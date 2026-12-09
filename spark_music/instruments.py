@@ -34,7 +34,7 @@ NAMES = [
     ("organ", r"organ|orgel|orgue|organo|harmonium|pedal"),
     ("piano", r"piano|klavier|pianoforte|fortepiano|keyboard|clavier|\bpf\b|\bpno\b|celesta"),
     ("harp", r"\bharp|harfe|arpa|harpe"),
-    ("lute", r"lute|laute|liuto|luth|theorbo|tiorba|mandolin|mandolino|cittern|vihuela|koto|shamisen"),
+    ("lute", r"\blute|laute|liuto|luth|theorbo|tiorba|mandolin|mandolino|cittern|vihuela|koto|shamisen"),
     ("guitar", r"guitar|gitarre|chitarra|guitare|banjo"),
     ("recorder", r"recorder|blockfl|flauto dolce|fl[uû]te [aà] bec"),
     ("flute", r"flute|fl[oö]te|flauto|piccolo|\bfl\b|traverso"),
@@ -42,6 +42,8 @@ NAMES = [
     ("clarinet", r"clarinet|klarinette|clarinetto|clarinette|\bcl\b"),
     ("bassoon", r"bassoon|fagott|fagotto|basson|\bbsn\b"),
     ("saxophone", r"sax"),
+    ("tuba", r"baritone horn|tenor horn|euphonium|\bbaritone\b.*(brass|horn)"),
+    ("trumpet", r"flugel|flicorno|bugle"),
     ("horn", r"\bhorn|corno|\bcor\b|waldhorn|\bhn\b"),
     ("trumpet", r"trumpet|trompete|tromba|trompette|cornet|\btpt\b|\btr\b"),
     ("trombone", r"trombone|posaune|\btbn\b"),
@@ -51,10 +53,13 @@ NAMES = [
     ("alto", r"\balto\b|\balt\b|contralto|mezzo|altus|\ba\.?$|\ba\d\b"),
     ("tenor", r"tenor|ténor|\bt\.?$|\bt\d\b"),
     ("bass", r"\bbass\b|\bbasso\b|\bbasse\b|bassus|baritone|bariton|\bb\.?$|\bb\d\b"),
-    ("voice", r"voice|voce|stimme|singst|gesang|vocal|chant|canto|choir|chor|coro|chorus|melody|\\bsing"),
+    # Renaissance part-book names (quintus, sextus, vagans...) are voices too.
+    ("voice", r"voice|voce|stimme|singst|gesang|vocal|chant|canto|choir|chor|coro|chorus|melody|\bsing|"
+              r"quint[ou]s?\b|\bsext[ou]s?\b|\bsesto\b|\bseptim|\bvagans|\bsexta\b|\bquinta\b"),
 ]
 NAMES = [(k, re.compile(p)) for k, p in NAMES]
 VOICES = ("soprano", "alto", "tenor", "bass", "voice")
+STRING_CLASSES = ("violin", "viola", "cello", "contrabass")
 
 
 def _gm(program: int) -> str:
@@ -92,8 +97,12 @@ def instrument_of(name: str | None, program: int | None = None) -> str:
     if n:
         for k, rx in NAMES:
             if rx.search(n):
-                if k in VOICES and program is not None and _gm(program) not in VOICES + ("piano", "other"):
-                    return _gm(program)  # "Alto" with a viola program is a viola (French), "Bass" a double bass
+                # "Alto" with a viola program is a viola (French), "Bass" with a double-bass
+                # program a double bass. Only string programs flip a voice name: editors of
+                # vocal part-books often pick an oboe or organ sound for clarity, and those
+                # parts are still voices.
+                if k in VOICES and program is not None and _gm(program) in STRING_CLASSES:
+                    return _gm(program)
                 return k
     if program is not None and 0 <= program <= 127:
         return _gm(program)
