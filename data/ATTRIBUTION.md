@@ -149,10 +149,10 @@ every file is re-checked by `tools/build_dataset_v3.py --with-nifc`.
   Narodowy Instytut Fryderyka Chopina (https://polishscores.org)". Codex's
   pre-selection (1,028 files) is re-checked here: composer death year (CDT,
   cross-checked with Wikidata where it knows the composer) before 1931,
-  source date (PDT) through 1930, no arranger fields. 554 pieces in v3.1.
+  source date (PDT) through 1930, no arranger fields.
   Credit: "Polish Music Heritage in Open Access, The Fryderyk Chopin
   Institute (polishscores.org), CC BY 4.0", plus the file's encoder (ENC),
-  kept per piece in the v3.1 manifest.
+  kept per piece in the v3.1 manifest. 721 pieces in v3.1.
 
 Conversion from Humdrum to tokens (`spark_music/kern.py`) is a modification
 and is described as such in a release's notes.
