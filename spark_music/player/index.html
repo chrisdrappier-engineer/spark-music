@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>spark-music</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="spark-music">
+<style>
+:root { --bg:#f7f6f3; --card:#fff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e4e2dc; --accent:#3a5bd9; --onaccent:#fff;
+  --star:#d99a1a; --warn:#9a5b00; --warnbg:#fdf3e1;
+  --baroque:#e6d3ab; --classical:#c9d9ee; --romantic:#efc9c9; --modern:#cfe4cb; --folk:#e2d3ec; --seg:#e3e6ee; }
+@media (prefers-color-scheme: dark) { :root { --bg:#141416; --card:#1e1e21; --ink:#ececef; --mute:#9a9aa2;
+  --line:#2e2e33; --accent:#8ea6ff; --onaccent:#10131f; --star:#f0b43c; --warn:#f0b66a; --warnbg:#33281a;
+  --baroque:#5e4a22; --classical:#2d4a6b; --romantic:#6b3434; --modern:#365934; --folk:#4d3768; --seg:#34363d; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+button, select, textarea { font: inherit; color: inherit; }
+main { max-width: 860px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px 140px; }
+h1 { font-size: 20px; margin: 0 0 2px; letter-spacing: -.01em; }
+.sub { color: var(--mute); margin: 0 0 16px; font-size: 13px; max-width: 64ch; }
+
+/* toolbar */
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 13px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--onaccent); }
+select { font-size: 13px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 4px 6px; max-width: 100%; }
+.count { font-size: 12px; color: var(--mute); margin: 2px 0 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.linkbtn { border: 0; background: none; color: var(--accent); padding: 0; cursor: pointer; font-size: 12px; }
+
+/* groups + cards */
+.group { margin: 22px 0 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.group h2 { font-size: 14px; margin: 0; }
+.group span { font-size: 12px; color: var(--mute); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.row { display: flex; gap: 12px; align-items: center; }
+.play { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: var(--onaccent);
+  cursor: pointer; display: grid; place-items: center; }
+.play svg { width: 18px; height: 18px; fill: currentColor; }
+.main { flex: 1; min-width: 0; }
+.head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.when { font-size: 12px; color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tags { margin-top: 3px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.tag { font-size: 12px; padding: 1px 8px; border-radius: 999px; }
+.tag.plain { border: 1px solid var(--line); color: var(--mute); }
+.stars { display: inline-flex; margin-left: auto; }
+.stars button { border: 0; background: none; padding: 2px 1px; cursor: pointer; font-size: 19px; line-height: 1; color: var(--line); }
+.stars button.on { color: var(--star); }
+.stars:hover button { color: var(--star); }
+.stars button:hover ~ button { color: var(--line); }
+.timeline { position: relative; display: flex; height: 20px; border-radius: 6px; overflow: hidden; margin-top: 10px; cursor: pointer; gap: 1px; }
+.timeline div.seg { background: var(--seg); font-size: 11px; line-height: 20px; padding: 0 4px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; color: var(--mute); }
+.timeline div.seg.now { color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent); }
+.timeline .head-pos { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); pointer-events: none; display: none; }
+.card.playing .timeline .head-pos { display: block; }
+.flag { margin-top: 8px; font-size: 12.5px; color: var(--warn); background: var(--warnbg); border-radius: 6px; padding: 4px 8px; display: inline-block; }
+.opnote { margin-top: 8px; font-size: 13px; white-space: pre-wrap; cursor: text; border-left: 3px solid var(--accent); padding: 2px 0 2px 8px; }
+textarea { width: 100%; margin-top: 8px; min-height: 64px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--bg); resize: vertical; font-size: 13px; }
+.save { font-size: 11px; color: var(--mute); }
+.foot { display: flex; gap: 14px; margin-top: 8px; font-size: 12px; align-items: center; flex-wrap: wrap; }
+details { font-size: 12.5px; color: var(--mute); }
+details summary { cursor: pointer; color: var(--accent); list-style: none; display: inline; }
+details summary::-webkit-details-marker { display: none; }
+details[open] { flex-basis: 100%; }
+details[open] summary { display: block; margin-bottom: 6px; }
+details dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; }
+details dt { color: var(--mute); }
+details dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+details a { color: var(--accent); margin-right: 10px; text-decoration: none; }
+.empty { color: var(--mute); text-align: center; padding: 40px 0; }
+
+/* sticky player */
+#player { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(0,0,0,.06); }
+#player .in { max-width: 860px; margin: 0 auto; }
+#player .top { display: flex; align-items: center; gap: 8px; }
+.ctl { border: 0; background: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; flex: none; }
+.ctl svg { width: 20px; height: 20px; fill: var(--ink); }
+.ctl.big { background: var(--accent); width: 44px; height: 44px; }
+.ctl.big svg { fill: var(--onaccent); }
+.ctl:disabled { opacity: .35; cursor: default; }
+.now { flex: 1; min-width: 0; }
+.now .t { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.now .s { font-size: 12px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#piano { flex: none; }
+.seek { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--mute); font-variant-numeric: tabular-nums; margin-top: 4px; }
+.seek input { flex: 1; accent-color: var(--accent); }
+.auto { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--mute); flex: none; cursor: pointer; }
+.auto input { accent-color: var(--accent); }
+.keys { font-size: 11px; color: var(--mute); margin-top: 18px; }
+kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+#oops { color: var(--warn); text-align: center; padding: 8px; font-size: 13px; }
+@media (max-width: 560px) {
+  .hide-sm { display: none; }
+  #piano { max-width: 120px; }
+  .stars button { font-size: 22px; padding: 2px; }
+}
+</style></head><body><main>
+<h1>spark-music</h1>
+<p class="sub">Solo piano pieces written by a small transformer trained only on public-domain scores
+(PDMX, composers who died before 1931, plus traditional tunes). Tags say what the model was asked for, not who wrote it:
+every piece here is new music by the model.</p>
+
+<div class="bar"><div class="chips" id="eras"></div></div>
+<div class="bar">
+  <select id="composer" aria-label="Composer"></select>
+  <select id="rating" aria-label="Rating">
+    <option value="">Any rating</option><option value="unrated">Unrated</option>
+    <option value="4">★4 and up</option><option value="3">★3 and up</option><option value="low">★1–2</option>
+  </select>
+  <select id="sort" aria-label="Sort">
+    <option value="batch">By batch, newest first</option><option value="rating">Best rated first</option>
+    <option value="length">Longest first</option><option value="number">By number</option>
+  </select>
+</div>
+<div class="count"><span id="count"></span><button class="linkbtn" id="playall">Play these</button>
+  <button class="linkbtn" id="clear" hidden>Clear filters</button></div>
+<div id="list"><div class="empty">Loading…</div></div>
+<p class="keys hide-sm"><kbd>space</kbd> play/pause · <kbd>n</kbd>/<kbd>p</kbd> next/previous ·
+  <kbd>←</kbd>/<kbd>→</kbd> 10 s · <kbd>1</kbd>–<kbd>5</kbd> rate what's playing, <kbd>0</kbd> clears</p>
+</main>
+
+<div id="player" hidden><div class="in">
+  <div class="top">
+    <button class="ctl" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
+    <button class="ctl big" id="pp" aria-label="Play"><svg viewBox="0 0 24 24"><path id="ppicon" d="M8 5v14l11-7z"/></svg></button>
+    <button class="ctl" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+    <div class="now"><div class="t" id="nt"></div><div class="s" id="ns"></div></div>
+    <select id="piano" aria-label="Piano"></select>
+  </div>
+  <div class="seek"><span id="tc">0:00</span><input type="range" id="pos" min="0" max="1000" value="0" aria-label="Position">
+    <span id="td">0:00</span>
+    <label class="auto" title="Play the next piece in the list when one ends"><input type="checkbox" id="auto" checked><span class="hide-sm">Auto-advance</span><span>⏭</span></label></div>
+</div></div>
+<audio id="audio" preload="none"></audio>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mmss = t => { t = Math.max(0, Math.round(t || 0)); return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`; };
+const PLAY = "M8 5v14l11-7z", PAUSE = "M6 5h4v14H6zm8 0h4v14h-4z";
+const audio = $("#audio");
+
+// ---------------------------------------------------------------- state
+const saved = (() => { try { return JSON.parse(localStorage.getItem("sm_prefs") || "{}"); } catch (_) { return {}; } })();
+const prefs = Object.assign({era: "", composer: "", rating: "", sort: "batch", piano: "upright_kw", auto: true}, saved);
+const savePrefs = () => { try { localStorage.setItem("sm_prefs", JSON.stringify(prefs)); } catch (_) {} };
+let all = [], byId = new Map(), visible = [];
+let cur = null;           // id of the loaded piece
+let known = "";           // signature of what is drawn
+const openDetails = new Set(), editing = new Set();
+
+// ---------------------------------------------------------------- opinions
+const pending = new Map();  // id -> timer
+function rate(id, n) {
+  const r = byId.get(id); if (!r) return;
+  r.opinion.rating = r.opinion.rating === n ? 0 : n;
+  paintStars(id); saveOpinion(id, 0); if (id === cur) setMeta();
+}
+function saveOpinion(id, delay) {
+  clearTimeout(pending.get(id));
+  pending.set(id, setTimeout(async () => {
+    pending.delete(id);
+    const r = byId.get(id); if (!r) return;
+    const st = document.querySelector(`.card[data-id="${CSS.escape(id)}"] .save`);
+    if (st) st.textContent = "saving…";
+    try {
+      const res = await fetch("/api/opinion", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({id, rating: r.opinion.rating, note: r.opinion.note})});
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.error || res.status);
+      if (st) st.textContent = "saved";
+    } catch (e) { if (st) st.textContent = "not saved: " + e.message; else oops("could not save: " + e.message); }
+  }, delay));
+}
+function paintStars(id) {
+  const el = document.querySelector(`.card[data-id="${CSS.escape(id)}"] .stars`); if (!el) return;
+  const n = byId.get(id).opinion.rating;
+  el.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i < n));
+}
+
+// ---------------------------------------------------------------- list
+function takeFor(r) {
+  return r.takes.find(t => t.bank === prefs.piano) || r.takes.find(t => t.default)
+      || r.takes[r.takes.length - 1] || {url: r.files.mix, short: "", bank: ""};
+}
+function filtered() {
+  let rs = all.filter(r => (!prefs.era || r.era === prefs.era) && (!prefs.composer || r.composer === prefs.composer));
+  const n = r => r.opinion.rating;
+  if (prefs.rating === "unrated") rs = rs.filter(r => !n(r));
+  else if (prefs.rating === "low") rs = rs.filter(r => n(r) && n(r) <= 2);
+  else if (prefs.rating) rs = rs.filter(r => n(r) >= +prefs.rating);
+  const byNum = (a, b) => a.order - b.order;
+  if (prefs.sort === "rating") rs = [...rs].sort((a, b) => n(b) - n(a) || byNum(a, b));
+  else if (prefs.sort === "length") rs = [...rs].sort((a, b) => b.seconds - a.seconds);
+  else if (prefs.sort === "number") rs = [...rs].sort((a, b) => byNum(a, b) || a.created.localeCompare(b.created));
+  else {
+    // By batch, newest batch first, then in batch order.
+    const newest = new Map();
+    for (const r of rs) if ((newest.get(r.batch.key) || "") < r.created) newest.set(r.batch.key, r.created);
+    rs = [...rs].sort((a, b) => newest.get(b.batch.key).localeCompare(newest.get(a.batch.key))
+      || a.batch.key.localeCompare(b.batch.key) || byNum(a, b));
+  }
+  return rs;
+}
+
+function card(r) {
+  const tl = r.sections.map(x => `<div class="seg" data-t="${x.start_sec}" title="bars ${x.from}–${x.to} · ${mmss(x.start_sec)}"
+      style="flex:${Math.max(x.end_sec - x.start_sec, 0.5)}">${x.from}–${x.to}</div>`).join("");
+  const kc = r.key_check;
+  const flag = kc ? `<div class="flag">Written in ${esc(kc.written)}, but the notes fit ${esc(kc.fits)} better${
+      kc.share ? ` (${Math.round(kc.share * 100)}% of notes)` : ""}</div>` : "";
+  const st = r.stats || {}, op = r.opinion;
+  const facts = [
+    ["Key", r.summary], ["Notes per bar", st.notes_per_bar], ["Repetition", st.repetition], ["Chord share", st.chord_share],
+    ["Range", st.range != null ? `${st.range} semitones` : null], ["Model", r.model], ["Sampling", r.sampling],
+    ["Batch note", r.note], ["Made", r.created.replace("T", " ")],
+  ].filter(([, v]) => v !== undefined && v !== null && v !== "");
+  const isOpen = openDetails.has(r.id), isEditing = editing.has(r.id);
+  return `<div class="card${r.id === cur ? " playing" : ""}" data-id="${esc(r.id)}">
+    <div class="row">
+      <button class="play" aria-label="Play ${esc(r.title)}"><svg viewBox="0 0 24 24"><path d="${r.id === cur && !audio.paused ? PAUSE : PLAY}"/></svg></button>
+      <div class="main">
+        <div class="head"><div class="title">${esc(r.title)}</div>
+          <div class="when">${mmss(r.seconds)}${r.bars ? ` · ${r.bars} bars` : ""}</div></div>
+        <div class="tags">
+          ${r.era ? `<span class="tag" style="background:var(--${esc(r.era)})">${esc(r.era_name)}</span>` : ""}
+          ${r.composer ? `<span class="tag plain">in the manner of ${esc(r.composer)}</span>` : ""}
+          <span class="stars" role="group" aria-label="Rating">${[1,2,3,4,5].map(i =>
+            `<button data-star="${i}" class="${i <= op.rating ? "on" : ""}" aria-label="${i} star${i > 1 ? "s" : ""}">★</button>`).join("")}</span>
+        </div>
+      </div>
+    </div>
+    ${tl ? `<div class="timeline">${tl}<div class="head-pos"></div></div>` : ""}
+    ${flag}
+    ${isEditing ? `<textarea placeholder="What do you hear? (loops, nice cadence, falls apart at bar 30…)">${esc(op.note)}</textarea>`
+      : op.note ? `<div class="opnote" title="Click to edit">${esc(op.note)}</div>` : ""}
+    <div class="foot">
+      ${isEditing ? `<button class="linkbtn" data-act="done">Done</button>`
+        : op.note ? "" : `<button class="linkbtn" data-act="note">Add a note</button>`}
+      <span class="save"></span>
+      <details${isOpen ? " open" : ""}><summary>Details</summary>
+        <dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+        <p>${r.files.midi ? `<a href="${esc(r.files.midi)}">MIDI</a>` : ""}${r.files.meta ? `<a href="${esc(r.files.meta)}" target="_blank">meta.json</a>` : ""}${
+          r.takes.map(t => `<a href="${esc(t.url)}" title="${esc(t.label)}">${esc(t.short)} WAV</a>`).join("")}</p>
+      </details>
+    </div>
+  </div>`;
+}
+
+function draw() {
+  // toolbar
+  const eras = [...new Map(all.filter(r => r.era).map(r => [r.era, r.era_name])).entries()];
+  $("#eras").innerHTML = eras.length > 1 ? [["", "All eras"], ...eras].map(([k, n]) =>
+    `<button class="chip${k === prefs.era ? " on" : ""}" data-e="${esc(k)}">${esc(n)}</button>`).join("") : "";
+  const comps = [...new Set(all.filter(r => r.composer && (!prefs.era || r.era === prefs.era)).map(r => r.composer))].sort();
+  if (prefs.composer && !comps.includes(prefs.composer)) comps.unshift(prefs.composer);
+  $("#composer").innerHTML = `<option value="">Any composer</option>` +
+    comps.map(c => `<option${c === prefs.composer ? " selected" : ""}>${esc(c)}</option>`).join("");
+  $("#rating").value = prefs.rating; $("#sort").value = prefs.sort;
+  const banks = new Map(); all.forEach(r => r.takes.forEach(t => banks.set(t.bank, t.short)));
+  $("#piano").innerHTML = [...banks].map(([b, s]) => `<option value="${esc(b)}"${b === prefs.piano ? " selected" : ""}>${esc(s)}</option>`).join("");
+  $("#piano").hidden = banks.size < 2;
+  $("#auto").checked = prefs.auto;
+
+  // list
+  visible = filtered();
+  const filtering = prefs.era || prefs.composer || prefs.rating;
+  const rated = all.filter(r => r.opinion.rating).length;
+  $("#count").textContent = `${visible.length} of ${all.length} pieces · ${rated} rated`;
+  $("#clear").hidden = !filtering;
+  $("#playall").hidden = !visible.length;
+  let html = "", last = null;
+  for (const r of visible) {
+    if (prefs.sort === "batch" && r.batch.key !== last) {
+      last = r.batch.key;
+      const n = visible.filter(x => x.batch.key === last).length;
+      html += `<div class="group"><h2>${esc(r.batch.label)}</h2><span>${esc(r.batch.model)} · ${n} piece${n === 1 ? "" : "s"}</span></div>`;
+    }
+    html += card(r);
+  }
+  $("#list").innerHTML = html || `<div class="empty">${all.length ? "Nothing matches these filters." : "No pieces yet."}</div>`;
+  tick();
+}
+
+// ---------------------------------------------------------------- playback
+function load(id, {play = true, at = 0} = {}) {
+  const r = byId.get(id); if (!r) return;
+  const t = takeFor(r);
+  if (cur !== id || audio.dataset.bank !== t.bank || !audio.src) {
+    audio.src = t.url; audio.dataset.bank = t.bank;
+    if (at) audio.addEventListener("loadedmetadata", () => { try { audio.currentTime = at; } catch (_) {} }, {once: true});
+  }
+  const prev = cur; cur = id;
+  if (prev !== id) {
+    document.querySelectorAll(".card.playing").forEach(c => c.classList.remove("playing"));
+    const el = cardEl(id); if (el) el.classList.add("playing");
+  }
+  $("#player").hidden = false;
+  setMeta();
+  if (play) audio.play().catch(e => console.warn("play blocked:", e));
+}
+const cardEl = id => document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+function step(dir) {
+  const list = visible.length ? visible : all;
+  if (!list.length) return;
+  const i = list.findIndex(r => r.id === cur);
+  if (dir < 0 && audio.currentTime > 3) { audio.currentTime = 0; return; }
+  const j = i < 0 ? 0 : i + dir;
+  if (j < 0 || j >= list.length) return;
+  load(list[j].id);
+  const el = cardEl(list[j].id); if (el && document.visibilityState === "visible") el.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function toggle() {
+  if (!cur) { if (visible.length) load(visible[0].id); return; }
+  audio.paused ? audio.play().catch(() => {}) : audio.pause();
+}
+
+function setMeta() {
+  const r = byId.get(cur); if (!r) return;
+  const sub = [r.era_name, r.composer && `in the manner of ${r.composer}`].filter(Boolean).join(" · ");
+  $("#nt").textContent = r.title + (r.opinion.rating ? "  " + "★".repeat(r.opinion.rating) : "");
+  $("#ns").textContent = sub || r.batch.label;
+  document.title = `${r.title} · spark-music`;
+  const list = visible.length ? visible : all, i = list.findIndex(x => x.id === cur);
+  $("#next").disabled = i < 0 ? !list.length : i >= list.length - 1;
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: r.title, artist: sub || "spark-music", album: `spark-music · ${r.batch.label}`,
+      artwork: [{src: "/icon-512.png", sizes: "512x512", type: "image/png"},
+                {src: "/icon-192.png", sizes: "192x192", type: "image/png"}]});
+  }
+}
+
+let lastPos = 0;
+function tick() {
+  const d = audio.duration || (byId.get(cur) || {}).seconds || 0, t = audio.currentTime || 0;
+  $("#tc").textContent = mmss(t); $("#td").textContent = mmss(d);
+  if (!seeking) $("#pos").value = d ? Math.round(t / d * 1000) : 0;
+  $("#ppicon").setAttribute("d", audio.paused ? PLAY : PAUSE);
+  $("#pp").setAttribute("aria-label", audio.paused ? "Play" : "Pause");
+  document.querySelectorAll(".card .play path").forEach(p => {
+    const id = p.closest(".card").dataset.id;
+    p.setAttribute("d", id === cur && !audio.paused ? PAUSE : PLAY);
+  });
+  const el = cur && cardEl(cur);
+  if (el) {
+    el.querySelectorAll(".seg").forEach(s => { const n = s.nextElementSibling;
+      s.classList.toggle("now", t >= +s.dataset.t && (!n || !n.dataset.t || t < +n.dataset.t)); });
+    const hp = el.querySelector(".head-pos"); if (hp && d) hp.style.left = `calc(${(t / d) * 100}% - 1px)`;
+  }
+  if ("mediaSession" in navigator && audio.duration && Date.now() - lastPos > 900) {
+    lastPos = Date.now();
+    try { navigator.mediaSession.setPositionState({duration: audio.duration, position: Math.min(t, audio.duration), playbackRate: audio.playbackRate}); } catch (_) {}
+  }
+}
+let seeking = false;
+["timeupdate", "play", "pause", "loadedmetadata", "durationchange"].forEach(ev => audio.addEventListener(ev, tick));
+audio.addEventListener("play", () => { if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; });
+audio.addEventListener("pause", () => { if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; });
+audio.addEventListener("ended", () => {
+  const list = visible.length ? visible : all, i = list.findIndex(r => r.id === cur);
+  if (prefs.auto && i >= 0 && i < list.length - 1) step(1); else tick();
+});
+audio.addEventListener("error", () => { if (audio.src) oops("could not load the audio for " + ((byId.get(cur) || {}).title || "this piece")); });
+
+if ("mediaSession" in navigator) {
+  const ms = navigator.mediaSession, set = (a, f) => { try { ms.setActionHandler(a, f); } catch (_) {} };
+  set("play", () => audio.play().catch(() => {}));
+  set("pause", () => audio.pause());
+  set("previoustrack", () => step(-1));
+  set("nexttrack", () => step(1));
+  set("seekbackward", d => { audio.currentTime = Math.max(0, audio.currentTime - (d.seekOffset || 10)); });
+  set("seekforward", d => { audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + (d.seekOffset || 10)); });
+  set("seekto", d => { if (d.fastSeek && "fastSeek" in audio) audio.fastSeek(d.seekTime); else audio.currentTime = d.seekTime; });
+}
+
+// ---------------------------------------------------------------- events
+$("#pp").onclick = toggle;
+$("#prev").onclick = () => step(-1);
+$("#next").onclick = () => step(1);
+$("#nt").onclick = () => { const el = cur && cardEl(cur); if (el) el.scrollIntoView({block: "center", behavior: "smooth"}); };
+$("#pos").addEventListener("input", () => { seeking = true; const d = audio.duration || 0; $("#tc").textContent = mmss($("#pos").value / 1000 * d); });
+$("#pos").addEventListener("change", () => { seeking = false; if (audio.duration) audio.currentTime = $("#pos").value / 1000 * audio.duration; });
+$("#auto").onchange = () => { prefs.auto = $("#auto").checked; savePrefs(); };
+$("#piano").onchange = () => {
+  prefs.piano = $("#piano").value; savePrefs();
+  if (cur) { const at = audio.currentTime, playing = !audio.paused; load(cur, {play: playing, at}); }
+};
+$("#eras").onclick = e => { const b = e.target.closest("[data-e]"); if (!b) return;
+  prefs.era = b.dataset.e; prefs.composer = ""; savePrefs(); draw(); };
+$("#composer").onchange = () => { prefs.composer = $("#composer").value; savePrefs(); draw(); };
+$("#rating").onchange = () => { prefs.rating = $("#rating").value; savePrefs(); draw(); };
+$("#sort").onchange = () => { prefs.sort = $("#sort").value; savePrefs(); draw(); };
+$("#clear").onclick = () => { prefs.era = prefs.composer = prefs.rating = ""; savePrefs(); draw(); };
+$("#playall").onclick = () => { if (visible.length) load(visible[0].id); };
+
+$("#list").addEventListener("click", e => {
+  const c = e.target.closest(".card"); if (!c) return;
+  const id = c.dataset.id;
+  if (e.target.closest(".play")) { id === cur ? toggle() : load(id); return; }
+  const star = e.target.closest("[data-star]"); if (star) { rate(id, +star.dataset.star); return; }
+  const seg = e.target.closest(".timeline");
+  if (seg) {
+    const s = e.target.closest("[data-t]"), r = byId.get(id);
+    const box = seg.getBoundingClientRect(), frac = (e.clientX - box.left) / box.width;
+    // A click on a section jumps to its start; on the playing piece, jump to the exact spot.
+    const at = id === cur && audio.duration ? frac * audio.duration : s ? +s.dataset.t : 0;
+    if (id === cur) { audio.currentTime = at; audio.play().catch(() => {}); } else load(id, {at});
+    return;
+  }
+  const act = e.target.closest("[data-act]"), note = e.target.closest(".opnote");
+  if (note || (act && act.dataset.act === "note")) { editing.add(id); redrawCard(id, true); return; }
+  if (act && act.dataset.act === "done") { finishNote(id); return; }
+});
+$("#list").addEventListener("input", e => {
+  if (e.target.tagName !== "TEXTAREA") return;
+  const id = e.target.closest(".card").dataset.id;
+  byId.get(id).opinion.note = e.target.value;
+  const st = e.target.closest(".card").querySelector(".save"); if (st) st.textContent = "…";
+  saveOpinion(id, 800);
+});
+$("#list").addEventListener("focusout", e => {
+  if (e.target.tagName !== "TEXTAREA") return;
+  const id = e.target.closest(".card").dataset.id;
+  // Leave the editor when focus goes anywhere but this card's Done button (which handles itself).
+  setTimeout(() => { if (!cardEl(id) || !cardEl(id).contains(document.activeElement)) finishNote(id); }, 150);
+});
+$("#list").addEventListener("toggle", e => {
+  const c = e.target.closest(".card"); if (!c || e.target.tagName !== "DETAILS") return;
+  e.target.open ? openDetails.add(c.dataset.id) : openDetails.delete(c.dataset.id);
+}, true);
+function finishNote(id) {
+  if (!editing.has(id)) return;
+  editing.delete(id);
+  if (pending.has(id)) saveOpinion(id, 0);
+  redrawCard(id);
+}
+function redrawCard(id, focus) {
+  const el = cardEl(id), r = byId.get(id); if (!el || !r) return;
+  const tmp = document.createElement("div"); tmp.innerHTML = card(r);
+  const fresh = tmp.firstElementChild; el.replaceWith(fresh);
+  const st = fresh.querySelector(".save"); if (st && !pending.has(id)) st.textContent = "";
+  if (focus) { const ta = fresh.querySelector("textarea"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
+  tick();
+}
+
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName)) return;
+  if (e.key === " " && !/^(BUTTON|SUMMARY|A)$/.test(document.activeElement.tagName)) { e.preventDefault(); toggle(); }
+  else if (e.key === "n") step(1);
+  else if (e.key === "p") step(-1);
+  else if (e.key === "ArrowRight" && cur) audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10);
+  else if (e.key === "ArrowLeft" && cur) audio.currentTime = Math.max(0, audio.currentTime - 10);
+  else if (/^[0-5]$/.test(e.key) && cur) { const r = byId.get(cur); if (+e.key === 0) { if (r.opinion.rating) rate(cur, r.opinion.rating); } else if (r.opinion.rating !== +e.key) rate(cur, +e.key); }
+});
+
+// ---------------------------------------------------------------- errors + refresh
+function oops(msg) {
+  let box = document.getElementById("oops");
+  if (!box) { box = document.createElement("div"); box.id = "oops"; $("#list").before(box); }
+  box.innerHTML = `The player hit an error: <code>${esc(msg)}</code>`;
+}
+// Only errors from this page: browser extensions inject scripts that can throw too.
+window.addEventListener("error", e => { if (e.filename && e.filename.split("#")[0] === location.href.split("#")[0])
+  oops(`${e.message} (line ${e.lineno}:${e.colno})`); });
+window.addEventListener("unhandledrejection", e => { const st = String(e.reason && (e.reason.stack || e.reason));
+  if (!/extension:\/\//.test(st)) oops("unhandled: " + st); });
+
+function show(rs) {
+  // Keep local edits that haven't reached the server yet.
+  for (const r of rs) { const old = byId.get(r.id); if (old && (pending.has(r.id) || editing.has(r.id))) r.opinion = old.opinion; }
+  const sig = JSON.stringify(rs.map(r => [r.id, r.opinion.rating, r.opinion.note]));
+  if (sig === known) return;
+  if (editing.size && document.activeElement && document.activeElement.tagName === "TEXTAREA") return;  // next refresh
+  known = sig; all = rs; byId = new Map(rs.map(r => [r.id, r]));
+  draw(); if (cur && byId.has(cur)) setMeta();
+}
+async function refresh() {
+  // Refresh in the background; if the browser blocks it, keep what the page came with.
+  try {
+    const res = await fetch("/api/renders", {cache: "no-store"});
+    if (res.ok) show(await res.json());
+  } catch (e) { console.warn("piece list refresh failed:", e); }
+}
+const INITIAL = /*INITIAL*/null;
+if (INITIAL) show(INITIAL); else refresh();
+setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1"))
+  navigator.serviceWorker.register("/sw.js").catch(e => console.warn("service worker:", e));
+// page version __VERSION__
+</script></body></html>
