@@ -1,5 +1,28 @@
 # Data attribution
 
+## What the repository's licence covers
+
+The code, documentation and player in this repository are original work and
+are released under MIT No Attribution (see `LICENSE`): use them for anything,
+with no conditions. Third-party material in the repository keeps its own
+terms. That material is the aggregate statistics in `data/*.json`, and it is
+listed below:
+
+- `form_stats.json` is derived from the McGill Billboard (CC0), SALAMI (CC0)
+  and Harmonix Set (MIT) annotations. Harmonix's MIT notice is reproduced
+  below.
+- `musicbrainz_summary.json` uses MusicBrainz core data (CC0) only.
+- `wikidata_genre_summary.json` uses Wikidata (CC0).
+- `pdmx_selection_summary.json` and the `dataset*_summary.json` files hold
+  counts and composer names from PDMX (CC BY 4.0) and the other training
+  sources. The citations below give credit.
+- `spark_music/soundfont_keys.json` lists which keys of FluidR3_GM (MIT) are
+  faulty, as measured by `tools/scan_soundfont.py`. It contains no samples.
+
+Scores, datasets, samples, model checkpoints and rendered audio are not in
+the repository, and `LICENSE` does not cover them. Each source's terms are
+described below.
+
 ## PDMX: Public Domain MusicXML (CC BY 4.0) — training data for the piano model
 
 The piano model (`spark_music/model.py`, trained by `tools/train.py`) learns
