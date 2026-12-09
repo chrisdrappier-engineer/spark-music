@@ -62,8 +62,10 @@ class Performance:
         return float(self.t[k] + (i - k) * (self.t[k + 1] - self.t[k]))
 
 
-def perform(piece: dict, seed: int = 0) -> list[dict]:
-    """Notes with seconds, sounding length and velocity."""
+def perform(piece: dict, seed: int = 0, hold_bass: bool = True) -> list[dict]:
+    """Notes with seconds, sounding length and velocity (and instrument, when
+    the piece has one). hold_bass: let low notes ring to the next bass note,
+    as a pianist's pedal does (off for orchestral instruments)."""
     perf = Performance(piece, seed=seed)
     rng = np.random.default_rng(seed + 1)
     notes = sorted(piece["notes"], key=lambda n: (n["start"], n["pitch"]))
@@ -85,14 +87,14 @@ def perform(piece: dict, seed: int = 0) -> list[dict]:
                 vel += 4
             vel = int(np.clip(vel + rng.normal(0, 3), 15, 124))
             length = n["len"]
-            if n["pitch"] < 55:
+            if n["pitch"] < 55 and hold_bass:
                 nxt = next((b for b in bass_onsets if b > onset + 1e-6), onset + length)
                 length = max(length, min(nxt - onset, 2.0))
             start = perf(onset)
             end = perf(onset + length) + 0.06
             start = max(0.0, start + rng.normal(0, 0.006))
             out.append({"t": start, "dur": max(end - start, 0.05), "pitch": n["pitch"], "vel": vel,
-                        "beat": onset, "beats": length})
+                        "beat": onset, "beats": length, "inst": n.get("inst", "piano")})
     return out
 
 

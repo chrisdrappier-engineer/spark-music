@@ -24,6 +24,7 @@ DYN events.
 from __future__ import annotations
 
 import bisect
+from pathlib import Path
 import struct
 
 from .score import GRID, Bar, Note, Score, ScoreError, key_index
@@ -123,7 +124,7 @@ def _meta_events(tracks, ty):
 
 
 def parse_midi(src, pickup: int = 0, min_bars: int = 4, max_bars: int = 2000) -> Score:
-    data = src if isinstance(src, (bytes, bytearray)) else open(src, "rb").read()
+    data = src if isinstance(src, (bytes, bytearray)) else Path(src).read_bytes()
     tpq, tracks = read_smf(bytes(data))
 
     def q(t: int) -> int:
