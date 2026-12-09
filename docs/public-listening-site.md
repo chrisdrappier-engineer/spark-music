@@ -1,18 +1,25 @@
 # Public listening site: sketch
 
-Status: sketch for discussion (2026-12-09). Nothing here is built. It extends
-[taste-data.md](taste-data.md), which covers one listener (the user) and
-their own genres. This page covers **many listeners**: strangers who come
-to a public website, compare short clips from our model, and optionally say
-a little about themselves.
+Status: sketch for discussion (2026-12-09). Nothing here is built.
+
+**This site is the web player, grown up, not a second site.** The player we
+already have (`spark_music/web.py`, `spark_music/player/`) and the
+[taste-data](taste-data.md) design were written for one listener, the user.
+The user has no needs that other listeners don't, so there is one
+interface and one set of features for everyone. The user is a listener like
+any other: the same consent, the same pages, the same log. Everything in
+taste-data.md (ratings at several levels, reasons, branching, edits, the
+user's own genres) becomes something any listener can do. The A/B loop
+below is the entry point that suits a stranger's first visit, not a
+separate product.
 
 Mockup of the pages: [mockups/listening-site.html](mockups/listening-site.html).
 
 ## Why
 
 - **Preference is the gap.** The public-domain scores teach the model what
-  music *is*. Nothing teaches it what people *like*. Taste data gives one
-  person's answer; this site gives everyone else's.
+  music *is*. Nothing teaches it what people *like*. Opening the player to
+  everyone turns one person's answer into many people's.
 - **Clean by construction.** Every judgement is given directly, with consent,
   under terms that allow training and release. That keeps the
   [release rule](../README.md) intact.
@@ -111,10 +118,11 @@ launch. It says:
 
 ## Data
 
-Same append-only JSON-lines shape as the taste log, in a **separate log**
-(`data/public/events.jsonl`, gitignored, backed up like `data/taste/`).
-Personal taste and public preference never mix in storage; models may read
-both.
+**One log for everyone**: the taste log (`data/taste/events.jsonl`) gains a
+`listener` field on every event. The user's existing events become one
+listener's history (they consent like anyone else, and their past events
+are kept). Compendia (taste-data.md's user-defined genres) belong to the
+listener who makes them.
 
 New event types (the rest reuse the taste schema):
 
@@ -192,12 +200,20 @@ site should not depend on it:
 - No third-party CAPTCHA (it sends visitors' data elsewhere). A small
   self-hosted proof-of-work check if bots show up.
 
+## Collection metrics
+
+A page that reads the same log and shows how collection is going: picks
+per day, listeners, listener-hours, consistency on check pairs, picks per
+profile group (and which groups are too thin to learn from), and where
+visitors drop off (consent, profile, after N picks). Every listener can
+see it, the user included.
+
 ## Phases
 
 | | what | needs |
 |---|---|---|
-| 0 | A/B mode in the existing player, for the user only, writing `rating.choice` to the taste log | a pair view in the player (owned by the player session) |
-| 1 | public site: landing, consent, A/B of different-piece pairs, profile, delete link | clip export (Opus, loudness match), collector, hosting, terms reviewed |
+| 0 | the existing player gains listener ids, consent and an A/B view; the user is its first listener | changes to the player (owned by the player session) |
+| 1 | the player goes public: landing, profile, delete link, collection metrics page, hosted off the Spark | clip export (Opus, loudness match), collector, hosting, terms reviewed |
 | 2 | sibling pairs, reasons, "your taste" page | generating siblings; portraits from `analysis.py` |
 | 3 | preference model, first DPO fine-tune, new batches back on the site | a few thousand picks |
 | 4 | pair choice by uncertainty; per-group and per-listener generation | phase 3 working |
