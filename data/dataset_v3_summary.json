@@ -1,0 +1,862 @@
+{
+ "sources": {
+  "openscore-lieder": "CC0 1.0",
+  "openscore-quartets": "CC0 1.0",
+  "openscore-orchestra": "CC0 1.0 (scores; CC BY-SA annotations not used)",
+  "mutopia": "Public Domain or CC BY (per piece)",
+  "pdmx": "CC BY 4.0 (PDMX); uploader marked public domain / CC0"
+ },
+ "pieces": 12561,
+ "tokens": 40434556,
+ "by_source": {
+  "pdmx": {
+   "pieces": 10396,
+   "tokens": 27572683
+  },
+  "openscore-quartets": {
+   "pieces": 171,
+   "tokens": 4966264
+  },
+  "openscore-lieder": {
+   "pieces": 1110,
+   "tokens": 3003197
+  },
+  "mutopia": {
+   "pieces": 794,
+   "tokens": 2683968
+  },
+  "openscore-orchestra": {
+   "pieces": 90,
+   "tokens": 2208444
+  }
+ },
+ "by_era": {
+  "romantic": {
+   "pieces": 4012,
+   "tokens": 14450564
+  },
+  "baroque": {
+   "pieces": 1911,
+   "tokens": 8588118
+  },
+  "modern": {
+   "pieces": 2992,
+   "tokens": 6708972
+  },
+  "renaissance": {
+   "pieces": 2462,
+   "tokens": 5868894
+  },
+  "classical": {
+   "pieces": 841,
+   "tokens": 4495029
+  },
+  "folk": {
+   "pieces": 343,
+   "tokens": 322979
+  }
+ },
+ "by_style": {
+  "ensemble": {
+   "pieces": 7664,
+   "tokens": 31414425
+  },
+  "keyboard": {
+   "pieces": 1911,
+   "tokens": 6944905
+  },
+  "hymn": {
+   "pieces": 2986,
+   "tokens": 2075226
+  }
+ },
+ "by_family": {
+  "solo keyboard": {
+   "pieces": 4897,
+   "tokens": 9020131
+  },
+  "orchestra": {
+   "pieces": 353,
+   "tokens": 6922130
+  },
+  "mixed chamber": {
+   "pieces": 1162,
+   "tokens": 6021920
+  },
+  "strings": {
+   "pieces": 431,
+   "tokens": 6017484
+  },
+  "choir / voices": {
+   "pieces": 2729,
+   "tokens": 5879171
+  },
+  "voice(s) + keyboard": {
+   "pieces": 2538,
+   "tokens": 5584405
+  },
+  "winds / brass": {
+   "pieces": 451,
+   "tokens": 989315
+  }
+ },
+ "family_share_of_training_samples": {
+  "solo keyboard": 0.225,
+  "strings": 0.195,
+  "orchestra": 0.183,
+  "voice(s) + keyboard": 0.161,
+  "mixed chamber": 0.144,
+  "choir / voices": 0.068,
+  "winds / brass": 0.023
+ },
+ "top_lineups": {
+  "piano": {
+   "pieces": 4438,
+   "tokens": 7427875
+  },
+  "violin+viola+cello": {
+   "pieces": 239,
+   "tokens": 5350162
+  },
+  "piano+voice": {
+   "pieces": 1758,
+   "tokens": 3291014
+  },
+  "soprano+alto+tenor+bass": {
+   "pieces": 997,
+   "tokens": 2467416
+  },
+  "violin+viola+cello+contrabass+flute+oboe+clarinet+bassoon+horn+trumpet+timpani": {
+   "pieces": 47,
+   "tokens": 1357905
+  },
+  "alto+tenor+bass+voice": {
+   "pieces": 436,
+   "tokens": 1144244
+  },
+  "harpsichord": {
+   "pieces": 157,
+   "tokens": 1041292
+  },
+  "violin+viola+cello+contrabass+flute+oboe+clarinet+bassoon+horn+trumpet+trombone+timpani": {
+   "pieces": 25,
+   "tokens": 676505
+  },
+  "soprano+alto+tenor+bass+voice": {
+   "pieces": 206,
+   "tokens": 607527
+  },
+  "harp": {
+   "pieces": 34,
+   "tokens": 526318
+  },
+  "soprano+tenor+bass": {
+   "pieces": 228,
+   "tokens": 523858
+  },
+  "piano+soprano+alto+tenor+bass": {
+   "pieces": 106,
+   "tokens": 517018
+  },
+  "organ": {
+   "pieces": 256,
+   "tokens": 489008
+  },
+  "violin+viola+cello+contrabass+flute+oboe+clarinet+bassoon+horn+trumpet+trombone+tuba+timpani": {
+   "pieces": 19,
+   "tokens": 429420
+  },
+  "organ+soprano+alto+tenor+bass": {
+   "pieces": 66,
+   "tokens": 322426
+  },
+  "violin+viola+cello+contrabass+flute+oboe+clarinet+bassoon+horn": {
+   "pieces": 17,
+   "tokens": 250530
+  },
+  "harpsichord+violin+viola+cello": {
+   "pieces": 13,
+   "tokens": 245064
+  },
+  "piano+soprano": {
+   "pieces": 163,
+   "tokens": 227250
+  },
+  "piano+violin": {
+   "pieces": 40,
+   "tokens": 195479
+  },
+  "violin+viola+cello+contrabass": {
+   "pieces": 22,
+   "tokens": 182319
+  },
+  "soprano+alto+tenor": {
+   "pieces": 100,
+   "tokens": 169270
+  },
+  "violin+viola+cello+contrabass+flute+oboe+clarinet+bassoon+timpani": {
+   "pieces": 4,
+   "tokens": 161920
+  },
+  "tenor+bass": {
+   "pieces": 135,
+   "tokens": 152382
+  },
+  "voice": {
+   "pieces": 221,
+   "tokens": 152172
+  },
+  "piano+cello": {
+   "pieces": 24,
+   "tokens": 133981
+  },
+  "flute": {
+   "pieces": 142,
+   "tokens": 133797
+  },
+  "piano+clarinet": {
+   "pieces": 33,
+   "tokens": 133329
+  },
+  "harpsichord+violin+viola+cello+contrabass": {
+   "pieces": 4,
+   "tokens": 131005
+  },
+  "violin+viola+cello+contrabass+flute+oboe+clarinet+bassoon+horn+trumpet+trombone+timpani+soprano+alto+tenor+bass": {
+   "pieces": 2,
+   "tokens": 124148
+  },
+  "piano+bass": {
+   "pieces": 98,
+   "tokens": 119947
+  },
+  "harpsichord+violin+viola": {
+   "pieces": 9,
+   "tokens": 113208
+  },
+  "violin+viola+contrabass+strings+soprano+alto+tenor+bass": {
+   "pieces": 2,
+   "tokens": 107785
+  },
+  "harpsichord+violin+viola+cello+flute": {
+   "pieces": 4,
+   "tokens": 106981
+  },
+  "violin+cello": {
+   "pieces": 43,
+   "tokens": 104638
+  },
+  "violin+viola+cello+contrabass+flute+oboe+bassoon+horn+trumpet+timpani": {
+   "pieces": 2,
+   "tokens": 103819
+  },
+  "guitar": {
+   "pieces": 57,
+   "tokens": 98856
+  },
+  "soprano+tenor": {
+   "pieces": 84,
+   "tokens": 98545
+  },
+  "piano+flute": {
+   "pieces": 36,
+   "tokens": 97021
+  },
+  "contrabass+flute+oboe+clarinet+bassoon+saxophone+horn+trumpet+trombone+tuba+timpani+other": {
+   "pieces": 3,
+   "tokens": 96526
+  },
+  "harpsichord+violin+viola+cello+flute+oboe+bassoon+saxophone+horn+trombone+alto+tenor+bass": {
+   "pieces": 1,
+   "tokens": 93463
+  }
+ },
+ "by_split": {
+  "train": {
+   "pieces": 12217,
+   "tokens": 39313209
+  },
+  "val": {
+   "pieces": 344,
+   "tokens": 1121347
+  }
+ },
+ "by_source_era_tokens": {
+  "pdmx|romantic": 7411374,
+  "pdmx|baroque": 7369299,
+  "pdmx|renaissance": 5812721,
+  "pdmx|modern": 4084342,
+  "pdmx|classical": 2590914,
+  "openscore-quartets|romantic": 2368024,
+  "openscore-orchestra|romantic": 1829622,
+  "openscore-lieder|romantic": 1682205,
+  "openscore-quartets|classical": 1404171,
+  "openscore-lieder|modern": 1240078,
+  "openscore-quartets|modern": 1194069,
+  "mutopia|romantic": 1159339,
+  "mutopia|baroque": 860627,
+  "mutopia|classical": 398400,
+  "openscore-orchestra|baroque": 356258,
+  "pdmx|folk": 304033,
+  "mutopia|modern": 190483,
+  "openscore-lieder|classical": 78980,
+  "mutopia|renaissance": 56173,
+  "openscore-orchestra|classical": 22564,
+  "mutopia|folk": 18946,
+  "openscore-lieder|baroque": 1934
+ },
+ "rules": {
+  "keyboard_texture": {
+   "bars": 8,
+   "notes": 80,
+   "staves": 2,
+   "both_hands": 0.5,
+   "notes_per_bar": 4.0,
+   "poly": 0.15
+  },
+  "ensemble": {
+   "bars": 8,
+   "notes": 80,
+   "notes_per_bar": 3.0,
+   "active_parts": 2,
+   "active_share": 0.2
+  },
+  "duplicate_share": 0.5,
+  "style_weight": {
+   "keyboard": 1.0,
+   "hymn": 0.35,
+   "ensemble": 0.8
+  },
+  "source_weight": {
+   "openscore-lieder": 1.5,
+   "openscore-quartets": 1.5,
+   "openscore-orchestra": 1.5,
+   "mutopia": 1.2,
+   "pdmx": 1.0
+  },
+  "choir_weight": 0.5
+ },
+ "hymn_classifier": {
+  "labelled": 2007,
+  "training_accuracy": 0.977
+ },
+ "modes": {
+  "minor": 2366,
+  "major": 10724
+ },
+ "melody_matches": {
+  "weak_attribution_dropped": 20,
+  "well_attributed_kept": 245,
+  "dropped": [
+   [
+    "mutopia",
+    "Good King Wenceslas [GoodKingWenceslas]",
+    "Anonymous",
+    "trad"
+   ],
+   [
+    "mutopia",
+    "Sonata No. 8 “Pathétique” (2nd Movement: Adagio cantabile) [pathetique-2]",
+    "L. van Beethoven",
+    "safe"
+   ],
+   [
+    "pdmx",
+    "National Anthem",
+    "Unknown c.1745",
+    "trad"
+   ],
+   [
+    "pdmx",
+    "moonlight sonanta easier arrangment",
+    "L.van beethoven",
+    "safe"
+   ],
+   [
+    "pdmx",
+    "Yankee Doodle",
+    "unknown",
+    "trad"
+   ],
+   [
+    "pdmx",
+    "O tannenbaum Guaraldi",
+    "Traditional musicArranged by VINCE GUARALDI",
+    "trad"
+   ],
+   [
+    "pdmx",
+    "O For a Thousand Tongues",
+    "Carl G. Gläser 1792-1872",
+    "safe"
+   ],
+   [
+    "pdmx",
+    "We Wish You a Merry Christmas",
+    "Traditional",
+    "trad"
+   ],
+   [
+    "pdmx",
+    "Opus 27-2: Beethoven Moonlight - The first and second movements",
+    "L. van Beethoven",
+    "safe"
+   ],
+   [
+    "pdmx",
+    "Scherzo on We Wish You a Merry Christmas",
+    "Traditional",
+    "trad"
+   ],
+   [
+    "pdmx",
+    "Abide With Me",
+    "William. H. Monk 1861",
+    "safe"
+   ],
+   [
+    "pdmx",
+    "Salmo 119.41-48B",
+    "Melodia tradicional irlandesa",
+    "trad"
+   ],
+   [
+    "pdmx",
+    "Old Swedish folk tune - How Great Thou Art",
+    "Old Swedish folk tune",
+    "trad"
+   ],
+   [
+    "pdmx",
+    "Joy to the World (SATB)",
+    "George F. Handel (1742)",
+    "safe"
+   ],
+   [
+    "pdmx",
+    "Carol of the Bells (SAT)",
+    "Traditional",
+    "trad"
+   ],
+   [
+    "pdmx",
+    "775 Joy To The World Multi",
+    "George F. Handel 1742",
+    "safe"
+   ],
+   [
+    "pdmx",
+    "Oh Come All Ye Faithful",
+    "John F. Wade",
+    "safe"
+   ],
+   [
+    "pdmx",
+    "Himno nacional de Cuba. La Bayamesa.",
+    "Pedro Figueredo Cisneros",
+    "safe"
+   ],
+   [
+    "pdmx",
+    "Yankee Doodle - Anonymous (Traditional)",
+    "Anonymous (Traditional)",
+    "trad"
+   ],
+   [
+    "pdmx",
+    "Abide With Me (Voice and Piano)",
+    "William H. Monk",
+    "safe"
+   ]
+  ]
+ },
+ "duplicates_dropped_by_source_pair": {
+  "pdmx dup of pdmx": 339,
+  "pdmx dup of mutopia": 106,
+  "pdmx dup of openscore-lieder": 22,
+  "mutopia dup of mutopia": 21,
+  "pdmx dup of openscore-orchestra": 19,
+  "pdmx dup of openscore-quartets": 8,
+  "mutopia dup of openscore-lieder": 5,
+  "openscore-lieder dup of openscore-lieder": 4,
+  "mutopia dup of openscore-quartets": 4,
+  "mutopia dup of openscore-orchestra": 1
+ },
+ "dropped": {
+  "pdmx: low staves": 2249,
+  "pdmx: low notes": 1483,
+  "mutopia: instruments unknown": 689,
+  "pdmx: parse: measures": 618,
+  "mutopia: bar grid unknown (pickup)": 567,
+  "pdmx: duplicate of a kept piece": 494,
+  "openscore-lieder: composer not verifiably dead before 1931 (no)": 332,
+  "mutopia: ensemble: fewer than 2 active parts": 262,
+  "pdmx: parse: short": 191,
+  "mutopia: ensemble: too few notes": 174,
+  "mutopia: arranger not verifiably out of copyright": 151,
+  "pdmx: encode: time": 151,
+  "mutopia: no composer in source": 100,
+  "pdmx: low both_hands": 99,
+  "pdmx: ensemble: too few notes": 88,
+  "pdmx: low bars": 85,
+  "mutopia: composer not verifiably dead before 1931 (unknown)": 38,
+  "mutopia: composer not verifiably dead before 1931 (eu_only)": 37,
+  "pdmx: low notes_per_bar": 35,
+  "mutopia: duplicate of a kept piece": 31,
+  "pdmx: low poly": 30,
+  "pdmx: ensemble: fewer than 2 active parts": 28,
+  "openscore-quartets: composer not verifiably dead before 1931 (no)": 24,
+  "pdmx: melody matches a score by a composer in (or maybe in) copyright": 18,
+  "openscore-lieder: parse: measures": 12,
+  "mutopia: composer not verifiably dead before 1931 (no)": 10,
+  "mutopia: low poly": 9,
+  "pdmx: parse: 8/2": 9,
+  "pdmx: parse: 6/1": 9,
+  "pdmx: error: FileNotFoundError": 8,
+  "mutopia: low both_hands": 6,
+  "pdmx: parse: 9/2": 5,
+  "pdmx: parse: 7/2": 4,
+  "openscore-lieder: duplicate of a kept piece": 4,
+  "openscore-lieder: ensemble: too few notes": 2,
+  "mutopia: encode: time": 2,
+  "pdmx: parse: 20/4": 2,
+  "pdmx: parse: 16/4": 2,
+  "pdmx: parse: 17/4": 2,
+  "pdmx: parse: 13/4": 2,
+  "pdmx: parse: 20/2": 2,
+  "pdmx: parse: 36/8": 2,
+  "pdmx: parse: 4/1": 2,
+  "pdmx: parse: 24/4": 2,
+  "pdmx: parse: 12/2": 2,
+  "mutopia: melody matches a score by a composer in (or maybe in) copyright": 2,
+  "openscore-lieder: ensemble: fewer than 2 active parts": 1,
+  "openscore-lieder: parse: 28/4": 1,
+  "openscore-quartets: encode: time": 1,
+  "mutopia: low staves": 1,
+  "openscore-orchestra: parse: short": 1,
+  "pdmx: parse: 31/1": 1,
+  "pdmx: parse: 8/1": 1,
+  "pdmx: parse: 32/1": 1,
+  "pdmx: parse: 30/1": 1,
+  "pdmx: error: ParseError": 1,
+  "pdmx: parse: 10/2": 1
+ },
+ "composer_tokens": {
+  "Q1339": "Johann_Sebastian_Bach",
+  "Q3848833": "William_J_Kirkpatrick",
+  "Q255": "Ludwig_van_Beethoven",
+  "Q6200030": "John_R_Sweney",
+  "Q254": "Wolfgang_Amadeus_Mozart",
+  "Q7294": "Johannes_Brahms",
+  "Q5216466": "D_B_Towner",
+  "Q1724782": "William_Marshall",
+  "Q2579340": "W_H_Doane",
+  "Q2158096": "Robert_Lowry",
+  "Q7312": "Franz_Schubert",
+  "Q154792": "Orlando_Lasso",
+  "Q20726592": "Mrs_C_H_Morris",
+  "Q7302": "Georg_Friedrich_Handel",
+  "Q4887229": "Benedetto_Pallavicino",
+  "Q650573": "Ira_D_Sankey",
+  "Q7351": "Robert_Schumann",
+  "Q46096": "Felix_Mendelssohn",
+  "Q9695": "Henry_Purcell",
+  "Q7349": "Joseph_Haydn",
+  "Q7800551": "Tiburtio_Massaino",
+  "Q5083466": "Charles_Wesley",
+  "Q547783": "Tielman_Susato",
+  "Q322931": "William_B_Bradbury",
+  "Q5981828": "James_McGranahan",
+  "Q5322075": "E_O_Excell",
+  "Q614867": "G_F_Root",
+  "Q5566022": "Joseph_Barnby",
+  "Q316532": "Luca_Marenzio",
+  "Q464636": "Augusta_Holmes",
+  "Q277029": "Philippe_de_Monte",
+  "Q457145": "Sigismondo_d_India",
+  "Q6023038": "W_A_Ogden",
+  "Q102227166": "J_H_Tenney",
+  "Q5617903": "Frank_M_Davis",
+  "Q4700": "Claude_Debussy",
+  "Q5361764": "Rev_Elisha_A_Hoffman",
+  "Q5816281": "Asa_Hull",
+  "Q284127": "Jan_Tollius",
+  "Q3269824": "John_Bacchus_Dykes",
+  "Q212692": "Arthur_Sullivan",
+  "Q1340": "Antonio_Vivaldi",
+  "Q276246": "Josephine_Lang",
+  "Q1511": "Richard_Wagner",
+  "Q7315": "Pyotr_Ilyich_Tchaikovsky",
+  "Q561967": "Robert_Franz",
+  "Q87642969": "Domenico_Micheli",
+  "Q165824": "Johanna_Kinkel",
+  "Francisco Valls (1665-1747)": "Francisco_Valls",
+  "Q746420": "Samuel_Sebastian_Wesley",
+  "Q6231164": "J_E_Gould",
+  "Q1268": "Frederic_Chopin",
+  "Q611169": "Thomas_Crecquillon",
+  "Q56158": "Georges_Bizet",
+  "Q5815842": "Geo_C_Hugg",
+  "Q6688923": "Louise_Reichardt",
+  "Q104919": "Gabriel_Faure",
+  "Q591939": "Giaches_de_Wert",
+  "Q3107205": "Giovanni_Ghizzolo",
+  "Q215333": "Czerny_C",
+  "Q80621": "Edvard_Grieg",
+  "Q187192": "Erik_Satie",
+  "Q41309": "Franz_Liszt",
+  "Q76485": "Johann_Pachelbel",
+  "Q179277": "Giovanni_Pierluigi_da_Palestrina",
+  "Q153643": "Heinrich_Schutz",
+  "Q1349257": "Lowell_Mason",
+  "Q7298": "Antonin_Dvorak",
+  "Q150445": "Camille_Saint_Saens",
+  "Q6174846": "William_F_Sherwin",
+  "Q4352338": "H_P_Danks",
+  "Q57257": "Peter_Cornelius",
+  "Q549689": "Nicolas_Gombert",
+  "Q113622365": "J_B_Herbert",
+  "Q560746": "Constantijn_Huygens",
+  "Q1377115": "Alessandro_Striggio",
+  "Q357301": "John_Newton",
+  "Q215747": "Hugo_Wolf",
+  "Q4887488": "Liza_Lehmann",
+  "Q1403614": "Giovanni_de_Macque",
+  "Q3822793": "Leon_Leoni",
+  "Q1348460": "William_Billings",
+  "Q7317": "Giuseppe_Verdi",
+  "W. A. Mozart (1756-1791)": "W_A_Mozart",
+  "Q191499": "Scott_Joplin",
+  "Q553908": "Thomas_Weelkes",
+  "Q360184": "Cristobal_de_Morales",
+  "Q108278": "Michael_Praetorius",
+  "Q740077": "Halfdan_Kjerulf",
+  "Q2333985": "Claudio_Saracini",
+  "Q180278": "Charles_Gounod",
+  "Q153637": "Dietrich_Buxtehude",
+  "Q257456": "Fanny_Crosby",
+  "Q207355": "John_Dowland",
+  "Q316402": "Jacques_Arcadelt",
+  "Q898625": "P_P_Bliss",
+  "Q2132795": "Pierre_de_Manchicourt",
+  "Q946839": "Lodovico_Agostini",
+  "Q3175340": "Jean_de_Castro",
+  "Q41782936": "Joseph_Stephenson",
+  "Q64880": "Corona_Schroter",
+  "Johann Sebastian BACH (1685 - 1750)": "Johann_Sebastian_BACH",
+  "Q132682": "Modest_Mussorgsky",
+  "Q53068": "Claudio_Monteverdi",
+  "Q513185": "Franz_Xaver_Gruber",
+  "Q1493373": "Ippolito_Baccusi",
+  "Q3907903": "Pomponio_Nenna",
+  "Q143100": "Josquin_des_Prez",
+  "Q4772842": "A_J_Showalter",
+  "Q5998000": "James_R_Murray",
+  "Q368264": "Charles_Villiers_Stanford",
+  "Q122998": "Pauline_Viardot",
+  "Q75854": "Georg_Philipp_Telemann",
+  "Q466189": "Henry_Thomas_Smart",
+  "Q106989081": "Piero_Benedetti",
+  "Q109935505": "Flora_Hamilton_Cassel",
+  "Q934413": "Peter_Warlock",
+  "Q7304": "Gustav_Mahler",
+  "Q215128": "Tomas_Luis_de_Victoria",
+  "Q59625558": "T_C_O_Kane",
+  "Q467914": "Mykola_Leontovych",
+  "Q438090": "Jacob_Clemens_non_papa",
+  "Q1136470": "Costanzo_Porta",
+  "Q5991718": "William_Henry_Monk",
+  "Q230412": "Lili_Boulanger",
+  "Q62006114": "Thomas_Jarman",
+  "Q1388550": "John_Stainer",
+  "Q9726": "Gioacchino_Rossini",
+  "Q2402383": "Paul_Rubens",
+  "Q968593": "Claudin_de_Sermisy",
+  "Q707863": "Giovanni_Girolamo_Kapsperger",
+  "Q725724": "Giovanni_Maria_Artusi",
+  "Q16030485": "Edward_John_Hopkins",
+  "Q8019908": "William_Walker",
+  "Q132232": "Clara_Wieck",
+  "Q50186": "Francois_Couperin",
+  "Johann Friedrich Franz Burgmüller (1806-1874)": "Johann_Friedrich_Franz_Burgmuller",
+  "Q926744": "Domenico_Mazzocchi",
+  "Q3830307": "Leonardo_Meldert",
+  "Q110294": "Jan_Pieterszoon_Sweelinck",
+  "Q164882": "Hans_Leo_Hassler",
+  "Q34624": "Giovanni_Gabrieli",
+  "Q380517": "Claudio_Merulo",
+  "Q1525925": "Giovanni_Battista_Riccio",
+  "Q232035": "Francesca_Caccini",
+  "Q6033704": "H_R_Palmer",
+  "Q57139": "Max_Reger",
+  "Q447851": "Emilie_Mayer",
+  "Q774863": "George_Butterworth",
+  "Q309709": "Thomas_Arne",
+  "Q207789": "Thomas_Tallis",
+  "José de Torres y Martinez Bravo [1665-1738]": "Jose_de_Torres_y_Martinez_Bravo",
+  "Q312615": "Adriaan_Willaert",
+  "Q192958": "Carlo_Gesualdo",
+  "Q323458": "Charles_C_Converse",
+  "Q1584239": "Wilhelm_Brockhaus_1819_1888"
+ },
+ "pieces_per_composer": {
+  "(other)": 4256,
+  "Johann_Sebastian_Bach": 546,
+  "William_J_Kirkpatrick": 339,
+  "Ludwig_van_Beethoven": 274,
+  "John_R_Sweney": 247,
+  "Wolfgang_Amadeus_Mozart": 242,
+  "Johannes_Brahms": 204,
+  "D_B_Towner": 192,
+  "William_Marshall": 171,
+  "W_H_Doane": 162,
+  "Robert_Lowry": 151,
+  "Franz_Schubert": 150,
+  "Orlando_Lasso": 127,
+  "Mrs_C_H_Morris": 123,
+  "Georg_Friedrich_Handel": 112,
+  "Benedetto_Pallavicino": 112,
+  "Ira_D_Sankey": 104,
+  "Robert_Schumann": 100,
+  "Felix_Mendelssohn": 99,
+  "Henry_Purcell": 98,
+  "Joseph_Haydn": 94,
+  "Tiburtio_Massaino": 89,
+  "Charles_Wesley": 88,
+  "Tielman_Susato": 85,
+  "William_B_Bradbury": 82,
+  "James_McGranahan": 80,
+  "E_O_Excell": 79,
+  "G_F_Root": 79,
+  "Joseph_Barnby": 75,
+  "Luca_Marenzio": 75,
+  "Augusta_Holmes": 74,
+  "Philippe_de_Monte": 74,
+  "Sigismondo_d_India": 67,
+  "W_A_Ogden": 65,
+  "J_H_Tenney": 65,
+  "Frank_M_Davis": 64,
+  "Claude_Debussy": 63,
+  "Rev_Elisha_A_Hoffman": 62,
+  "Asa_Hull": 61,
+  "Jan_Tollius": 60,
+  "John_Bacchus_Dykes": 60,
+  "Arthur_Sullivan": 55,
+  "Antonio_Vivaldi": 55,
+  "Josephine_Lang": 52,
+  "Richard_Wagner": 52,
+  "Pyotr_Ilyich_Tchaikovsky": 51,
+  "Robert_Franz": 49,
+  "Domenico_Micheli": 48,
+  "Johanna_Kinkel": 47,
+  "Francisco_Valls": 47,
+  "Samuel_Sebastian_Wesley": 46,
+  "J_E_Gould": 46,
+  "Frederic_Chopin": 45,
+  "Thomas_Crecquillon": 45,
+  "Georges_Bizet": 44,
+  "Geo_C_Hugg": 44,
+  "Louise_Reichardt": 42,
+  "Gabriel_Faure": 41,
+  "Giaches_de_Wert": 41,
+  "Giovanni_Ghizzolo": 41,
+  "Czerny_C": 40,
+  "Edvard_Grieg": 39,
+  "Erik_Satie": 38,
+  "Franz_Liszt": 38,
+  "Johann_Pachelbel": 38,
+  "Giovanni_Pierluigi_da_Palestrina": 36,
+  "Heinrich_Schutz": 36,
+  "Lowell_Mason": 35,
+  "Antonin_Dvorak": 34,
+  "Camille_Saint_Saens": 34,
+  "William_F_Sherwin": 34,
+  "H_P_Danks": 34,
+  "Peter_Cornelius": 33,
+  "Nicolas_Gombert": 33,
+  "J_B_Herbert": 33,
+  "Constantijn_Huygens": 33,
+  "Alessandro_Striggio": 32,
+  "John_Newton": 31,
+  "Hugo_Wolf": 29,
+  "Liza_Lehmann": 29,
+  "Giovanni_de_Macque": 29,
+  "Leon_Leoni": 29,
+  "William_Billings": 29,
+  "Giuseppe_Verdi": 28,
+  "W_A_Mozart": 28,
+  "Scott_Joplin": 27,
+  "Thomas_Weelkes": 27,
+  "Cristobal_de_Morales": 27,
+  "Michael_Praetorius": 27,
+  "Halfdan_Kjerulf": 27,
+  "Claudio_Saracini": 27,
+  "Charles_Gounod": 26,
+  "Dietrich_Buxtehude": 26,
+  "Fanny_Crosby": 26,
+  "John_Dowland": 25,
+  "Jacques_Arcadelt": 25,
+  "P_P_Bliss": 25,
+  "Pierre_de_Manchicourt": 25,
+  "Lodovico_Agostini": 25,
+  "Jean_de_Castro": 25,
+  "Joseph_Stephenson": 25,
+  "Corona_Schroter": 24,
+  "Johann_Sebastian_BACH": 24,
+  "Modest_Mussorgsky": 24,
+  "Claudio_Monteverdi": 24,
+  "Franz_Xaver_Gruber": 24,
+  "Ippolito_Baccusi": 24,
+  "Pomponio_Nenna": 24,
+  "Josquin_des_Prez": 24,
+  "A_J_Showalter": 24,
+  "James_R_Murray": 24,
+  "Charles_Villiers_Stanford": 23,
+  "Pauline_Viardot": 23,
+  "Georg_Philipp_Telemann": 23,
+  "Henry_Thomas_Smart": 23,
+  "Piero_Benedetti": 23,
+  "Flora_Hamilton_Cassel": 23,
+  "Peter_Warlock": 22,
+  "Gustav_Mahler": 21,
+  "Tomas_Luis_de_Victoria": 21,
+  "T_C_O_Kane": 21,
+  "Mykola_Leontovych": 20,
+  "Jacob_Clemens_non_papa": 20,
+  "Costanzo_Porta": 20,
+  "William_Henry_Monk": 20,
+  "Lili_Boulanger": 19,
+  "Thomas_Jarman": 19,
+  "John_Stainer": 19,
+  "Gioacchino_Rossini": 18,
+  "Paul_Rubens": 18,
+  "Claudin_de_Sermisy": 18,
+  "Giovanni_Girolamo_Kapsperger": 18,
+  "Giovanni_Maria_Artusi": 18,
+  "Edward_John_Hopkins": 18,
+  "William_Walker": 18,
+  "Clara_Wieck": 17,
+  "Francois_Couperin": 17,
+  "Johann_Friedrich_Franz_Burgmuller": 17,
+  "Domenico_Mazzocchi": 17,
+  "Leonardo_Meldert": 17,
+  "Jan_Pieterszoon_Sweelinck": 16,
+  "Hans_Leo_Hassler": 16,
+  "Giovanni_Gabrieli": 16,
+  "Claudio_Merulo": 16,
+  "Giovanni_Battista_Riccio": 16,
+  "Francesca_Caccini": 16,
+  "H_R_Palmer": 16,
+  "Max_Reger": 15,
+  "Emilie_Mayer": 15,
+  "George_Butterworth": 15,
+  "Thomas_Arne": 15,
+  "Thomas_Tallis": 15,
+  "Jose_de_Torres_y_Martinez_Bravo": 15,
+  "Adriaan_Willaert": 15,
+  "Carlo_Gesualdo": 15,
+  "Charles_C_Converse": 15,
+  "Wilhelm_Brockhaus_1819_1888": 15
+ },
+ "vocab_size": 572
+}

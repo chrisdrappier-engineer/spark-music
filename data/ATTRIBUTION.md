@@ -59,6 +59,51 @@ project's own LilyPond renderings, fetched from mutopiaproject.org/ftp/ on
 2026-12-09 to `data/raw/mutopia/midi/` (gitignored). Composers are checked by
 the same died-before-1931 rule.
 
+Used in dataset v3 (2026-12-09): 794 pieces (MIDI files), composer from each
+piece's `.ly` header (`tools/scan_mutopia.py`, manifest in
+`data/raw/mutopia/manifest.jsonl`). Each piece in
+`data/raw/dataset_v3/pieces.jsonl` keeps its licence, `maintainer` (the
+typesetter) and header `copyright` line; for CC BY pieces the credit line is
+"Mutopia Project, typeset by <maintainer> (<copyright line>)", collected into
+a release's notes. Pieces whose headers name an arranger who is not
+verifiably out of copyright (and is not the typesetter, who licensed the
+arrangement) are left out, as are pieces whose header licence text mentions
+share-alike, non-commercial or no-derivatives terms.
+
+## OpenScore Orchestra (scores CC0) — training data
+
+https://github.com/MarkGotham/Hauptstimme (the OpenScore Orchestra / "Hauptstimme"
+corpus), pinned commit 9309b15c44b8e1e8c5ebce5b88173a16f72dd243. The README's
+licence section: "Scores: CC0 1.0 Universal; Annotations: CC-By-SA; Code: MIT",
+and every score file's own rights line says "Score: CC0 1.0 Universal;
+Annotations: CC-By-SA". The CC BY-SA theme annotations sit in the files as
+lyrics and staff text; spark-music's reader takes only notes, metre, key,
+tempo and dynamics, never lyrics or text, and the separate `_melody.mxl`
+reductions and annotation exports are not used. Downloaded on 2026-12-09 by
+the parallel Codex research session to
+`/home/cdrappier/spark-music-source-research/openscore-orchestra/` (read in
+place, outside this repo). 90 movements used in dataset v3: Bach (Mass in B
+minor, Brandenburg Concertos 3 and 4), Beethoven (the nine symphonies), Brahms
+(the four symphonies), Bruckner (Symphony No. 5), Haydn and Schubert. Credit:
+"OpenScore Orchestra (CC0), transcribed by the OpenScore and MuseScore
+community".
+
+## VS Chamber Orchestra 2: Community Edition (CC0) — rendering samples
+
+https://github.com/sgossner/VSCO-2-CE, cloned 2026-12-09 to
+`data/raw/samples/vsco2/src/` (not committed). LICENSE: CC0 1.0 Universal.
+The readme asks for credit to "Versilian Studios/Sam Gossner, and/or Ivy
+Audio/Simon Dalzell" and a link to the VSCO: CE homepage
+(http://vis.versilstudios.net/vsco-community.html), and asks that the
+samples not be sold directly (a request; the samples are only used to render
+pieces). Used by `spark_music/ensemble.py`: strings (violin solo and section,
+viola and cello sections, solo double bass), woodwinds, brass, harp and
+timpani, sustain/vibrato articulations. Not used: the organ (its Info.txt
+gives its own narrower grant, "Bearer is granted right to redistribute this
+sample set", not a plain CC0 dedication), "Miscellania Raw" and the VSCO 1
+percussion (the 1.1.0 notes call them legacy material "on a strictly as-is
+basis").
+
 ## Piano samples
 
 Renders can use these sample sets (downloaded to `data/raw/samples/`, not

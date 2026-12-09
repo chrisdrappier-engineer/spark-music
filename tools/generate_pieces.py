@@ -5,15 +5,18 @@ Usage (from the repo root):
         --plan baroque:Johann_Sebastian_Bach:90 romantic:Frederic_Chopin:100 folk::70 ... \
         [--candidates 3] [--temperature 0.95] [--top-p 0.95] [--report overnight/pieces.json]
 
-For every plan entry (era:composer:seconds[:major|minor]; empty composer =
-COMP_other) the model writes N candidates (3N when a mode is asked for; then a
+For every plan entry (era:composer:seconds[:major|minor[:lineup[:style]]];
+empty composer = COMP_other; lineup = comma-separated instrument classes for
+models with instrument tokens, default --lineup) the model writes N candidates (3N when a mode is asked for; then a
 candidate in that mode is preferred). Each candidate is checked for memorisation against
 every training and validation piece (any shared transposition-invariant 8-bar
 n-gram of whole bars or of the top melodic line rejects it; 4-bar overlaps
 are counted and reported) and scored by how
 close its statistics sit to the training set's. The closest clean candidate is
-rendered to renders/<stamp>-<nn>-<era>[-composer]/ with mix.wav, piece.mid,
-meta.json and sections.json.
+rendered to renders/<stamp>-<nn>-<era>[-composer][-lineup]/ with mix.wav,
+piece.mid, meta.json and sections.json. Solo piano renders FluidR3 plus the
+--banks pianos; any other lineup renders once on VSCO 2 samples
+(spark_music.ensemble).
 """
 import argparse
 import json
@@ -24,7 +27,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from spark_music import piano, sampler  # noqa: E402
+from spark_music import ensemble, piano, sampler  # noqa: E402
 from spark_music.analysis import bar_grams, bars_from_tokens, distance, melody_grams, mode_of, stats  # noqa: E402
 from spark_music.generate import generate, load  # noqa: E402
 
@@ -32,13 +35,21 @@ REF_KEYS = ["notes_per_bar", "pc_entropy", "scale_consistency", "repetition", "e
 KEY_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
 
 
-def training_index(data: Path, v):
+def training_index(data: Path, v, lineups=()):
+    """Memorisation grams over every piece, and reference statistics: for all
+    pieces (key None) and for each requested lineup with 50+ pieces (key: the
+    lineup joined by '+'), so solo piano is compared with solo piano."""
     tokens = np.load(data / "tokens.npy")
     pieces = [json.loads(line) for line in open(data / "pieces.jsonl")]
     g8, g4, gm = {}, {}, {}
-    ref = {k: [] for k in REF_KEYS}
     rng = np.random.default_rng(0)
-    sample = set(rng.choice(len(pieces), min(800, len(pieces)), replace=False).tolist())
+    groups = {None: list(range(len(pieces)))}
+    for lu in lineups:
+        idx = [i for i, p in enumerate(pieces) if "+".join(p.get("lineup") or ["piano"]) == lu]
+        if len(idx) >= 50:
+            groups[lu] = idx
+    sample = {k: set(rng.choice(idx, min(800, len(idx)), replace=False).tolist()) for k, idx in groups.items()}
+    ref = {k: {m: [] for m in REF_KEYS} for k in groups}
     for i, p in enumerate(pieces):
         bars = bars_from_tokens(tokens[p["offset"]: p["offset"] + p["length"]], v)
         for h in bar_grams(bars, 8):
@@ -47,12 +58,23 @@ def training_index(data: Path, v):
             g4.setdefault(h, i)
         for h in melody_grams(bars):
             gm.setdefault(h, i)
-        if i in sample:
-            s = stats(bars)
-            for k in REF_KEYS:
-                ref[k].append(s[k])
-    ref_stats = {k: (float(np.mean(x)), float(np.std(x))) for k, x in ref.items()}
+        s = None
+        for k in groups:
+            if i in sample[k]:
+                s = s or stats(bars)
+                for m in REF_KEYS:
+                    ref[k][m].append(s[m])
+    ref_stats = {k: {m: (float(np.mean(x)), float(np.std(x))) for m, x in r.items()} for k, r in ref.items()}
     return pieces, g8, g4, gm, ref_stats
+
+
+GROUPS = {("violin", "viola", "cello"): "String quartet", ("piano", "voice"): "Voice and piano",
+          ("piano", "soprano"): "Soprano and piano", ("soprano", "alto", "tenor", "bass"): "Choir",
+          ("flute", "oboe", "clarinet", "bassoon", "horn"): "Wind quintet"}
+
+
+def lineup_words(lineup: list[str]) -> str:
+    return GROUPS.get(tuple(lineup)) or ", ".join(x.capitalize() if i == 0 else x for i, x in enumerate(lineup))
 
 
 def key_label(key: int, mode: str) -> str:
@@ -96,15 +118,25 @@ def main():
                     help="instruments for models with instrument tokens, comma-separated (e.g. violin,viola,cello); "
                          "a plan entry may override it with a 5th field: era:composer:seconds:mode:lineup")
     ap.add_argument("--style", default="keyboard", help="STYLE tag for models that have one: keyboard, hymn, ensemble")
+    ap.add_argument("--batch", type=int, default=None, help="batch number shown by the player")
+    ap.add_argument("--training-data", default="PDMX (CC BY 4.0) piano scores by composers who died before 1931 "
+                    "+ traditional tunes", help="described in meta.json")
     ap.add_argument("--banks", nargs="*", default=["upright_kw"],
                     help="sample pianos to render besides the FluidR3 mix.wav (default: the Kawai upright)")
     a = ap.parse_args()
 
     model, v, ck = load(a.ckpt)
     print(f"loaded {a.ckpt}: step {ck['step']}, val loss {ck['val_loss']:.4f}", flush=True)
-    pieces, g8, g4, gm, ref = training_index(Path(a.data), v)
+    def plan_lineup(entry):
+        rest = entry.split(":")[3:]
+        return ",".join(sorted(set((rest[1] if len(rest) > 1 and rest[1] else a.lineup).split(","))))
+    from spark_music.tokens import sort_lineup
+    wanted = {"+".join(sort_lineup(plan_lineup(e).split(","))) for e in a.plan} if v.instruments else set()
+    pieces, g8, g4, gm, refs = training_index(Path(a.data), v, wanted)
     print(f"indexed {len(pieces)} training pieces: {len(g8)} 8-bar and {len(g4)} 4-bar grams", flush=True)
-    print("training stats (mean, std):", json.dumps({k: [round(m, 3), round(s, 3)] for k, (m, s) in ref.items()}))
+    for k, r in refs.items():
+        print(f"training stats for {k or 'all pieces'} (mean, std):",
+              json.dumps({m: [round(x, 3), round(y, 3)] for m, (x, y) in r.items()}))
 
     out_root = Path(a.out)
     stamp = time.strftime("%Y%m%d-%H%M")
@@ -113,6 +145,8 @@ def main():
         era, comp, secs, *rest = entry.split(":")
         want_mode = rest[0] if rest and rest[0] else None
         lineup = (rest[1] if len(rest) > 1 and rest[1] else a.lineup).split(",")
+        lkey = "+".join(sort_lineup(lineup)) if v.instruments else None
+        ref = refs.get(lkey, refs[None])
         style = rest[2] if len(rest) > 2 and rest[2] else a.style
         comp = comp or None
         if comp and comp not in v.composers:
@@ -156,18 +190,25 @@ def main():
         elif want_mode:
             print(f"[{n}] no clean {want_mode} candidate; using the closest of any mode", flush=True)
         rec, body = min(clean, key=lambda x: x[0]["distance"])
-        piece = v.decode(body)
-        mix, played = piano.render(piece, seed=rec["seed"])
+        piece = v.decode(v.prefix(era, comp, style, lineup if v.instruments else None) + body)
+        solo_piano = not v.instruments or piece["lineup"] == ["piano"]
+        if solo_piano:
+            mix, played = piano.render(piece, seed=rec["seed"])
+        else:
+            mix, played, used = ensemble.render(piece, seed=rec["seed"], era=era)
         seconds = len(mix) / piano.SR
         ts, key, tempo = first_state(body, v)
         key_name = key_label(key, mode_of(bars_from_tokens(body, v), key))
         comp_words = comp.replace("_", " ") if comp else None
-        title = f"No. {n} · {key_name}, {ts}"
+        group = "" if solo_piano else lineup_words(piece["lineup"]) + " · "
+        title = f"No. {n} · {group}{key_name}, {ts}"
         name = f"{stamp}-{n:02d}-{era}" + (f"-{comp.split('_')[-1].lower()}" if comp else "")
+        if not solo_piano:
+            name += "-" + "-".join(piece["lineup"])[:40]
         d = out_root / name
         d.mkdir(parents=True, exist_ok=True)
         piano.write_wav(d / "mix.wav", mix)
-        piano.write_midi(d / "piece.mid", piece, played)
+        (piano.write_midi if solo_piano else ensemble.write_midi)(d / "piece.mid", piece, played)
         (d / "tokens.json").write_text(json.dumps(body))
         perf = piano.Performance(piece, seed=rec["seed"])
         sections = []
@@ -206,8 +247,24 @@ def main():
             "render": {"voice": "FluidR3_GM piano (program 0)", "reverb": 0.35,
                        "performance": "phrase-end rubato every 4 bars, final ritardando, dynamics -> velocity, "
                                       "legato bass pedal"},
-            "training_data": "PDMX (CC BY 4.0) piano scores by composers who died before 1931 + traditional tunes",
+            "training_data": a.training_data,
         }
+        if a.batch is not None:
+            meta["batch"] = a.batch
+        if not solo_piano:
+            meta["render"] = {
+                "voice": "VSCO 2 Community Edition samples (CC0) per instrument; piano parts on the Kawai upright",
+                "instruments": used, "reverb": 0.35,
+                "substitutions": {k: v_ for k, v_ in used.items() if k != v_ and not (k == "violin" and v_ == "violin_solo")},
+                "performance": "phrase-end rubato every 4 bars, final ritardando, dynamics -> velocity",
+                "takes": [{"bank": "vsco2", "file": "mix.wav", "label": "VSCO 2 CE orchestra (CC0) + Kawai upright",
+                           "credit": ensemble.CREDIT}],
+            }
+            (d / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
+            print(f"[{n}] -> {d} ({seconds:.0f}s)", flush=True)
+            entry_rep["published"] = {"dir": str(d), "seed": rec["seed"], "title": title, "seconds": round(seconds, 1)}
+            report.append(entry_rep)
+            continue
         takes = [{"bank": "fluid", "file": "mix.wav", "label": "FluidR3 GM piano (MIT)"}]
         for bank in a.banks:
             bmix, _ = piano.render(piece, seed=rec["seed"], bank=bank, era=era)
@@ -220,7 +277,8 @@ def main():
         entry_rep["published"] = {"dir": str(d), "seed": rec["seed"], "title": title, "seconds": round(seconds, 1)}
         report.append(entry_rep)
     if a.report:
-        Path(a.report).write_text(json.dumps({"training_stats": ref, "pieces": report}, indent=1) + "\n")
+        Path(a.report).write_text(json.dumps({"training_stats": {str(k): r for k, r in refs.items()},
+                                              "pieces": report}, indent=1) + "\n")
 
 
 if __name__ == "__main__":
