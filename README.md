@@ -101,6 +101,14 @@ synthetic hall. The samples are not committed; download them into
 `mix.wav` (FluidR3) and lists the takes in `meta.json`; the player shows a
 button per piano.
 
+Sampling runs with a loop guard (`spark_music/generate.py`, `LoopGuard`): the
+model's main failure was repeating the bar it had just written (up to 19
+identical bars in a row), which real scores almost never do. A finished bar
+that would be the third identical bar in a row, or push close-range (within
+4 bars) or total exact repetition past real-music levels (12% and 25%), is
+re-written, up to 6 times at a rising temperature. `--no-loop-guard` turns it
+off; `--seeds` writes given drafts without the candidate search.
+
 The web player lists every piece with its era and composer tags, length,
 key, metre and the checkpoint that wrote it, with an 8-bar timeline you can
 click to jump. It binds to 127.0.0.1 unless `--host` is given; it has no

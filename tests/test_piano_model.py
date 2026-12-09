@@ -137,5 +137,75 @@ class TestGenerate(unittest.TestCase):
             self.assertEqual(pos, sorted(pos))
 
 
+class LoopingModel:
+    """Stands in for a model that wants to write the same bar forever:
+    BAR POS_0 PITCH_60 DUR_12 POS_12 PITCH_64 DUR_12 BAR ..., with the
+    preferred token far likelier than the rest but not certain."""
+
+    def __init__(self, v, device):
+        import torch
+        from types import SimpleNamespace
+        self.c = SimpleNamespace(ctx=512)
+        self.v, self.dev = v, device
+        nxt = {"BAR": "POS_0", "POS_0": "PITCH_60", "PITCH_60": "DUR_12", "POS_12": "PITCH_64",
+               "PITCH_64": "DUR_12"}
+        self.table = torch.zeros(len(v), len(v))
+        for a, b in nxt.items():
+            self.table[v[a], v[b]] = 9.0
+        self.table[v["COMP_X"], v["BAR"]] = 9.0
+        self.table[v["DUR_12"], v["POS_12"]] = 6.0
+        self.table[v["DUR_12"], v["BAR"]] = 6.0
+
+    def __call__(self, x):
+        return self.table[x[0, -1].item()].to(self.dev)[None, None, :].expand(1, x.shape[1], -1)
+
+
+class TestLoopGuard(unittest.TestCase):
+    def test_third_identical_bar_is_refused(self):
+        from spark_music.generate import LoopGuard
+        g = LoopGuard()
+        for s in (1, 2, 3, 4, 5, 5):
+            self.assertTrue(g.allows(s))
+            g.add(s)
+        self.assertFalse(g.allows(5))
+        self.assertTrue(g.allows(6))
+
+    def test_near_repeats_are_rationed_but_distant_returns_allowed(self):
+        from spark_music.generate import LoopGuard
+        g = LoopGuard()
+        for s in range(1, 21):
+            g.add(s)
+        self.assertTrue(g.allows(1))        # a theme coming back 20 bars later
+        g = LoopGuard()
+        for s in (1, 2, 1, 2):               # an A B A B vamp, inside the 4-bar grace
+            self.assertTrue(g.allows(s))
+            g.add(s)
+        self.assertFalse(g.allows(1))       # a third near repeat in 5 bars is too many
+
+    def test_guard_breaks_a_model_that_loops(self):
+        import torch
+        from spark_music.analysis import bars_from_tokens
+        from spark_music.generate import generate
+        if not torch.cuda.is_available():
+            self.skipTest("generation uses CUDA autocast")
+        v = Vocab(["X"])
+        model = LoopingModel(v, "cuda")
+
+        def longest_run(body):
+            sigs = [tuple(sorted(b)) for b in bars_from_tokens(body, v)]
+            best = run = 1
+            for x, y in zip(sigs, sigs[1:]):
+                run = run + 1 if x == y and x else 1
+                best = max(best, run)
+            return best
+
+        raw = generate(model, v, "romantic", "X", seconds=40, seed=3, device="cuda", loop_guard=False)
+        info = {}
+        guarded = generate(model, v, "romantic", "X", seconds=40, seed=3, device="cuda", info=info)
+        self.assertGreaterEqual(longest_run(raw), 4)
+        self.assertLessEqual(longest_run(guarded), 2 + 1)  # at most one bar kept after max_retries
+        self.assertGreater(info["rejected_bars"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

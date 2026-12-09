@@ -7,6 +7,17 @@ appear mid-piece. Pieces longer than the context are continued with a sliding
 window rebuilt the way training windows are (BOS ERA COMP CONT TS KEY TEMPO +
 recent bars). Generation stops at EOS (allowed once the piece is long enough)
 or at a bar line once the target duration is reached.
+
+Loop guard: the model's failure mode is repeating the bar it just wrote
+(up to 19 identical bars in a row), which real scores almost never do
+(training set: median 0%, 90th percentile 13% of bars repeat one of the
+previous four; runs of identical bars are 1-2 long). Repeats at a distance,
+like a returning theme, are normal (exact repeats anywhere: median 6%,
+90th percentile 31%). So each finished bar is checked against LoopGuard;
+a bar that would make a third identical bar in a row, or push near or total
+repetition past those levels, is thrown away and re-sampled (up to
+max_retries times, then kept), each retry at a 15% higher temperature so a
+model that is sure of the same bar is pushed off it.
 """
 
 from __future__ import annotations
@@ -27,6 +38,58 @@ def load(path: str, device: str = "cuda") -> tuple[MusicLM, Vocab, dict]:
     model.load_state_dict(ck["model"])
     model.to(device).eval()
     return model, Vocab.from_json(ck["vocab"]), ck
+
+
+class LoopGuard:
+    """Decides whether a just-finished bar repeats too much (see module doc)."""
+
+    def __init__(self, max_run: int = 2, near_window: int = 4, near_budget: float = 0.12,
+                 total_budget: float = 0.25, grace_bars: int = 4, min_span: int = 16):
+        self.max_run, self.near_window, self.min_span = max_run, near_window, min_span
+        self.near_budget, self.total_budget, self.grace = near_budget, total_budget, grace_bars
+        self.sigs: list[int] = []
+        self.near = 0
+        self.total = 0
+
+    @staticmethod
+    def signature(v: Vocab, bar_tokens: list[int]) -> int:
+        pos, notes = 0, []
+        for t in bar_tokens:
+            tok = v.itos[t]
+            if tok.startswith("POS_"):
+                pos = int(tok[4:])
+            elif tok.startswith("PITCH_"):
+                notes.append((pos, int(tok[6:])))
+        return hash(tuple(sorted(notes))) if notes else 0
+
+    def verdict(self, sig: int) -> tuple[bool, bool, bool]:
+        """(run, near, total): which repeats this bar would be."""
+        if not sig:
+            return False, False, False
+        run = len(self.sigs) >= self.max_run and all(x == sig for x in self.sigs[-self.max_run:])
+        near = sig in self.sigs[-self.near_window:]
+        total = sig in self.sigs
+        return run, near, total
+
+    def allows(self, sig: int) -> bool:
+        run, near, total = self.verdict(sig)
+        if run:
+            return False
+        n = sum(1 for x in self.sigs if x) + 1
+        if n <= self.grace:
+            return True
+        n = max(n, self.min_span)  # budgets are shares of at least 16 bars, so one early repeat is fine
+        if near and (self.near + 1) / n > self.near_budget:
+            return False
+        if total and (self.total + 1) / n > self.total_budget:
+            return False
+        return True
+
+    def add(self, sig: int) -> None:
+        _, near, total = self.verdict(sig)
+        self.near += near
+        self.total += total
+        self.sigs.append(sig)
 
 
 class Grammar:
@@ -60,8 +123,10 @@ class Grammar:
 @torch.no_grad()
 def generate(model: MusicLM, v: Vocab, era: str, composer: str | None, seconds: float = 90,
              temperature: float = 0.95, top_p: float = 0.95, seed: int = 0, device: str = "cuda",
-             min_fraction: float = 0.6, max_fraction: float = 1.4, log=None) -> list[int]:
-    """Body tokens (BAR ... ), ending on a bar line. Prefix tokens are not included."""
+             min_fraction: float = 0.6, max_fraction: float = 1.4, log=None,
+             loop_guard: bool = True, max_retries: int = 6, info: dict | None = None) -> list[int]:
+    """Body tokens (BAR ... ), ending on a bar line. Prefix tokens are not included.
+    info, if given, receives counts of bars the loop guard rejected."""
     g = torch.Generator(device=device).manual_seed(seed)
     gram = Grammar(v, device)
     prefix = v.prefix(era, composer)
@@ -75,6 +140,10 @@ def generate(model: MusicLM, v: Vocab, era: str, composer: str | None, seconds: 
     elapsed = 0.0      # seconds up to the start of the current bar
     prev_kind = "COMP"
     empty_run = 0      # consecutive bars without notes
+    guard = LoopGuard() if loop_guard else None
+    snap = None        # state at the start of the current bar, to re-sample it
+    retries = 0
+    rejected = forced = 0
     t0 = time.time()
     while True:
         # Context: whole piece if it fits, else a window starting at a bar line.
@@ -108,13 +177,29 @@ def generate(model: MusicLM, v: Vocab, era: str, composer: str | None, seconds: 
             allowed[:] = False
             allowed[gram.bar] = True
         logits[~allowed] = float("-inf")
-        probs = torch.softmax(logits / temperature, dim=-1)
+        # Re-writing a refused bar: loosen up a little more on each try.
+        temp = temperature * (1 + 0.15 * retries)
+        probs = torch.softmax(logits / temp, dim=-1)
         sp, si = torch.sort(probs, descending=True)
         cut = torch.cumsum(sp, 0) - sp > top_p
         sp[cut] = 0
         t = int(si[torch.multinomial(sp / sp.sum(), 1, generator=g)])
         tok = v.itos[t]
         kind = v.kind(t)
+        if guard and t in (gram.eos, gram.bar) and bar_starts and snap and elapsed < seconds * max_fraction:
+            sig = LoopGuard.signature(v, body[bar_starts[-1]:])
+            if not guard.allows(sig) and retries < max_retries:
+                # Throw the bar away and write it again.
+                retries += 1
+                rejected += 1
+                del body[bar_starts[-1] + 1:]
+                tempo, bar_len, empty_run = snap
+                pos, last_pitch, prev_kind = -1, -1, "BAR"
+                continue
+            if retries >= max_retries and not guard.allows(sig):
+                forced += 1
+            guard.add(sig)
+            retries = 0
         if t == gram.eos:
             break
         if t == gram.bar:
@@ -129,6 +214,7 @@ def generate(model: MusicLM, v: Vocab, era: str, composer: str | None, seconds: 
             else:
                 empty_run = 0
             bar_starts.append(len(body))
+            snap = (tempo, bar_len, empty_run)
             pos = -1
             last_pitch = -1
         elif kind == "TS":
@@ -146,5 +232,7 @@ def generate(model: MusicLM, v: Vocab, era: str, composer: str | None, seconds: 
         if log and len(body) % 2000 == 0:
             log(f"  {len(body)} tokens, {len(bar_starts)} bars, {elapsed:.0f}s of music, "
                 f"{time.time() - t0:.0f}s wall")
+    if info is not None:
+        info.update({"rejected_bars": rejected, "kept_after_retries": forced})
     return body
 

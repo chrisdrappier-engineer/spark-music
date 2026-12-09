@@ -88,6 +88,10 @@ def main():
     ap.add_argument("--model-name", default="piano-v1")
     ap.add_argument("--min-fraction", type=float, default=0.6, help="no EOS before this share of the target")
     ap.add_argument("--start", type=int, default=1, help="number of the first piece")
+    ap.add_argument("--seeds", type=int, nargs="*", default=None,
+                    help="one seed per plan entry: write exactly that draft (no candidate search)")
+    ap.add_argument("--no-loop-guard", action="store_true", help="sample without the bar-repetition guard")
+    ap.add_argument("--note", default="", help="shown on each piece in the player")
     a = ap.parse_args()
 
     model, v, ck = load(a.ckpt)
@@ -107,17 +111,22 @@ def main():
             print(f"!! {comp} has no composer token; using COMP_other", flush=True)
             comp = None
         cands = []
-        for c in range(a.candidates * (3 if want_mode else 1)):
-            seed = a.seed + 100 * n + c
+        if a.seeds:
+            seeds = [a.seeds[n - a.start]]
+        else:
+            seeds = [a.seed + 100 * n + c for c in range(a.candidates * (3 if want_mode else 1))]
+        for c, seed in enumerate(seeds):
             t0 = time.time()
+            guard_info: dict = {}
             body = generate(model, v, era, comp, seconds=float(secs), temperature=a.temperature,
-                            top_p=a.top_p, seed=seed, min_fraction=a.min_fraction)
+                            top_p=a.top_p, seed=seed, min_fraction=a.min_fraction,
+                            loop_guard=not a.no_loop_guard, info=guard_info)
             bars = bars_from_tokens(body, v)
             s = stats(bars)
             mine8, mine4 = bar_grams(bars, 8), bar_grams(bars, 4)
             hit8 = sorted({g8[h] for h in mine8 if h in g8} | {gm[h] for h in melody_grams(bars) if h in gm})
             hit4 = [h for h in mine4 if h in g4]
-            rec = {"seed": seed, "tokens": len(body), "stats": s,
+            rec = {"seed": seed, "tokens": len(body), "stats": s, "loop_guard": guard_info,
                    "mode": mode_of(bars, first_state(body, v)[1]) if bars else None, "wall_s": round(time.time() - t0, 1),
                    "memorised_8bar_pieces": [pieces[i]["mxl"] for i in hit8],
                    "shared_4bar_grams": len(hit4), "grams_4bar": len(mine4),
@@ -174,9 +183,12 @@ def main():
                       "val_loss": round(ck["val_loss"], 4), "params_m": round(model.n_params() / 1e6, 1)},
             "sampling": {"temperature": a.temperature, "top_p": a.top_p, "seed": rec["seed"],
                          "min_fraction": a.min_fraction,
-                         "target_seconds": float(secs), "candidates": a.candidates,
-                         "picked_by": "closest to training-set stats among candidates without 8-bar matches"
-                         + (f", preferring {want_mode} mode" if want_mode else "")},
+                         "target_seconds": float(secs), "candidates": len(seeds),
+                         "loop_guard": None if a.no_loop_guard else rec["loop_guard"],
+                         "picked_by": ("fixed seed" if a.seeds else
+                                       "closest to training-set stats among candidates without 8-bar matches"
+                                       + (f", preferring {want_mode} mode" if want_mode else ""))},
+            "note": a.note,
             "stats": rec["stats"],
             "memorisation": {"shared_8bar_grams": 0, "shared_8bar_melody_grams": 0, "shared_4bar_grams": rec["shared_4bar_grams"],
                              "grams_4bar": rec["grams_4bar"]},
