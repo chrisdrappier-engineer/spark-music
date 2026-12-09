@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening site: mockup</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #fffdf8; --ink: #1f1d1a; --muted: #6b665d; --line: #e3ded3;
+    --accent: #3a5a8c; --accent-ink: #fff; --a: #3a5a8c; --b: #9a5b2e; --soft: #eef1f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16171a; --card: #1f2125; --ink: #ecebe7; --muted: #9b998f; --line: #2f3238;
+      --accent: #7fa3dc; --accent-ink: #10131a; --a: #7fa3dc; --b: #d79a6c; --soft: #252a33; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .note { max-width: 760px; margin: 0 auto; padding: 16px 20px 0; color: var(--muted); font-size: 14px; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; max-width: 760px; margin: 10px auto 0; padding: 0 20px; }
+  nav button { border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; }
+  nav button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .frame { max-width: 760px; margin: 14px auto 40px; padding: 0 20px; }
+  .screen { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 28px; min-height: 460px; }
+  .screen.on { display: block; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.01em; }
+  h2 { font-size: 20px; margin: 0 0 8px; }
+  p { margin: 0 0 14px; }
+  .muted { color: var(--muted); }
+  .btn { display: inline-block; border: 0; background: var(--accent); color: var(--accent-ink);
+    padding: 11px 20px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
+  .progress { font-size: 14px; color: var(--muted); }
+  .clips { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 6px 0 18px; }
+  @media (max-width: 560px) { .clips { grid-template-columns: 1fr; } }
+  .clip { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .clip .label { font-weight: 700; font-size: 18px; }
+  .clip.a .label { color: var(--a); } .clip.b .label { color: var(--b); }
+  .wave { display: flex; align-items: center; gap: 2px; height: 48px; margin: 10px 0; }
+  .wave span { flex: 1; border-radius: 2px; background: var(--line); }
+  .clip.a .wave span.played { background: var(--a); } .clip.b .wave span.played { background: var(--b); }
+  .clip .meta { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; }
+  .play { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--soft); color: var(--ink);
+    cursor: pointer; font-size: 14px; }
+  .shared { background: var(--soft); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 12px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choices .btn.a { background: var(--a); } .choices .btn.b { background: var(--b); }
+  .choices.small { grid-template-columns: 1fr 1fr; margin-top: 10px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .tag { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; background: transparent;
+    color: var(--ink); cursor: pointer; font: inherit; font-size: 14px; }
+  .tag.on { background: var(--soft); border-color: var(--accent); }
+  .q { margin: 0 0 18px; }
+  .q label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 20px; }
+  ul.plain { padding-left: 18px; margin: 0 0 14px; } ul.plain li { margin-bottom: 6px; }
+  .bars { margin: 8px 0 18px; }
+  .bar { display: grid; grid-template-columns: 130px 1fr 44px; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 8px; }
+  .track { height: 10px; background: var(--soft); border-radius: 5px; overflow: hidden; }
+  .fill { height: 100%; background: var(--accent); border-radius: 5px; }
+  .liked { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 12px; }
+</style>
+</head>
+<body>
+<p class="note">Mockup of the public listening site (docs/public-listening-site.md). Static: nothing plays and nothing is saved. Pick a screen:</p>
+<nav id="nav">
+  <button data-s="land" aria-pressed="true">1 · Landing</button>
+  <button data-s="consent">2 · Consent</button>
+  <button data-s="pair">3 · Compare</button>
+  <button data-s="sib">3b · Compare (siblings)</button>
+  <button data-s="profile">4 · About you</button>
+  <button data-s="taste">5 · Your taste</button>
+</nav>
+
+<div class="frame">
+
+<section class="screen on" id="land">
+  <p class="muted">spark-music · listening</p>
+  <h1>Help a small music model learn what people like.</h1>
+  <p>The music here is written by an AI trained only on public-domain scores: Bach, Chopin, folk tunes, hymns. It knows what music is. It doesn't know what <em>you</em> like.</p>
+  <p>You'll hear two short clips and pick the one you prefer. About a minute each. No sign-up.</p>
+  <div class="row" style="margin-top:22px"><button class="btn" data-go="consent">Start listening</button>
+    <span class="muted" style="font-size:14px">12,408 picks so far</span></div>
+  <p class="hint">After 20 picks you'll see what your choices say about your taste.</p>
+</section>
+
+<section class="screen" id="consent">
+  <h2>Before you start</h2>
+  <ul class="plain">
+    <li>Your picks train music models, which may be released publicly, including for commercial use.</li>
+    <li>You give your picks under <strong>CC0</strong>: no rights kept, no strings on the models.</li>
+    <li>Questions about you are optional, and never published row by row.</li>
+    <li>No account, no email, no IP address stored. You can delete everything from a link at the bottom of every page.</li>
+  </ul>
+  <label class="check"><input type="checkbox" checked> <span>I'm 18 or older and I agree to the <a href="#" style="color:var(--accent)">terms</a>.</span></label>
+  <button class="btn" data-go="pair">Continue</button>
+</section>
+
+<section class="screen" id="pair">
+  <div class="top"><h2>Which do you prefer?</h2><span class="progress">Pick 7 · 13 to your taste profile</span></div>
+  <div class="clips">
+    <div class="clip a"><div class="row" style="justify-content:space-between"><span class="label">A</span><button class="play">▶</button></div>
+      <div class="wave" data-played="0.75"></div><div class="meta"><span>0:18 / 0:24</span><span>heard ✓</span></div></div>
+    <div class="clip b"><div class="row" style="justify-content:space-between"><span class="label">B</span><button class="play">▶</button></div>
+      <div class="wave" data-played="0.45"></div><div class="meta"><span>0:11 / 0:25</span><span>heard ✓</span></div></div>
+  </div>
+  <div class="choices"><button class="btn a">A</button><button class="btn b">B</button></div>
+  <div class="choices small"><button class="btn ghost">About the same</button><button class="btn ghost">Both bad</button></div>
+  <p class="hint">Buttons unlock after 10 seconds of each clip. Optional, tap any that apply:</p>
+  <div class="tags">
+    <button class="tag on">catchy melody</button><button class="tag">beautiful harmony</button><button class="tag">good rhythm</button>
+    <button class="tag">interesting</button><button class="tag">boring</button><button class="tag on">repetitive</button>
+    <button class="tag">wandering</button><button class="tag">harsh</button>
+  </div>
+</section>
+
+<section class="screen" id="sib">
+  <div class="top"><h2>Same start, two endings</h2><span class="progress">Pick 9</span></div>
+  <div class="shared"><div class="row" style="justify-content:space-between"><span><strong>Shared opening</strong> · 8 bars</span><button class="play">▶</button></div>
+    <div class="wave" data-played="1" style="height:32px"></div></div>
+  <div class="clips">
+    <div class="clip a"><div class="row" style="justify-content:space-between"><span class="label">A continues…</span><button class="play">▶</button></div>
+      <div class="wave" data-played="1"></div><div class="meta"><span>0:16</span><span>heard ✓</span></div></div>
+    <div class="clip b"><div class="row" style="justify-content:space-between"><span class="label">B continues…</span><button class="play">▶</button></div>
+      <div class="wave" data-played="0.3"></div><div class="meta"><span>0:05 / 0:17</span><span></span></div></div>
+  </div>
+  <div class="choices"><button class="btn a">A</button><button class="btn b" disabled style="opacity:.45">B · keep listening</button></div>
+  <div class="choices small"><button class="btn ghost">About the same</button><button class="btn ghost">Both bad</button></div>
+</section>
+
+<section class="screen" id="profile">
+  <h2>A little about you <span class="muted" style="font-weight:400">(optional)</span></h2>
+  <p class="muted">This lets the model learn how taste differs between people. Every question has “prefer not to say”.</p>
+  <div class="q"><label>Age</label><div class="opts">
+    <button class="tag">18–24</button><button class="tag">25–34</button><button class="tag on">35–44</button><button class="tag">45–54</button><button class="tag">55–64</button><button class="tag">65+</button><button class="tag">prefer not to say</button></div></div>
+  <div class="q"><label>Country</label><div class="opts"><button class="tag on">United States ▾</button></div></div>
+  <div class="q"><label>Musical training</label><div class="opts">
+    <button class="tag">none</button><button class="tag on">some lessons</button><button class="tag">years of study</button><button class="tag">professional</button><button class="tag">prefer not to say</button></div></div>
+  <div class="q"><label>How often do you listen to classical music?</label><div class="opts">
+    <button class="tag">never</button><button class="tag">rarely</button><button class="tag on">monthly</button><button class="tag">weekly</button><button class="tag">daily</button></div></div>
+  <div class="q"><label>What do you mostly listen to? (up to 3)</label><div class="opts">
+    <button class="tag on">rock</button><button class="tag">pop</button><button class="tag">hip hop</button><button class="tag">electronic</button><button class="tag">jazz</button><button class="tag on">folk</button><button class="tag">classical</button><button class="tag">country</button><button class="tag">other</button></div></div>
+  <div class="row"><button class="btn" data-go="pair">Save and keep listening</button><button class="btn ghost" data-go="pair">Skip</button></div>
+</section>
+
+<section class="screen" id="taste">
+  <div class="top"><h2>Your taste so far</h2><span class="progress">34 picks</span></div>
+  <p>Your picks lean toward <strong>slow, minor-key music with sparse textures</strong>, and away from busy, repetitive passages.</p>
+  <div class="bars">
+    <div class="bar"><span>slow tempos</span><div class="track"><div class="fill" style="width:78%"></div></div><span>78%</span></div>
+    <div class="bar"><span>minor keys</span><div class="track"><div class="fill" style="width:66%"></div></div><span>66%</span></div>
+    <div class="bar"><span>sparse textures</span><div class="track"><div class="fill" style="width:61%"></div></div><span>61%</span></div>
+    <div class="bar"><span>strong melody</span><div class="track"><div class="fill" style="width:54%"></div></div><span>54%</span></div>
+  </div>
+  <p class="muted" style="font-size:14px">Percent of pairs where you picked the clip with more of that trait, when the two clips differed in it.</p>
+  <h2 style="margin-top:20px">Clips you liked most</h2>
+  <div class="liked"><span>▶ Clip 0412 · piano</span><a href="#" style="color:var(--accent)">download</a></div>
+  <div class="liked"><span>▶ Clip 1187 · string quartet</span><a href="#" style="color:var(--accent)">download</a></div>
+  <div class="liked"><span>▶ Clip 0090 · piano</span><a href="#" style="color:var(--accent)">download</a></div>
+  <div class="row" style="margin-top:18px"><button class="btn" data-go="pair">Keep listening</button></div>
+  <p class="hint">Delete all my data · Terms · What this is</p>
+</section>
+
+</div>
+<script>
+  // Fake waveforms: deterministic bar heights, the played part coloured.
+  document.querySelectorAll('.wave').forEach((w, i) => {
+    const played = parseFloat(w.dataset.played || 0), n = 56;
+    for (let k = 0; k < n; k++) {
+      const s = document.createElement('span');
+      const h = 0.25 + 0.75 * Math.abs(Math.sin((k + 1) * (1.7 + i * 0.37)) * Math.cos(k * 0.21 + i));
+      s.style.height = Math.round(h * 100) + '%';
+      if (k / n < played) s.className = 'played';
+      w.appendChild(s);
+    }
+  });
+  const show = id => {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+    document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === id));
+  };
+  document.querySelectorAll('#nav button').forEach(b => b.onclick = () => show(b.dataset.s));
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+  document.querySelectorAll('.tag').forEach(t => t.addEventListener('click', () => t.classList.toggle('on')));
+</script>
+</body>
+</html>
