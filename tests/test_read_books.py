@@ -55,5 +55,12 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual([(x["kind"], x["lost"]) for x in c], [("changed", ["besondern"])])
 
 
+class MergeTest(unittest.TestCase):
+    def test_term_key(self):
+        self.assertEqual(R.term_key("Half-Cadences"), R.term_key("half cadence"))
+        self.assertEqual(R.term_key("The Antecedent Phrase"), R.term_key("antecedent phrases"))
+        self.assertNotEqual(R.term_key("bass"), R.term_key("ba"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -255,6 +255,44 @@ def score(truth: Path, outs: list[Path]) -> None:
                 print(f"{t.stem:12s} {str(f.relative_to(d.parent)):40s} WER {wer(ref, tokens(f.read_text())):6.1%}")
 
 
+def term_key(term: str) -> str:
+    """Group spellings of one term: case, articles, plurals, hyphens."""
+    t = re.sub(r"[^a-z0-9 ]", " ", term.lower().replace("-", " "))
+    words = [w for w in t.split() if w not in ("the", "a", "an", "of")]
+    return " ".join(w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w for w in words)
+
+
+def merge(books: list[Path], out: Path) -> None:
+    """All concepts from the books' notes, one row each, plus a summary grouped by kind and term."""
+    rows = []
+    for b in books:
+        for f in sorted((b / "notes").glob("p*.json")):
+            d = json.loads(f.read_text())
+            for c in d.get("concepts", []):
+                if isinstance(c, dict) and c.get("term"):
+                    rows.append({"book": b.name, "page": d["page"], "printed": d.get("printed_page"), **c})
+    with open(out.with_suffix(".jsonl"), "w") as g:
+        for r in rows:
+            g.write(json.dumps(r, ensure_ascii=False) + "\n")
+    groups: dict[tuple, list] = {}
+    for r in rows:
+        groups.setdefault((r.get("kind") or "other", term_key(r["term"])), []).append(r)
+    lines = [f"# Concepts from {len(books)} books: {len(rows)} notes, {len(groups)} terms\n"]
+    for kind in ("phrase role", "cadence", "joining technique", "melody", "rhythm", "harmony", "form", "other"):
+        gs = sorted(((k, v) for k, v in groups.items() if k[0] == kind), key=lambda kv: -len(kv[1]))
+        if not gs:
+            continue
+        lines.append(f"\n## {kind} ({len(gs)} terms)\n")
+        for (_, key), rs in gs:
+            where = ", ".join(sorted({f"{r['book'].split('-')[0]} {r.get('printed') or 'p' + str(r['page'])}" for r in rs})[:6])
+            lines.append(f"- **{rs[0]['term']}** ×{len(rs)} ({where})")
+            for r in rs[:3]:
+                lines.append(f"  - {r.get('says') or r.get('definition', '')}"
+                             + (f" *Bars:* {r['bar_level']}" if r.get("bar_level") else ""))
+    out.with_suffix(".md").write_text("\n".join(lines) + "\n")
+    print(f"{len(rows)} notes, {len(groups)} terms -> {out.with_suffix('.md')}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -266,8 +304,12 @@ if __name__ == "__main__":
     n = sub.add_parser("notes")
     n.add_argument("book", type=Path); n.add_argument("--out", type=Path, required=True)
     n.add_argument("--first", type=int, default=1); n.add_argument("--last", type=int)
+    m = sub.add_parser("merge")
+    m.add_argument("books", type=Path, nargs="+"); m.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    if a.cmd == "read":
+    if a.cmd == "merge":
+        merge(a.books, a.out)
+    elif a.cmd == "read":
         read(a.book, a.first, a.last, a.lang, a.out)
     elif a.cmd == "notes":
         notes(a.book, a.out, a.first, a.last)
