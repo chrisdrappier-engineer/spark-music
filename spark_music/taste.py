@@ -11,6 +11,11 @@ The web player writes these event types (other tools may add more):
     note.set        {piece, text}: the piece's whole note, as it now reads
     playback        {piece, event: play|pause|seek|ended|skip|take, at, ...}
 
+The studio (spark_music/studio.py, the player's Compose tab) writes its own
+events server-side: bar.choice (context and candidate tokens, role, the pick
+or "none"/"skipped", which candidates were heard), bar.edit (repeat, undo) and
+studio.save.
+
 `piece` is the render id (its folder name under renders/). Renders get
 trashed when new batches arrive, so the server also stores `ref` on every
 piece event: what made the piece (title, checkpoint, seed, sha1 of

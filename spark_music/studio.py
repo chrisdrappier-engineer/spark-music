@@ -41,7 +41,7 @@ TONICS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
 METRES = ["4/4", "3/4", "2/4", "6/8", "3/8", "2/2"]
 DRAFT_RE = re.compile(r"^[0-9]{8}-[0-9]{4}-[a-f0-9]{6}$")
 OFFER = 4          # candidates shown per round
-WRITE = {"none": 6, "check": 12}  # candidates written per round (more where a role check ranks them)
+WRITE = {"none": 6, "check": 24}  # candidates written per round (more where a role check ranks them; ~0.3 s)
 CONTEXT_BARS = 2   # chosen bars played before a candidate
 
 

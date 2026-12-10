@@ -55,6 +55,8 @@ These change the frame. They're the controls for "link these bars" and "make thi
 
 ## What this means for the interface
 
+Built (Compose tab in the player, `spark_music/studio.py`; roles and frames are data in `spark_music/roles.json`). Points 1, 2 and 4 are in; of the joins, only "repeat a bar" exists so far. The role checks are rough pitch-class tests, used to rank candidates, never to block one.
+
 1. **Generate by slot.** Ask the model for a bar with a role (for example, "bar 4, half cadence, G major, answer to bars 1–3"). Offer 3–4 candidates per slot, in the style of the historical dice games: several interchangeable bars per position.
 2. **Ratings get a label.** Each rated bar is stored with its role and position, so preference pairs compare like with like: two half cadences, not a half cadence against an opening.
 3. **Joins are buttons, not generation.** Overlap, insert, drop, extend, codetta and link change the frame. The model then fills the new slots.
