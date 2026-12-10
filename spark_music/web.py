@@ -88,6 +88,15 @@ def batch_of(meta: dict) -> dict:
     return {"key": f"{model}|{b if b is not None else day}", "label": label, "model": model}
 
 
+def lineup_of(meta: dict) -> str:
+    """What plays the piece, in words: "Solo piano", or the ensemble name from its title."""
+    lineup = (meta.get("conditioning") or {}).get("lineup") or ["piano"]
+    if lineup == ["piano"]:
+        return "Solo piano"
+    parts = (meta.get("title") or "").split(" · ")
+    return parts[1] if len(parts) >= 3 else ", ".join(lineup).capitalize()
+
+
 def describe_render(d: Path, root: Path, opinions: dict | None = None) -> dict | None:
     if not (d / "mix.wav").exists():
         return None
@@ -113,6 +122,8 @@ def describe_render(d: Path, root: Path, opinions: dict | None = None) -> dict |
         "era": cond.get("era", ""),
         "era_name": ERA_WORDS.get(cond.get("era", ""), cond.get("era", "")),
         "composer": (cond.get("composer") or "").replace("_", " "),
+        "lineup": lineup_of(meta),
+        "solo": lineup_of(meta) == "Solo piano",
         "seconds": meta.get("seconds", 0),
         "bars": meta.get("bars"),
         "summary": summary,

@@ -33,6 +33,14 @@ h1 { font-size: 20px; margin: 0 0 2px; letter-spacing: -.01em; }
 .chip.on { background: var(--accent); border-color: var(--accent); color: var(--onaccent); }
 select { font-size: 13px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 4px 6px; max-width: 100%; }
 .count { font-size: 12px; color: var(--mute); margin: 2px 0 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.progress { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 16px;
+  display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; }
+.progress .big { font-size: 15px; font-weight: 600; }
+.progress .meter { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--seg); overflow: hidden; }
+.progress .meter div { height: 100%; background: var(--star); width: 0; transition: width .3s; }
+.progress .what { grid-column: 1 / -1; font-size: 12px; color: var(--mute); }
+.pill { border: 0; border-radius: 999px; background: var(--accent); color: var(--onaccent); padding: 6px 14px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.pill[hidden] { display: none; }
 .linkbtn { border: 0; background: none; color: var(--accent); padding: 0; cursor: pointer; font-size: 12px; }
 
 /* groups + cards */
@@ -115,9 +123,18 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
 @media (min-width: 561px) { .show-sm { display: none; } }
 </style></head><body><main>
 <h1>spark-music</h1>
-<p class="sub">Solo piano pieces written by a small transformer trained only on public-domain scores
-(PDMX, composers who died before 1931, plus traditional tunes). Tags say what the model was asked for, not who wrote it:
-every piece here is new music by the model.</p>
+<p class="sub">New music written by a small transformer trained only on public-domain and openly licensed scores
+(composers who died before 1931, plus traditional tunes), for solo piano and small ensembles. Tags say what the model
+was asked for, not who wrote it: every piece here is new.</p>
+
+<div class="progress" id="progress" hidden>
+  <div><div class="big" id="ptitle"></div></div>
+  <button class="pill" id="nextun">Play next unrated</button>
+  <div class="meter"><div id="pmeter"></div></div>
+  <div class="what" id="pwhat"></div>
+</div>
+
+<div class="bar"><div class="chips" id="lineups"></div></div>
 
 <div class="bar"><div class="chips" id="eras"></div></div>
 <div class="bar">
@@ -127,8 +144,8 @@ every piece here is new music by the model.</p>
     <option value="4">★4 and up</option><option value="3">★3 and up</option><option value="low">★1–2</option>
   </select>
   <select id="sort" aria-label="Sort">
-    <option value="batch">By batch, newest first</option><option value="rating">Best rated first</option>
-    <option value="length">Longest first</option><option value="number">By number</option>
+    <option value="batch">In order</option><option value="rating">Best rated first</option>
+    <option value="length">Longest first</option>
   </select>
 </div>
 <div class="count"><span id="count"></span><button class="linkbtn" id="playall">Play these</button>
@@ -161,9 +178,9 @@ const PLAY = "M8 5v14l11-7z", PAUSE = "M6 5h4v14H6zm8 0h4v14h-4z";
 const audio = $("#audio");
 
 // ---------------------------------------------------------------- state
-const saved = (() => { try { return JSON.parse(localStorage.getItem("sm_prefs") || "{}"); } catch (_) { return {}; } })();
-const prefs = Object.assign({era: "", composer: "", rating: "", sort: "batch", piano: "upright_kw", auto: true}, saved);
-const savePrefs = () => { try { localStorage.setItem("sm_prefs", JSON.stringify(prefs)); } catch (_) {} };
+const saved = (() => { try { return JSON.parse(localStorage.getItem("sm_prefs2") || "{}"); } catch (_) { return {}; } })();
+const prefs = Object.assign({lineup: "", era: "", composer: "", rating: "", sort: "batch", piano: "upright_kw", auto: true}, saved);
+const savePrefs = () => { try { localStorage.setItem("sm_prefs2", JSON.stringify(prefs)); } catch (_) {} };
 let all = [], byId = new Map(), visible = [];
 let cur = null;           // id of the loaded piece
 let known = "";           // signature of what is drawn
@@ -221,7 +238,7 @@ function rate(id, n) {
   r.opinion.rating = v; dirty.add(id);
   log(v ? {type: "rating.point", piece: id, level: "piece", dimension: "overall", value: v}
         : {type: "rating.clear", piece: id, level: "piece", dimension: "overall"}, true);
-  paintStars(id); if (id === cur) setMeta();
+  paintStars(id); if (id === cur) setMeta(); drawProgress();
 }
 function sendNote(id) {
   noteTimers.delete(id);
@@ -260,7 +277,8 @@ function takeFor(r) {
       || r.takes[r.takes.length - 1] || {url: r.files.mix, short: "", bank: ""};
 }
 function filtered() {
-  let rs = all.filter(r => (!prefs.era || r.era === prefs.era) && (!prefs.composer || r.composer === prefs.composer));
+  let rs = all.filter(r => (!prefs.lineup || (prefs.lineup === "solo") === r.solo)
+    && (!prefs.era || r.era === prefs.era) && (!prefs.composer || r.composer === prefs.composer));
   const n = r => r.opinion.rating;
   if (prefs.rating === "unrated") rs = rs.filter(r => !n(r));
   else if (prefs.rating === "low") rs = rs.filter(r => n(r) && n(r) <= 2);
@@ -299,6 +317,7 @@ function card(r) {
         <div class="head"><div class="title">${esc(r.title)}</div>
           <div class="when">${mmss(r.seconds)}${r.bars ? ` · ${r.bars} bars` : ""}</div></div>
         <div class="tags">
+          ${r.solo ? "" : `<span class="tag plain">${esc(r.lineup)}</span>`}
           ${r.era ? `<span class="tag" style="background:var(--${esc(r.era)})">${esc(r.era_name)}</span>` : ""}
           ${r.composer ? `<span class="tag plain">in the manner of ${esc(r.composer)}</span>` : ""}
           <span class="stars" role="group" aria-label="Rating">${[1,2,3,4,5].map(i =>
@@ -325,6 +344,9 @@ function card(r) {
 
 function draw() {
   // toolbar
+  const kinds = new Set(all.map(r => r.solo ? "solo" : "ensemble"));
+  $("#lineups").innerHTML = kinds.size > 1 ? [["", "Everything"], ["solo", "Solo piano"], ["ensemble", "Ensembles"]].map(([k, n]) =>
+    `<button class="chip${k === prefs.lineup ? " on" : ""}" data-l="${k}">${n}</button>`).join("") : "";
   const eras = [...new Map(all.filter(r => r.era).map(r => [r.era, r.era_name])).entries()];
   $("#eras").innerHTML = eras.length > 1 ? [["", "All eras"], ...eras].map(([k, n]) =>
     `<button class="chip${k === prefs.era ? " on" : ""}" data-e="${esc(k)}">${esc(n)}</button>`).join("") : "";
@@ -340,14 +362,15 @@ function draw() {
 
   // list
   visible = filtered();
-  const filtering = prefs.era || prefs.composer || prefs.rating;
-  const rated = all.filter(r => r.opinion.rating).length;
-  $("#count").textContent = `${visible.length} of ${all.length} pieces · ${rated} rated`;
+  const filtering = prefs.lineup || prefs.era || prefs.composer || prefs.rating;
+  $("#count").textContent = filtering ? `Showing ${visible.length} of ${all.length}` : `${all.length} pieces`;
   $("#clear").hidden = !filtering;
+  drawProgress();
   $("#playall").hidden = !visible.length;
   let html = "", last = null;
+  const multiBatch = new Set(all.map(r => r.batch.key)).size > 1;
   for (const r of visible) {
-    if (prefs.sort === "batch" && r.batch.key !== last) {
+    if (prefs.sort === "batch" && r.batch.key !== last && multiBatch) {
       last = r.batch.key;
       const n = visible.filter(x => x.batch.key === last).length;
       html += `<div class="group"><h2>${esc(r.batch.label)}</h2><span>${esc(r.batch.model)} · ${n} piece${n === 1 ? "" : "s"}</span></div>`;
@@ -356,6 +379,25 @@ function draw() {
   }
   $("#list").innerHTML = html || `<div class="empty">${all.length ? "Nothing matches these filters." : "No pieces yet."}</div>`;
   tick();
+}
+
+function drawProgress() {
+  // How far through the batch the listener is: the point of the page is a rating on every piece.
+  const batches = [...new Set(all.map(r => r.batch.label))];
+  const rated = all.filter(r => r.opinion.rating).length, noted = all.filter(r => r.opinion.note).length;
+  $("#progress").hidden = !all.length;
+  $("#ptitle").textContent = (batches.length === 1 ? batches[0] + " · " : "") + `${rated} of ${all.length} rated`;
+  $("#pmeter").style.width = all.length ? `${rated / all.length * 100}%` : "0";
+  const models = [...new Set(all.map(r => r.batch.model))].join(", ");
+  $("#pwhat").textContent = `Model ${models}` + (noted ? ` · ${noted} note${noted === 1 ? "" : "s"}` : "")
+    + (rated === all.length && all.length ? " · every piece rated, thank you" : "");
+  $("#nextun").hidden = !nextUnrated();
+}
+function nextUnrated() {
+  // The first unrated piece after the one playing (wrapping), in list order.
+  const list = visible.length ? visible : all, i = list.findIndex(r => r.id === cur);
+  const order = [...list.slice(i + 1), ...list.slice(0, i + 1)];
+  return order.find(r => !r.opinion.rating && r.id !== cur) || null;
 }
 
 // ---------------------------------------------------------------- playback
@@ -396,7 +438,7 @@ function toggle() {
 
 function setMeta() {
   const r = byId.get(cur); if (!r) return;
-  const sub = [r.era_name, r.composer && `in the manner of ${r.composer}`].filter(Boolean).join(" · ");
+  const sub = [r.solo ? "" : r.lineup, r.era_name, r.composer && `in the manner of ${r.composer}`].filter(Boolean).join(" · ");
   $("#nt").textContent = r.title + (r.opinion.rating ? "  " + "★".repeat(r.opinion.rating) : "");
   $("#ns").textContent = sub || r.batch.label;
   document.title = `${r.title} · spark-music`;
@@ -469,12 +511,16 @@ $("#piano").onchange = () => {
   prefs.piano = $("#piano").value; savePrefs();
   if (cur) { const at = audio.currentTime, playing = !audio.paused; load(cur, {play: playing, at}); }
 };
+$("#lineups").onclick = e => { const b = e.target.closest("[data-l]"); if (!b) return;
+  prefs.lineup = b.dataset.l; savePrefs(); draw(); };
+$("#nextun").onclick = () => { const r = nextUnrated(); if (!r) return; load(r.id);
+  const el = cardEl(r.id); if (el) el.scrollIntoView({block: "center", behavior: "smooth"}); };
 $("#eras").onclick = e => { const b = e.target.closest("[data-e]"); if (!b) return;
   prefs.era = b.dataset.e; prefs.composer = ""; savePrefs(); draw(); };
 $("#composer").onchange = () => { prefs.composer = $("#composer").value; savePrefs(); draw(); };
 $("#rating").onchange = () => { prefs.rating = $("#rating").value; savePrefs(); draw(); };
 $("#sort").onchange = () => { prefs.sort = $("#sort").value; savePrefs(); draw(); };
-$("#clear").onclick = () => { prefs.era = prefs.composer = prefs.rating = ""; savePrefs(); draw(); };
+$("#clear").onclick = () => { prefs.lineup = prefs.era = prefs.composer = prefs.rating = ""; savePrefs(); draw(); };
 $("#playall").onclick = () => { if (visible.length) load(visible[0].id); };
 
 $("#list").addEventListener("click", e => {

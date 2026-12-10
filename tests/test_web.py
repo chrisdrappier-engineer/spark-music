@@ -53,6 +53,14 @@ class KeyTest(unittest.TestCase):
 
 
 class BatchTest(unittest.TestCase):
+    def test_lineup(self):
+        self.assertEqual(W.lineup_of({}), "Solo piano")
+        self.assertEqual(W.lineup_of({"conditioning": {"lineup": ["piano"]}}), "Solo piano")
+        self.assertEqual(W.lineup_of({"title": "No. 14 · String quartet · C major, 4/4",
+                                      "conditioning": {"lineup": ["violin", "viola", "cello"]}}), "String quartet")
+        self.assertEqual(W.lineup_of({"title": "No. 3",
+                                      "conditioning": {"lineup": ["piano", "violin"]}}), "Piano, violin")
+
     def test_batch_field_wins(self):
         b = W.batch_of({"batch": 3, "note": "Batch 9: x", "model": {"name": "m"}})
         self.assertEqual(b, {"key": "m|3", "label": "Batch 3", "model": "m"})
