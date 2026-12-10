@@ -138,10 +138,15 @@ def wer(ref: list[str], hyp: list[str]) -> float:
 # ------------------------------------------------------------------ book files
 
 def page_ocr(book: Path) -> list[str]:
-    """Internet Archive's OCR split into pages (hOCR search text + page index)."""
-    t = gzip.open(book / "ia_searchtext.txt.gz", "rt").read()
-    idx = json.load(gzip.open(book / "ia_pageindex.json.gz", "rt"))
-    return [t[a:b] for a, b, *_ in idx]
+    """Internet Archive's OCR split into pages (hOCR search text + page index), or the
+    PDF's own text layer when the scan has no page-split OCR (the Cornell scans)."""
+    if (book / "ia_pageindex.json.gz").exists():
+        t = gzip.open(book / "ia_searchtext.txt.gz", "rt").read()
+        idx = json.load(gzip.open(book / "ia_pageindex.json.gz", "rt"))
+        return [t[a:b] for a, b, *_ in idx]
+    out = subprocess.run(["pdftotext", "-layout", str(book / "scan.pdf"), "-"], check=True,
+                         capture_output=True, text=True).stdout
+    return out.split("\f")
 
 
 def render(book: Path, page: int, dpi: int = 150) -> bytes:
@@ -183,6 +188,64 @@ def read(book: Path, first: int, last: int, lang: str, out: Path) -> None:
               + ", ".join(f"{k} {v}" for k, v in sorted(Counter(c['kind'] for c in changes).items())), flush=True)
 
 
+NOTES = """You are reading page {page} of a music composition treatise: {book}.
+Text of the page (OCR; printed music comes out as noise, ignore it):
+<<<
+{text}
+>>>
+List the composition concepts this page defines, explains or gives rules for, as JSON:
+{{"concepts": [{{
+  "term": "<the term exactly as the book writes it>",
+  "kind": "<one of: phrase role, cadence, joining technique, melody, rhythm, harmony, form, other>",
+  "says": "<what this page says about it, 1-3 sentences in your own words. Only a definition if the page defines it; often it is a rule, an effect or a technique>",
+  "bar_level": "<what it means for choosing or joining single bars or short phrases (which bar, how many bars, what it must do), or null>",
+  "examples": ["<example labels on this page, e.g. Ex. 23>"]}}],
+ "printed_page": "<the page number printed on the page, or null>"}}
+One concept per idea: if the page says that something affects how phrases join or separate, that is a "joining technique" concept of its own.
+Only what this page actually says. If the page has no composition content (title, index, music only), return {{"concepts": []}}.
+Output only JSON."""
+
+
+def ask_text(prompt: str) -> tuple[str, float]:
+    body = {"model": MODEL, "temperature": 0, "max_tokens": 2500,
+            "messages": [{"role": "user", "content": prompt}]}
+    req = urllib.request.Request(URL, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    t = time.time()
+    with urllib.request.urlopen(req, timeout=600) as r:
+        return json.load(r)["choices"][0]["message"]["content"].strip(), time.time() - t
+
+
+def parse_json(raw: str) -> dict:
+    s = raw.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+    try:
+        return json.loads(s)
+    except ValueError:
+        return {"concepts": [], "parse_error": raw[:2000]}
+
+
+def notes(book: Path, out: Path, first: int = 1, last: int | None = None) -> None:
+    """Concept notes per page from the page text (for books whose OCR is good: English, DTA).
+    Resumable: pages already done are skipped."""
+    out.mkdir(parents=True, exist_ok=True)
+    row = next((r for r in (book.parent / "sources.tsv").read_text().splitlines()
+                if r.startswith(book.name + "\t")), "")
+    title = " — ".join(row.split("\t")[2:4]) or book.name
+    pages = page_ocr(book)
+    for p in range(first, (last or len(pages)) + 1):
+        f = out / f"p{p:04d}.json"
+        if f.exists():
+            continue
+        text = pages[p - 1]
+        if len(re.findall(r"[A-Za-zÀ-ž]{3,}", text)) < 40:  # blank, plate or music-only page
+            f.write_text(json.dumps({"page": p, "concepts": [], "skipped": "little text"}))
+            continue
+        raw, dt = ask_text(NOTES.format(page=p, book=title, text=text[:12000]))
+        d = {"page": p, **parse_json(raw)}
+        f.write_text(json.dumps(d, indent=1, ensure_ascii=False))
+        print(f"{book.name} p{p}: {dt:.0f}s, {len(d.get('concepts', []))} concepts"
+              + (" PARSE ERROR" if "parse_error" in d else ""), flush=True)
+
+
 def score(truth: Path, outs: list[Path]) -> None:
     for t in sorted(truth.glob("*.txt")):
         page = re.search(r"p(\d+)", t.stem).group(1)
@@ -200,8 +263,13 @@ if __name__ == "__main__":
     r.add_argument("--lang", default="de", choices=sorted(PROMPT)); r.add_argument("--out", type=Path, required=True)
     s = sub.add_parser("score")
     s.add_argument("truth", type=Path); s.add_argument("outs", type=Path, nargs="+")
+    n = sub.add_parser("notes")
+    n.add_argument("book", type=Path); n.add_argument("--out", type=Path, required=True)
+    n.add_argument("--first", type=int, default=1); n.add_argument("--last", type=int)
     a = ap.parse_args()
     if a.cmd == "read":
         read(a.book, a.first, a.last, a.lang, a.out)
+    elif a.cmd == "notes":
+        notes(a.book, a.out, a.first, a.last)
     else:
         score(a.truth, a.outs)
