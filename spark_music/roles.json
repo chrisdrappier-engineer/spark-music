@@ -1,0 +1,23 @@
+{
+  "about": "Bar roles for the studio (compose bar by bar). Data, not code: add or rename roles here. See docs/bar-roles.md for sources. 'fit' names the check spark_music/studio.py uses to rank candidate bars for the role (none = no check).",
+  "roles": {
+    "opening":      {"name": "Opening",      "fit": "opening",
+                     "says": "States the motive and sets the key: tonic harmony on the downbeat."},
+    "continuation": {"name": "Continuation", "fit": "none",
+                     "says": "Develops the motive: repeat it, or move the same shape up or down (sequence)."},
+    "half_cadence": {"name": "Half cadence", "fit": "half_cadence",
+                     "says": "Ends the first phrase open, resting on the dominant (V)."},
+    "answer":       {"name": "Answer",       "fit": "none",
+                     "says": "Starts the second phrase: echo bar 1 (parallel) or bring something new (contrasting). 'Repeat bar 1' gives the echo."},
+    "approach":     {"name": "Approach",     "fit": "approach",
+                     "says": "Sets up the close: the bass moves toward the dominant."},
+    "full_cadence": {"name": "Full cadence", "fit": "full_cadence",
+                     "says": "Closes on the tonic, on the strong beat."}
+  },
+  "frames": {
+    "period8": {"name": "8-bar period",
+                "slots": ["opening", "continuation", "continuation", "half_cadence",
+                          "answer", "continuation", "approach", "full_cadence"]}
+  },
+  "default_frame": "period8"
+}

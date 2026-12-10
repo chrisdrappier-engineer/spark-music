@@ -121,12 +121,51 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
   .show-sm { display: inline; }
 }
 @media (min-width: 561px) { .show-sm { display: none; } }
+/* listen / compose */
+.tabs { display: flex; gap: 6px; margin: 0 0 16px; }
+.tab { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 16px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.tab.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+section[hidden] { display: none; }
+.form { display: grid; grid-template-columns: max-content 1fr; gap: 10px 14px; align-items: center; }
+.form label { font-size: 13px; color: var(--mute); }
+.form .full { grid-column: 1 / -1; }
+.form input[type=range] { width: 100%; accent-color: var(--accent); }
+.slots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 12px 0; }
+.slot { border: 1px solid var(--line); border-radius: 8px; padding: 4px 5px; font-size: 11px; color: var(--mute); background: var(--card); min-width: 0; }
+.slot b { display: block; font-size: 13px; color: var(--ink); }
+.slot span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot.filled { background: var(--seg); }
+.slot.now { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--ink); }
+.role { margin: 4px 0 12px; }
+.role .big { font-size: 16px; font-weight: 600; }
+.role p { margin: 2px 0 0; font-size: 13px; color: var(--mute); }
+.cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.cand { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; }
+.cand.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.cand .row { gap: 10px; }
+.cand .lab { font-weight: 600; }
+.cand .meter { position: relative; height: 6px; border-radius: 3px; background: var(--seg); overflow: hidden; }
+.cand .meter i { position: absolute; top: 0; bottom: 0; background: var(--accent); width: 0; }
+.cand .meter u { position: absolute; top: 0; bottom: 0; right: 0; background: color-mix(in srgb, var(--star) 35%, transparent); }
+.cand .small { font-size: 12px; color: var(--mute); }
+.cand .pill { justify-self: start; }
+.cand.heard .lab::after { content: " · heard"; font-weight: 400; color: var(--mute); font-size: 12px; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 14px 0; }
+.ghost { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13px; }
+.ghost:disabled, .pill:disabled { opacity: .4; cursor: default; }
+.status { font-size: 13px; color: var(--mute); min-height: 1.4em; }
+.status.err { color: var(--warn); }
+.drafts { margin-top: 16px; font-size: 13px; }
+.drafts button { display: block; margin: 4px 0; }
+@media (max-width: 560px) { .slots { grid-template-columns: repeat(4, 1fr); } }
 </style></head><body><main>
 <h1>spark-music</h1>
 <p class="sub">New music written by a small transformer trained only on public-domain and openly licensed scores
 (composers who died before 1931, plus traditional tunes), for solo piano and small ensembles. Tags say what the model
 was asked for, not who wrote it: every piece here is new.</p>
+<nav class="tabs"><button class="tab on" id="tab-listen">Listen</button><button class="tab" id="tab-studio">Compose</button></nav>
 
+<section id="listen">
 <div class="progress" id="progress" hidden>
   <div><div class="big" id="ptitle"></div></div>
   <button class="pill" id="nextun">Play next unrated</button>
@@ -153,6 +192,39 @@ was asked for, not who wrote it: every piece here is new.</p>
 <div id="list"><div class="empty">Loading…</div></div>
 <p class="keys hide-sm"><kbd>space</kbd> play/pause · <kbd>n</kbd>/<kbd>p</kbd> next/previous ·
   <kbd>←</kbd>/<kbd>→</kbd> 10 s · <kbd>1</kbd>–<kbd>5</kbd> rate what's playing, <kbd>0</kbd> clears</p>
+</section>
+
+<section id="studio" hidden>
+<div id="ssetup">
+  <p class="sub">Compose bar by bar. For each bar the model writes several candidates, ranked by how well they fit
+  the bar's job in the phrase (opening, half cadence, full cadence…). Each plays after the two bars before it.
+  Pick one, or say none of these. Every choice trains the model's taste.</p>
+  <div class="card form">
+    <label for="s-era">Era</label><select id="s-era"></select>
+    <label for="s-comp">In the manner of</label><select id="s-comp"></select>
+    <label for="s-tonic">Key</label><div><select id="s-tonic"></select> <select id="s-mode"><option>major</option><option>minor</option></select></div>
+    <label for="s-metre">Metre</label><select id="s-metre"></select>
+    <label for="s-tempo">Tempo</label><div><input type="range" id="s-tempo" min="40" max="208" value="96"> <span id="s-tempo-v"></span></div>
+    <div class="full"><button class="pill" id="s-start">Start a piece</button> <span class="status" id="s-setup-status"></span></div>
+  </div>
+  <div class="drafts" id="s-drafts"></div>
+</div>
+<div id="sdraft" hidden>
+  <div class="head"><div class="title" id="s-title"></div><button class="linkbtn" id="s-new">New piece</button></div>
+  <div class="slots" id="s-slots"></div>
+  <div class="role"><div class="big" id="s-role"></div><p id="s-says"></p></div>
+  <div class="cands" id="s-cands"></div>
+  <div class="tools">
+    <button class="ghost" id="s-none">None of these</button>
+    <button class="ghost" id="s-undo">Undo last bar</button>
+    <span><button class="ghost" id="s-repeat">Repeat bar</button> <select id="s-repeat-n" aria-label="Bar to repeat"></select></span>
+    <button class="ghost" id="s-preview">Play it all</button>
+    <button class="pill" id="s-save">Save to the list</button>
+  </div>
+  <div class="status" id="s-status"></div>
+</div>
+<audio id="saudio" preload="auto"></audio>
+</section>
 </main>
 
 <div id="player" hidden><div class="in">
@@ -574,6 +646,7 @@ function redrawCard(id, focus) {
 
 document.addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName)) return;
+  if (!$("#studio").hidden) return;  // the compose tab has no shortcuts yet
   if (e.key === " " && !/^(BUTTON|SUMMARY|A)$/.test(document.activeElement.tagName)) { e.preventDefault(); toggle(); }
   else if (e.key === "n") step(1);
   else if (e.key === "p") step(-1);
@@ -581,6 +654,158 @@ document.addEventListener("keydown", e => {
   else if (e.key === "ArrowLeft" && cur) seekTo(audio.currentTime - 10);
   else if (/^[0-5]$/.test(e.key) && cur) { const r = byId.get(cur); if (+e.key === 0) { if (r.opinion.rating) rate(cur, r.opinion.rating); } else if (r.opinion.rating !== +e.key) rate(cur, +e.key); }
 });
+
+// ---------------------------------------------------------------- studio (compose bar by bar)
+// The server does the work and logs every choice (bar.choice, bar.edit, studio.save) to the taste log.
+const S = {opts: null, draft: null, busy: false, playing: null, heard: new Set()};
+const saudio = $("#saudio");
+function setTab(t) {
+  const studio = t === "studio";
+  $("#listen").hidden = studio; $("#studio").hidden = !studio;
+  $("#tab-listen").classList.toggle("on", !studio); $("#tab-studio").classList.toggle("on", studio);
+  $("#player").hidden = studio || !cur;
+  if (studio) { if (!audio.paused) audio.pause(); studioOpen(); } else saudio.pause();
+  if (location.hash !== (studio ? "#compose" : "")) history.replaceState(null, "", studio ? "#compose" : location.pathname);
+}
+$("#tab-listen").onclick = () => setTab("listen");
+$("#tab-studio").onclick = () => setTab("studio");
+async function sapi(action, body) {
+  const res = await fetch("/api/studio/" + action, {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(Object.assign({session: SESSION}, body || {}))});
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(out.error || ("HTTP " + res.status));
+  return out;
+}
+function sstatus(msg, err) { const el = S.draft ? $("#s-status") : $("#s-setup-status"); el.textContent = msg || ""; el.classList.toggle("err", !!err); }
+async function studioOpen() {
+  if (!S.opts) {
+    try { const r = await fetch("/api/studio", {cache: "no-store"}); const j = await r.json(); S.opts = j.options; S.drafts = j.drafts; }
+    catch (e) { sstatus("Couldn't reach the studio: " + e.message, true); return; }
+    const o = S.opts, opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+    $("#s-era").innerHTML = o.eras.map(e => opt(e, e === "modern" ? "Early modern" : e === "folk" ? "Folk / traditional" : e[0].toUpperCase() + e.slice(1))).join("");
+    $("#s-era").value = "classical";
+    $("#s-comp").innerHTML = opt("", "Anyone") + o.composers.map(c => opt(c.id, c.name)).join("");
+    $("#s-tonic").innerHTML = o.tonics.map(t => opt(t, t)).join("");
+    $("#s-metre").innerHTML = o.metres.map(m => opt(m, m)).join("");
+    $("#s-tempo-v").textContent = "♩ = " + $("#s-tempo").value;
+    if (!o.available) sstatus("The model isn't available right now (" + o.checkpoint + " missing). Listening still works.", true);
+    drawDrafts();
+  }
+  const want = sessionStorage.getItem("sm_draft");
+  if (!S.draft && want) openDraft(want);
+}
+$("#s-tempo").oninput = () => { $("#s-tempo-v").textContent = "♩ = " + $("#s-tempo").value; };
+function drawDrafts() {
+  const ds = (S.drafts || []).filter(d => d.bars);
+  $("#s-drafts").innerHTML = ds.length ? "<div class='sub' style='margin:0'>Carry on with a draft:</div>" + ds.slice(0, 8).map(d =>
+    `<button class="linkbtn" data-draft="${esc(d.id)}">${esc(d.title)} · ${d.bars} bar${d.bars === 1 ? "" : "s"}${d.saved ? " · saved" : ""}</button>`).join("") : "";
+  $("#s-drafts").querySelectorAll("[data-draft]").forEach(b => b.onclick = () => openDraft(b.dataset.draft));
+}
+$("#s-start").onclick = async () => {
+  if (S.busy) return; S.busy = true; sstatus("Starting…");
+  try {
+    const v = await sapi("new", {settings: {era: $("#s-era").value, composer: $("#s-comp").value || null, tonic: $("#s-tonic").value,
+      mode: $("#s-mode").value, metre: $("#s-metre").value, tempo: +$("#s-tempo").value}});
+    sstatus(""); showDraft(v); S.busy = false; await nextCands();
+  } catch (e) { sstatus(e.message, true); } finally { S.busy = false; }
+};
+async function openDraft(id) {
+  try {
+    const r = await fetch("/api/studio/draft?id=" + encodeURIComponent(id), {cache: "no-store"});
+    if (!r.ok) { sessionStorage.removeItem("sm_draft"); return; }
+    showDraft(await r.json());
+    if (!S.draft.pending && !S.draft.saved) nextCands();
+  } catch (e) { sstatus(e.message, true); }
+}
+$("#s-new").onclick = () => { saudio.pause(); S.draft = null; sessionStorage.removeItem("sm_draft"); S.opts = null;
+  $("#sdraft").hidden = true; $("#ssetup").hidden = false; studioOpen(); };
+function showDraft(v) {
+  const old = S.draft && S.draft.pending ? S.draft.pending.round : null;
+  S.draft = v; sessionStorage.setItem("sm_draft", v.id);
+  if (!v.pending || v.pending.round !== old) S.heard = new Set();
+  $("#ssetup").hidden = true; $("#sdraft").hidden = false;
+  const st = v.settings, roles = S.opts ? S.opts.roles : {};
+  $("#s-title").textContent = `${v.title} · ♩ = ${st.tempo} · ${st.era}`;
+  $("#s-slots").innerHTML = v.slots.map(s => `<div class="slot${s.filled ? " filled" : ""}${s.n === v.next ? " now" : ""}"
+    title="${esc((roles[s.role] || {}).says || "")}${s.source && s.source !== "model" ? " (" + esc(s.source) + ")" : ""}">
+    <b>${s.n}${s.filled ? " ✓" : ""}</b><span>${esc((roles[s.role] || {}).name || s.role)}</span></div>`).join("");
+  const nextSlot = v.slots.find(s => s.n === v.next), role = roles[nextSlot ? nextSlot.role : ""] || {};
+  $("#s-role").textContent = v.saved ? "Saved to the list" : `Bar ${v.next}: ${role.name || ""}`;
+  $("#s-says").textContent = v.saved ? "It's in the Listen tab now. Keep going to make a longer version, or start a new piece." : (role.says || "");
+  const filled = v.slots.filter(s => s.filled).length;
+  $("#s-repeat-n").innerHTML = v.slots.filter(s => s.filled).map(s => `<option value="${s.n}">${s.n}</option>`).join("");
+  if (filled && !$("#s-repeat-n").dataset.touched) $("#s-repeat-n").value = nextSlot && nextSlot.role === "answer" ? "1" : String(filled);
+  $("#s-undo").disabled = $("#s-repeat").disabled = $("#s-preview").disabled = !filled;
+  $("#s-save").disabled = filled < 2;
+  $("#s-none").disabled = !v.pending;
+  drawCands();
+}
+$("#s-repeat-n").onchange = () => { $("#s-repeat-n").dataset.touched = "1"; };
+function fitWords(f) { return f == null ? "" : f >= 0.75 ? "fits the role" : f >= 0.4 ? "partly fits" : "doesn't fit the role"; }
+function drawCands() {
+  const p = S.draft.pending;
+  if (!p) { $("#s-cands").innerHTML = S.busy ? "<div class='empty'>Writing candidates…</div>" : ""; return; }
+  $("#s-cands").innerHTML = p.candidates.map(c => `<div class="cand${S.heard.has(c.i) ? " heard" : ""}${S.playing === c.i ? " playing" : ""}" data-i="${c.i}">
+    <div class="row"><button class="play" aria-label="Play candidate ${c.i + 1}"><svg viewBox="0 0 24 24"><path d="${S.playing === c.i && !saudio.paused ? PAUSE : PLAY}"/></svg></button>
+      <div><div class="lab">Candidate ${c.i + 1}</div><div class="small">${c.notes} notes${c.fit != null ? " · " + fitWords(c.fit) : ""}</div></div></div>
+    <div class="meter"><u></u><i></i></div>
+    <button class="pill">Use this</button></div>`).join("");
+  $("#s-cands").querySelectorAll(".cand").forEach(el => {
+    const i = +el.dataset.i;
+    el.querySelector(".play").onclick = () => playCand(i);
+    el.querySelector(".pill").onclick = () => choose(i);
+  });
+}
+function playCand(i) {
+  const c = S.draft.pending.candidates[i];
+  if (S.playing === i && !saudio.paused) { saudio.pause(); return; }
+  if (S.playing !== i) { saudio.src = c.url; S.playing = i; }
+  saudio.play().catch(e => sstatus("Couldn't play: " + e.message, true));
+}
+saudio.addEventListener("play", () => { if (S.playing != null && S.playing >= 0) S.heard.add(S.playing); drawCands(); });
+saudio.addEventListener("pause", drawCands);
+saudio.addEventListener("ended", () => { drawCands(); });
+saudio.addEventListener("timeupdate", () => {
+  const el = S.playing != null && document.querySelector(`.cand[data-i="${S.playing}"]`);
+  if (!el || !saudio.duration) return;
+  const c = S.draft.pending && S.draft.pending.candidates[S.playing];
+  el.querySelector("i").style.width = (100 * saudio.currentTime / saudio.duration) + "%";
+  if (c) el.querySelector("u").style.left = (100 * c.starts / saudio.duration) + "%";
+});
+async function nextCands() {
+  if (S.busy) return; S.busy = true; saudio.pause(); S.playing = null; drawCands(); sstatus("Writing candidates…");
+  try { showDraft(await sapi("candidates", {draft: S.draft.id})); sstatus("Play each one, then pick the bar that works best here."); }
+  catch (e) { sstatus(e.message, true); } finally { S.busy = false; drawCands(); }
+}
+async function choose(pick) {
+  if (S.busy) return; S.busy = true; saudio.pause(); S.playing = null;
+  sstatus(pick == null ? "Writing new candidates…" : "Adding the bar…");
+  try {
+    const v = await sapi("choose", {draft: S.draft.id, pick, heard: [...S.heard]});
+    S.busy = false; showDraft(v);
+    if (v.pending) sstatus("New candidates. Play each one, then pick."); else await nextCands();
+  } catch (e) { sstatus(e.message, true); } finally { S.busy = false; }
+}
+$("#s-none").onclick = () => choose(null);
+async function edit(action) {
+  if (S.busy) return; S.busy = true; saudio.pause(); S.playing = null;
+  try { const v = await sapi("edit", {draft: S.draft.id, action, bar: +$("#s-repeat-n").value}); S.busy = false; showDraft(v); await nextCands(); }
+  catch (e) { sstatus(e.message, true); } finally { S.busy = false; }
+}
+$("#s-undo").onclick = () => edit("undo");
+$("#s-repeat").onclick = () => edit("repeat");
+$("#s-preview").onclick = async () => {
+  if (S.busy) return; S.busy = true; sstatus("Rendering the piece so far…");
+  try { const v = await sapi("preview", {draft: S.draft.id}); S.draft.preview = v.preview; S.playing = -1;
+    saudio.src = v.preview; await saudio.play(); sstatus("Playing everything so far."); drawCands(); }
+  catch (e) { sstatus(e.message, true); } finally { S.busy = false; }
+};
+$("#s-save").onclick = async () => {
+  if (S.busy) return; S.busy = true; sstatus("Saving…");
+  try { const v = await sapi("save", {draft: S.draft.id}); showDraft(v); sstatus("Saved as " + v.saved + "."); refresh(); }
+  catch (e) { sstatus(e.message, true); } finally { S.busy = false; }
+};
+if (location.hash === "#compose") setTab("studio");
 
 // ---------------------------------------------------------------- errors + refresh
 function oops(msg) {

@@ -50,7 +50,7 @@ class Performance:
             w = np.clip((beats - start) / max(total - start, 1e-6), 0, 1)
             factor *= 1 - 0.25 * w ** 1.5
         rng = np.random.default_rng(seed)
-        drift = np.convolve(rng.normal(0, 1, n), np.ones(64) / 64, mode="same") * 0.15
+        drift = np.convolve(rng.normal(0, 1, n), np.ones(64) / 64, mode="same")[:n] * 0.15  # [:n]: pieces under 8 beats
         factor *= np.exp(np.clip(drift, -0.04, 0.04))
         sec_per_step = 60.0 / (tempo * factor) * res
         self.res = res

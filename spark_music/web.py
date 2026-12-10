@@ -8,6 +8,9 @@ icons) and a small JSON API:
 
     GET  /api/renders          every render, newest first, with what made it and its opinion
     POST /api/events           {"session", "events": [...]} -> appended to the taste log
+    GET  /api/studio           studio options (eras, composers, keys, roles) and recent drafts
+    GET  /api/studio/draft?id=
+    POST /api/studio/<action>  new, candidates, choose, edit, preview, save (spark_music/studio.py)
 
 Pieces come from the trained piano model (tools/generate_pieces.py writes
 renders/<dir>/ with mix.wav, piece.mid, meta.json and sections.json). Ratings,
@@ -26,7 +29,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from .taste import TasteLog
+from .studio import Studio
+from .taste import SESSION_RE, TasteLog
 
 MIME = {".wav": "audio/wav", ".mid": "audio/midi", ".json": "application/json",
         ".txt": "text/plain; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml",
@@ -182,8 +186,12 @@ PAGE, PAGE_VERSION, STATIC = _load_player()
 
 # ------------------------------------------------------------------ http
 
-def make_handler(root: Path, taste: TasteLog):
+STUDIO_ACTIONS = ("new", "candidates", "choose", "edit", "preview", "save")
+
+
+def make_handler(root: Path, taste: TasteLog, studio: Studio | None = None):
     root = root.resolve()
+    studio = studio or Studio(root, taste)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
@@ -228,6 +236,14 @@ def make_handler(root: Path, taste: TasteLog):
                 self._send(200, PAGE.replace("/*INITIAL*/null", data).encode(), "text/html; charset=utf-8", extra)
             elif path == "/api/renders":
                 self._json(list_renders(root, taste))
+            elif path == "/api/studio":
+                self._json({"options": studio.options(), "drafts": studio.drafts()})
+            elif path == "/api/studio/draft":
+                from urllib.parse import parse_qs
+                try:
+                    self._json(studio.view(studio.load((parse_qs(query).get("id") or [""])[0])))
+                except ValueError as e:
+                    self._json({"error": str(e)}, 404)
             elif path.startswith("/files/"):
                 self._file(path[len("/files/"):], versioned="v=" in query)
             elif path == "/favicon.ico":
@@ -246,6 +262,8 @@ def make_handler(root: Path, taste: TasteLog):
             if path == "/api/opinion":
                 return self._json({"error": "ratings and notes now go to POST /api/events "
                                             "(the taste event log); reload the player"}, 410)
+            if path.startswith("/api/studio/") and path.rsplit("/", 1)[1] in STUDIO_ACTIONS:
+                return self._studio(path.rsplit("/", 1)[1])
             if path != "/api/events":
                 return self._json({"error": "not found"}, 404)
             try:
@@ -261,6 +279,36 @@ def make_handler(root: Path, taste: TasteLog):
                 return self._json({"error": f"could not save: {e}"}, 500)
             pieces = {e["piece"] for e in events if "piece" in e}
             self._json({"saved": len(events), "opinions": {p: taste.opinion(p) for p in pieces}})
+
+        def _studio(self, action: str):
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                if n > 16_000:
+                    raise ValueError("too large")
+                body = json.loads(self.rfile.read(n) or b"{}")
+                if not isinstance(body, dict):
+                    raise ValueError("expected an object")
+                session = body.get("session")
+                if not isinstance(session, str) or not SESSION_RE.match(session):
+                    raise ValueError("session must be a short id")
+                did = body.get("draft")
+                if action == "new":
+                    out = studio.view(studio.new(body.get("settings") or {}))
+                elif action == "candidates":
+                    out = studio.candidates(did, session)
+                elif action == "choose":
+                    out = studio.choose(did, body.get("pick"), session, body.get("heard"))
+                elif action == "edit":
+                    out = studio.edit(did, body.get("action"), session, body.get("bar"))
+                elif action == "preview":
+                    out = studio.preview(did)
+                else:
+                    out = studio.save(did, session)
+            except ValueError as e:
+                return self._json({"error": str(e)}, 400)
+            except RuntimeError as e:  # the model can't run (no checkpoint, GPU busy)
+                return self._json({"error": str(e)}, 503)
+            self._json(out)
 
         def _file(self, rel: str, versioned: bool = False):
             from urllib.parse import unquote
@@ -289,10 +337,11 @@ def make_handler(root: Path, taste: TasteLog):
     return Handler
 
 
-def serve(root: Path, host: str = "127.0.0.1", port: int = 8770, taste_dir: Path = Path("data/taste")) -> None:
+def serve(root: Path, host: str = "127.0.0.1", port: int = 8770, taste_dir: Path = Path("data/taste"),
+          studio_ckpt: str = "data/raw/models/v3_1-50m/best.pt") -> None:
     root.mkdir(parents=True, exist_ok=True)
     taste = TasteLog(taste_dir)
-    httpd = ThreadingHTTPServer((host, port), make_handler(root, taste))
+    httpd = ThreadingHTTPServer((host, port), make_handler(root, taste, Studio(root, taste, studio_ckpt)))
     print(f"spark-music player on http://{host}:{port}  (renders: {root.resolve()}, "
           f"taste log: {taste.path.resolve()}, page {PAGE_VERSION})")
     httpd.serve_forever()

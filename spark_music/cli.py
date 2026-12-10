@@ -88,11 +88,13 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--port", type=int, default=8770)
     sv.add_argument("--renders", default="renders")
     sv.add_argument("--taste", default="data/taste", help="folder for the taste event log (events.jsonl)")
+    sv.add_argument("--studio-ckpt", default="data/raw/models/v3_1-50m/best.pt",
+                    help="model the studio writes candidate bars with (loaded on first use)")
 
     a = ap.parse_args(argv)
     if a.cmd == "serve":
         from .web import serve
-        serve(Path(a.renders), a.host, a.port, Path(a.taste))
+        serve(Path(a.renders), a.host, a.port, Path(a.taste), a.studio_ckpt)
         return 0
     if a.cmd == "render":
         s = Settings.from_json(Path(a.settings).read_text())
