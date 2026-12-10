@@ -174,7 +174,9 @@ def read(book: Path, first: int, last: int, lang: str, out: Path) -> None:
     year = str((meta.get("result", meta)).get("date", ""))[:4]
     pages = page_ocr(book)
     vocab = book_vocab((book / "ia_ocr.txt").read_text())
-    for p in range(first, last + 1):
+    for p in range(first, min(last, len(pages)) + 1):
+        if (out / f"p{p}.txt").exists():  # resumable
+            continue
         ocr = pages[p - 1]
         text, dt = ask(render(book, p), PROMPT[lang].format(year=year, ocr=ocr))
         changes = classify(tokens(ocr), tokens(text), vocab)
@@ -223,8 +225,9 @@ def parse_json(raw: str) -> dict:
         return {"concepts": [], "parse_error": raw[:2000]}
 
 
-def notes(book: Path, out: Path, first: int = 1, last: int | None = None) -> None:
-    """Concept notes per page from the page text (for books whose OCR is good: English, DTA).
+def notes(book: Path, out: Path, first: int = 1, last: int | None = None, text_dir: Path | None = None) -> None:
+    """Concept notes per page from the page text (for books whose OCR is good: English, DTA),
+    or from corrected text written by `read` (text_dir/pN.txt) where there is one.
     Resumable: pages already done are skipped."""
     out.mkdir(parents=True, exist_ok=True)
     row = next((r for r in (book.parent / "sources.tsv").read_text().splitlines()
@@ -235,7 +238,8 @@ def notes(book: Path, out: Path, first: int = 1, last: int | None = None) -> Non
         f = out / f"p{p:04d}.json"
         if f.exists():
             continue
-        text = pages[p - 1]
+        corrected = text_dir / f"p{p}.txt" if text_dir else None
+        text = corrected.read_text() if corrected and corrected.exists() else pages[p - 1]
         if len(re.findall(r"[A-Za-zÀ-ž]{3,}", text)) < 40:  # blank, plate or music-only page
             f.write_text(json.dumps({"page": p, "concepts": [], "skipped": "little text"}))
             continue
@@ -304,6 +308,7 @@ if __name__ == "__main__":
     n = sub.add_parser("notes")
     n.add_argument("book", type=Path); n.add_argument("--out", type=Path, required=True)
     n.add_argument("--first", type=int, default=1); n.add_argument("--last", type=int)
+    n.add_argument("--text", type=Path, help="directory of corrected pages from `read` (pN.txt)")
     m = sub.add_parser("merge")
     m.add_argument("books", type=Path, nargs="+"); m.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
@@ -312,6 +317,6 @@ if __name__ == "__main__":
     elif a.cmd == "read":
         read(a.book, a.first, a.last, a.lang, a.out)
     elif a.cmd == "notes":
-        notes(a.book, a.out, a.first, a.last)
+        notes(a.book, a.out, a.first, a.last, a.text)
     else:
         score(a.truth, a.outs)
