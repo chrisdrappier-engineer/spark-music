@@ -39,6 +39,27 @@ checked each date against the scan's title page.
 | riepel-anfangsgruende-1752 | Riepel, *Anfangsgründe zur musicalischen Setzkunst* | 1752– | 1782 | 244 |
 | reicha-melodie-1814 | Reicha, *Traité de mélodie* | Paris 1814 | 1836 | 230 |
 | kirnberger-menuettencomponist-1757 | Kirnberger, *Der allezeit fertige Polonoisen- und Menuettencomponist* (dice game) | 1757 | 1783 | 47 |
+| koch-lexikon-1802 | Koch, *Musikalisches Lexikon* (Koch's own definitions of his terms) | Frankfurt 1802 | 1816 | |
+
+### Hand-checked transcriptions from the Deutsches Textarchiv (2026-12-10)
+
+These are DTA plain-text downloads, in `data/raw/books/<slug>/dta.txt`. The
+DTA is a project of the Berlin-Brandenburg Academy of Sciences, and its texts
+are transcribed by hand and checked. Its terms
+(deutschestextarchiv.de/doku/nutzungsbedingungen) say a work's plain-text
+version is public domain and free to use without restriction. Only the
+annotated XML/HTML versions are CC BY-SA 4.0, and the page images are for
+non-commercial use only. So we use the plain text and nothing else. The DTA
+blocks scripts with a JavaScript check, so these were downloaded by hand in a
+browser. Don't script around that check.
+
+| Slug | Book | Published | Author died |
+|---|---|---|---|
+| siegmeyer-tonsetzkunst-1822 | Siegmeyer, *Theorie der Tonsetzkunst* | Berlin 1822 | 1834 |
+| bach-versuch-2-1762 | C. P. E. Bach, *Versuch über die wahre Art das Clavier zu spielen*, vol. 2 (accompaniment, free fantasia) | Berlin 1762 | 1788 |
+
+The DTA has no Koch, Riepel, Kirnberger or Mattheson, checked against its
+catalogue on 2026-12-10. Those books go through `tools/read_books.py`.
 
 The Internet Archive OCR is good enough to read for every text, including the
 Fraktur in Koch, which the Bayerische Staatsbibliothek digitized. Musical
