@@ -109,7 +109,7 @@ def ia_find(fname: str, work: str, creator: str) -> tuple[str, str] | None:
     for d in docs:
         files = json.loads(get(f"https://archive.org/metadata/{d['identifier']}/files")[0]).get("result", [])
         for f in files:
-            if f["name"].rsplit(".", 1)[0].replace(" ", "_").lower() == stem.replace(" ", "_").lower():
+            if f["name"].lower().endswith(".pdf") and f["name"].rsplit(".", 1)[0].replace(" ", "_").lower() == stem.replace(" ", "_").lower():
                 return d["identifier"], f["name"]
     return None
 
