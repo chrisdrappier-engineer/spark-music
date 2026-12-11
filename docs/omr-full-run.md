@@ -138,3 +138,42 @@ pieces, otherwise that genre stays out.
 All of this goes into `tools/omr_corpus.py`, which reuses the pilot's fetch, render, run
 and score parts. Subcommands: `catalogue`, `select`, `provenance`, `check`, `run`,
 `tokenise`. State lives in `data/raw/omr/` and is git-ignored.
+
+## Progress
+
+**2026-12-11: phases 1–3 built (`tools/omr_corpus.py`).**
+
+- **Catalogue.** 27,526 items. One archive.org search gives the title, creator, subjects
+  and IMSLP URL of each.
+- **Select.** 23,889 items kept. We dropped 2,603 with no subjects, 1,023 of prose or
+  teaching material (Writings, Methods, Studies…) and 11 with no IMSLP page. Composers
+  with the least coverage in v3.1 come first, shuffled within each tier.
+  - Content-level de-duplication against the existing corpus is left to the v4 build,
+    which already de-duplicates across sources by melody n-grams.
+- **Provenance.** For each item, we read the IMSLP work page and the mirror item's file
+  list. Each file is judged against its edition's `we_edition_info` table, which IMSLP
+  prints once after all of that edition's files.
+  - The pilot parser read only each file's own entry. That is why it reported "no file
+    block", and why it took reprint years as edition years.
+  - On the 167 cached pilot pages, accepted files rise from 210 to 382.
+- **Rules as built.** A file is accepted only if all of these hold:
+  - It is a PDF of 2–80 pages and is in the mirror item. File names are matched with
+    spaces and underscores treated alike.
+  - It is not front matter.
+  - It is not a part: a description naming an instrument, a section or "parts" without
+    "score" counts as a part.
+  - It is not a manuscript.
+  - Its copyright is "Public Domain" with no "Non-PD" mark.
+  - Its publication year is below 1931. "ca." and "[1868]" dates count, and "after 1950"
+    counts as undated.
+  - Every editor, arranger or transcriber has a stated death year below 1956. Edition
+    statements such as "First edition" or "5th edition" are not people.
+
+  Only one scan of each file description is kept per work.
+- **The run.** Provenance runs over all 23,889 items, which takes about a day and a half
+  at 3 s per IMSLP page plus 1 s per archive.org file list.
+  - Log: `data/raw/omr/corpus/provenance.log`. Results:
+    `data/raw/omr/corpus/provenance.jsonl`.
+  - A sample of 56 items gave 19 accepted files. Extrapolated, the strict rules may
+    accept only about 80k pages from the whole mirror, so the "first 100k pages" batch is
+    probably the whole clean mirror.
