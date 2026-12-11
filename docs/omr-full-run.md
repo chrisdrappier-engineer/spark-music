@@ -174,6 +174,6 @@ and score parts. Subcommands: `catalogue`, `select`, `provenance`, `check`, `run
   at 3 s per IMSLP page plus 1 s per archive.org file list.
   - Log: `data/raw/omr/corpus/provenance.log`. Results:
     `data/raw/omr/corpus/provenance.jsonl`.
-  - A sample of 56 items gave 19 accepted files. Extrapolated, the strict rules may
-    accept only about 80k pages from the whole mirror, so the "first 100k pages" batch is
-    probably the whole clean mirror.
+  - The first 50 items of the full run accepted 436 pages, about 9 pages per item.
+    Extrapolated, the whole mirror would give roughly 200k clean pages, so the first
+    100k-page batch is about half of it.
