@@ -10,7 +10,7 @@ is rendered in context: the last two chosen bars, then the candidate.
 Every decision goes to the taste log as a `bar.choice` event carrying the
 context tokens, every offered candidate's tokens and fit, and the pick (or
 none), so the data stays usable after drafts and clips are gone. Edits
-(repeat a bar, undo) are `bar.edit` events, and saving a draft writes a
+(repeat a bar, extend, undo) are `bar.edit` events, and saving a draft writes a
 normal render into renders/ (made_by "studio") and a `studio.save` event.
 
 Drafts live in renders/_studio/<id>/ (draft.json and the candidate clips);
@@ -21,8 +21,14 @@ Role checks (role_fit) look only at pitch classes, in the draft's key:
   half_cadence  dominant harmony (V) sounding at the bar's last onset, its root in the bass
   approach      bass at the last onset on V, IV or ii (moving toward V)
   full_cadence  tonic harmony at the last onset, tonic in the bass, tonic on top
+  deceptive     bass at the last onset on VI (not the tonic), VI harmony sounding
 They rank candidates; they never block one. Roles with fit "none" keep the
 model's order.
+
+Extra bars (roles marked "extra": extension, appendix, deceptive, insertion;
+Koch's Wiederholung, Anhang, Trugschluss, Parenthese) sit outside the frame:
+they lengthen a phrase without moving the frame on, so slot roles come from
+frame_roles(), not from the bar number.
 """
 
 from __future__ import annotations
@@ -73,7 +79,9 @@ def harmonies(key: int) -> dict[str, set[int]]:
     return {"T": {t, (t + third) % 12, (t + 7) % 12},
             "D": {(t + 7) % 12, (t + 11) % 12, (t + 2) % 12},   # V (major, also in minor)
             "pre": {(t + 7) % 12, (t + 5) % 12, (t + 2) % 12},  # bass on V, IV or ii
-            "tonic": {t}, "dom": {(t + 7) % 12}}
+            "tonic": {t}, "dom": {(t + 7) % 12},
+            "six": {(t + (8 if minor else 9)) % 12},                          # bass on VI
+            "VI": {(t + (8 if minor else 9)) % 12, t, (t + (3 if minor else 4)) % 12}}
 
 
 def role_fit(check: str, notes, key: int) -> float | None:
@@ -97,6 +105,8 @@ def role_fit(check: str, notes, key: int) -> float | None:
         return round(0.6 * (bass in h["pre"]) + 0.4 * share(h["D"] | h["pre"]), 3)
     if check == "full_cadence":
         return round(0.45 * (bass in h["tonic"]) + 0.35 * share(h["T"]) + 0.2 * (top in h["tonic"]), 3)
+    if check == "deceptive":
+        return round(max(0.0, 0.6 * (bass in h["six"]) + 0.4 * share(h["VI"]) - 0.4 * (bass in h["tonic"])), 3)
     raise ValueError(f"unknown role check {check!r}")
 
 
@@ -257,6 +267,7 @@ class Studio:
         return {"eras": ["baroque", "classical", "romantic", "modern", "folk"],
                 "composers": [{"id": c, "name": c.replace("_", " ")} for c in comps],
                 "tonics": TONICS, "metres": METRES, "roles": ROLES["roles"],
+                "write_extra": ROLES["write_extra"],
                 "frames": {k: {"name": f["name"], "slots": f["slots"]} for k, f in ROLES["frames"].items()},
                 "available": Path(self.ckpt).is_file(), "checkpoint": self.ckpt}
 
@@ -308,26 +319,43 @@ class Studio:
 
     # -------------------------------------------------------------- views
 
-    def slot_role(self, d: dict, slot: int) -> str:
+    @staticmethod
+    def frame_roles(d: dict) -> tuple[list[str], int]:
+        """(role of each bar, frame position after the last bar). Extra bars keep their
+        own role and don't move the frame on; a role with "rewind" moves it back."""
         slots = ROLES["frames"][d["frame"]]["slots"]
-        return slots[(slot - 1) % len(slots)]
+        roles, pos = [], 0
+        for b in d["bars"]:
+            if b.get("extra"):
+                roles.append(b["extra"])
+                pos = max(0, pos - ROLES["roles"][b["extra"]].get("rewind", 0))
+            else:
+                roles.append(slots[pos % len(slots)])
+                pos += 1
+        return roles, pos
+
+    def next_role(self, d: dict) -> str:
+        slots = ROLES["frames"][d["frame"]]["slots"]
+        return slots[self.frame_roles(d)[1] % len(slots)]
 
     def view(self, d: dict) -> dict:
         """The draft as the page needs it (no tokens)."""
         n = len(d["bars"])
         frame = ROLES["frames"][d["frame"]]["slots"]
-        shown = max(len(frame), -(-(n + 1) // len(frame)) * len(frame))
+        roles, pos = self.frame_roles(d)
+        ahead = (-pos) % len(frame) or len(frame)       # the rest of this frame, or a whole new one
+        roles = roles + [frame[(pos + k) % len(frame)] for k in range(ahead)]
         rel = f"/files/_studio/{d['id']}/"
         pend = d.get("pending")
         return {
             "id": d["id"], "title": d["title"], "settings": d["settings"], "frame": d["frame"],
             "saved": d.get("saved"),
-            "slots": [{"n": i + 1, "role": self.slot_role(d, i + 1),
+            "slots": [{"n": i + 1, "role": roles[i], "extra": i < n and bool(d["bars"][i].get("extra")),
                        "filled": i < n, "source": d["bars"][i]["source"] if i < n else None,
-                       "fit": d["bars"][i].get("fit") if i < n else None} for i in range(shown)],
+                       "fit": d["bars"][i].get("fit") if i < n else None} for i in range(len(roles))],
             "next": n + 1,
             "pending": None if not pend else {
-                "slot": pend["slot"], "round": pend["round"],
+                "slot": pend["slot"], "round": pend["round"], "role": pend["role"],
                 "candidates": [{"i": i, "fit": c["fit"], "notes": c["notes"],
                                 "url": rel + c["clip"] + f"?v={pend['round']}", "starts": c["starts"]}
                                for i, c in enumerate(pend["candidates"])]},
@@ -370,16 +398,20 @@ class Studio:
             out += [bar_tok] + (head if i == 0 else []) + b
         return out
 
-    def candidates(self, did: str, session: str) -> dict:
-        """Write, rank and render candidates for the next slot. A pending round that was
-        never answered is logged as passed over ("skipped") before it is replaced."""
+    def candidates(self, did: str, session: str, extra: str | None = None) -> dict:
+        """Write, rank and render candidates for the next slot, or for an extra bar of
+        role `extra` (one of write_extra). A pending round that was never answered is
+        logged as passed over ("skipped") before it is replaced; "none of these"
+        keeps the pending round's role."""
+        if extra is not None and extra not in ROLES["write_extra"]:
+            raise ValueError("unknown extra bar")
         with self._lock:
             d = self.load(did)
             if d.get("pending"):
                 self._log_choice(d, None, session, verdict="skipped")
             w = self.writer()
             slot = len(d["bars"]) + 1
-            role = self.slot_role(d, slot)
+            role = extra or self.next_role(d)
             check = ROLES["roles"][role]["fit"]
             prefix, head = self._tokens(d, w)
             bars = [b["tokens"] for b in d["bars"]]
@@ -403,7 +435,7 @@ class Studio:
                 c["clip"] = f"cand-{d['round']}-{i}.wav"
                 c["starts"] = self._render_clip(w, prefix, head, bars[-CONTEXT_BARS:], c["tokens"],
                                                 d, folder / c["clip"], first=not bars)
-            d["pending"] = {"slot": slot, "role": role, "round": d["round"], "seed": seed,
+            d["pending"] = {"slot": slot, "role": role, "extra": extra, "round": d["round"], "seed": seed,
                             "written": len(raw), "candidates": offer, "wall_s": round(time.time() - t0, 1)}
             self._save(d)
             return self.view(d)
@@ -433,13 +465,16 @@ class Studio:
             self._log_choice(d, pick, session, verdict="pick" if pick is not None else "none", heard=heard)
             if pick is not None:
                 c = pend["candidates"][pick]
-                d["bars"].append({"tokens": c["tokens"], "sig": c["sig"], "fit": c["fit"],
-                                  "source": "model", "round": pend["round"]})
+                bar = {"tokens": c["tokens"], "sig": c["sig"], "fit": c["fit"],
+                       "source": "model", "round": pend["round"]}
+                if pend.get("extra"):
+                    bar["extra"] = pend["extra"]
+                d["bars"].append(bar)
             d["pending"] = None
             self._clear_clips(d)
             self._save(d)
         if pick is None:
-            return self.candidates(did, session)
+            return self.candidates(did, session, pend.get("extra"))
         return self.view(d)
 
     def _log_choice(self, d, pick, session, verdict, heard=None):
@@ -452,13 +487,15 @@ class Studio:
         self.taste.append([{
             "t": now(), "type": "bar.choice", "session": session, "source": "studio",
             "draft": d["id"], "slot": pend["slot"], "role": pend["role"], "round": pend["round"],
-            "verdict": verdict, "chosen": pick, "heard": heard, "settings": d["settings"],
+            "extra": bool(pend.get("extra")), "verdict": verdict, "chosen": pick, "heard": heard, "settings": d["settings"],
             "checkpoint": d.get("checkpoint"), "seed": pend["seed"], "written": pend["written"],
             "context": head_body,
             "candidates": [{"tokens": c["tokens"], "fit": c["fit"]} for c in pend["candidates"]]}])
 
     def edit(self, did: str, action: str, session: str, bar: int | None = None) -> dict:
-        """repeat: copy bar `bar` (1-based) into the next slot. undo: remove the last bar."""
+        """repeat: copy bar `bar` (1-based) into the next slot. extend: repeat the last
+        `bar` bars (1 or 2) as extra bars (Koch's Wiederholung; after a cadence, an
+        Anhang). undo: remove the last bar."""
         with self._lock:
             d = self.load(did)
             if d.get("pending"):
@@ -471,6 +508,18 @@ class Studio:
                 src = d["bars"][bar - 1]
                 d["bars"].append({"tokens": list(src["tokens"]), "sig": src.get("sig"), "fit": None,
                                   "source": f"repeat of bar {bar}"})
+            elif action == "extend":
+                if bar not in (1, 2) or len(d["bars"]) < bar:
+                    raise ValueError("extend repeats the last one or two bars")
+                if len(d["bars"]) == 1:
+                    raise ValueError("Koch repeats a middle bar, not the first: write on a bar first")
+                roles, _ = self.frame_roles(d)
+                after_close = roles[-1] in ("full_cadence", "half_cadence", "appendix")
+                for k in range(len(d["bars"]) - bar, len(d["bars"])):
+                    src = d["bars"][k]
+                    d["bars"].append({"tokens": list(src["tokens"]), "sig": src.get("sig"), "fit": None,
+                                      "source": f"repeat of bar {k + 1}",
+                                      "extra": "appendix" if after_close else "extension"})
             elif action == "undo":
                 if not d["bars"]:
                     raise ValueError("nothing to undo")

@@ -135,6 +135,7 @@ section[hidden] { display: none; }
 .slot b { display: block; font-size: 13px; color: var(--ink); }
 .slot span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slot.filled { background: var(--seg); }
+.slot.extra { border-style: dashed; }
 .slot.now { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--ink); }
 .role { margin: 4px 0 12px; }
 .role .big { font-size: 16px; font-weight: 600; }
@@ -218,6 +219,8 @@ was asked for, not who wrote it: every piece here is new.</p>
     <button class="ghost" id="s-none">None of these</button>
     <button class="ghost" id="s-undo">Undo last bar</button>
     <span><button class="ghost" id="s-repeat">Repeat bar</button> <select id="s-repeat-n" aria-label="Bar to repeat"></select></span>
+    <span><button class="ghost" id="s-extend" title="Repeat the last bars to lengthen the phrase (Koch: Wiederholung; after a close, Anhang). The frame doesn't move on.">Extend</button> <select id="s-extend-n" aria-label="Bars to repeat"><option value="1">last bar</option><option value="2">last 2 bars</option></select></span>
+    <span><button class="ghost" id="s-extra" title="Write a bar outside the frame instead of the next slot">Write instead</button> <select id="s-extra-r" aria-label="Extra bar"></select></span>
     <button class="ghost" id="s-preview">Play it all</button>
     <button class="pill" id="s-save">Save to the list</button>
   </div>
@@ -726,16 +729,22 @@ function showDraft(v) {
   $("#ssetup").hidden = true; $("#sdraft").hidden = false;
   const st = v.settings, roles = S.opts ? S.opts.roles : {};
   $("#s-title").textContent = `${v.title} · ♩ = ${st.tempo} · ${st.era}`;
-  $("#s-slots").innerHTML = v.slots.map(s => `<div class="slot${s.filled ? " filled" : ""}${s.n === v.next ? " now" : ""}"
-    title="${esc((roles[s.role] || {}).says || "")}${s.source && s.source !== "model" ? " (" + esc(s.source) + ")" : ""}">
+  $("#s-slots").innerHTML = v.slots.map(s => `<div class="slot${s.filled ? " filled" : ""}${s.extra ? " extra" : ""}${s.n === v.next ? " now" : ""}"
+    title="${esc((roles[s.role] || {}).says || "")}${(roles[s.role] || {}).koch ? " [Koch: " + esc(roles[s.role].koch) + "]" : ""}${s.source && s.source !== "model" ? " (" + esc(s.source) + ")" : ""}">
     <b>${s.n}${s.filled ? " ✓" : ""}</b><span>${esc((roles[s.role] || {}).name || s.role)}</span></div>`).join("");
-  const nextSlot = v.slots.find(s => s.n === v.next), role = roles[nextSlot ? nextSlot.role : ""] || {};
+  const nextSlot = v.slots.find(s => s.n === v.next),
+        role = roles[v.pending ? v.pending.role : nextSlot ? nextSlot.role : ""] || {};
   $("#s-role").textContent = v.saved ? "Saved to the list" : `Bar ${v.next}: ${role.name || ""}`;
   $("#s-says").textContent = v.saved ? "It's in the Listen tab now. Keep going to make a longer version, or start a new piece." : (role.says || "");
   const filled = v.slots.filter(s => s.filled).length;
   $("#s-repeat-n").innerHTML = v.slots.filter(s => s.filled).map(s => `<option value="${s.n}">${s.n}</option>`).join("");
   if (filled && !$("#s-repeat-n").dataset.touched) $("#s-repeat-n").value = nextSlot && nextSlot.role === "answer" ? "1" : String(filled);
   $("#s-undo").disabled = $("#s-repeat").disabled = $("#s-preview").disabled = !filled;
+  $("#s-extend").disabled = filled < 2;
+  const xs = (S.opts && S.opts.write_extra) || [];
+  if ($("#s-extra-r").options.length !== xs.length)
+    $("#s-extra-r").innerHTML = xs.map(r => `<option value="${r}">${esc((roles[r] || {}).name || r)}</option>`).join("");
+  $("#s-extra").disabled = !filled || !xs.length;
   $("#s-save").disabled = filled < 2;
   $("#s-none").disabled = !v.pending;
   drawCands();
@@ -772,9 +781,9 @@ saudio.addEventListener("timeupdate", () => {
   el.querySelector("i").style.width = (100 * saudio.currentTime / saudio.duration) + "%";
   if (c) el.querySelector("u").style.left = (100 * c.starts / saudio.duration) + "%";
 });
-async function nextCands() {
+async function nextCands(extra) {
   if (S.busy) return; S.busy = true; saudio.pause(); S.playing = null; drawCands(); sstatus("Writing candidates…");
-  try { showDraft(await sapi("candidates", {draft: S.draft.id})); sstatus("Play each one, then pick the bar that works best here."); }
+  try { showDraft(await sapi("candidates", extra ? {draft: S.draft.id, extra} : {draft: S.draft.id})); sstatus("Play each one, then pick the bar that works best here."); }
   catch (e) { sstatus(e.message, true); } finally { S.busy = false; drawCands(); }
 }
 async function choose(pick) {
@@ -789,11 +798,14 @@ async function choose(pick) {
 $("#s-none").onclick = () => choose(null);
 async function edit(action) {
   if (S.busy) return; S.busy = true; saudio.pause(); S.playing = null;
-  try { const v = await sapi("edit", {draft: S.draft.id, action, bar: +$("#s-repeat-n").value}); S.busy = false; showDraft(v); await nextCands(); }
+  const bar = action === "extend" ? +$("#s-extend-n").value : +$("#s-repeat-n").value;
+  try { const v = await sapi("edit", {draft: S.draft.id, action, bar}); S.busy = false; showDraft(v); await nextCands(); }
   catch (e) { sstatus(e.message, true); } finally { S.busy = false; }
 }
 $("#s-undo").onclick = () => edit("undo");
 $("#s-repeat").onclick = () => edit("repeat");
+$("#s-extend").onclick = () => edit("extend");
+$("#s-extra").onclick = () => nextCands($("#s-extra-r").value);
 $("#s-preview").onclick = async () => {
   if (S.busy) return; S.busy = true; sstatus("Rendering the piece so far…");
   try { const v = await sapi("preview", {draft: S.draft.id}); S.draft.preview = v.preview; S.playing = -1;

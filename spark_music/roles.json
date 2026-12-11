@@ -1,23 +1,34 @@
 {
-  "about": "Bar roles for the studio (compose bar by bar). Data, not code: add or rename roles here. See docs/bar-roles.md for sources. 'fit' names the check spark_music/studio.py uses to rank candidate bars for the role (none = no check).",
+  "about": "Bar roles for the studio (compose bar by bar). Data, not code: add or rename roles here. See docs/bar-roles.md for sources. 'fit' names the check spark_music/studio.py uses to rank candidate bars for the role (none = no check). 'koch' is Koch's term (Versuch einer Anleitung zur Composition, vols. 2-3, 1787/1793). Roles marked 'extra' are bars outside the frame: they lengthen a phrase without moving the frame on, since Koch counts an extended phrase as its plain length. 'rewind' moves the frame back that many slots after the bar (a deceptive close asks for the approach again). 'write_extra' lists the extra roles the model can write on request; extension and appendix also come from 'Extend' (repeat the last bars).",
   "roles": {
-    "opening":      {"name": "Opening",      "fit": "opening",
+    "opening":      {"name": "Opening",      "fit": "opening",      "koch": "Anfang des Satzes",
                      "says": "States the motive and sets the key: tonic harmony on the downbeat."},
-    "continuation": {"name": "Continuation", "fit": "none",
+    "incision":     {"name": "Light break",  "fit": "none",         "koch": "Einschnitt",
+                     "says": "Ends the first two-bar unit with a light pause, not a close: the thought isn't finished yet."},
+    "continuation": {"name": "Continuation", "fit": "none",         "koch": "Fortsetzung",
                      "says": "Develops the motive: repeat it, or move the same shape up or down (sequence)."},
-    "half_cadence": {"name": "Half cadence", "fit": "half_cadence",
-                     "says": "Ends the first phrase open, resting on the dominant (V)."},
-    "answer":       {"name": "Answer",       "fit": "none",
+    "half_cadence": {"name": "Half cadence", "fit": "half_cadence", "koch": "Quintabsatz",
+                     "says": "Ends the first phrase open, resting on the dominant (V). Something more is expected."},
+    "answer":       {"name": "Answer",       "fit": "none",         "koch": "Nachsatz",
                      "says": "Starts the second phrase: echo bar 1 (parallel) or bring something new (contrasting). 'Repeat bar 1' gives the echo."},
-    "approach":     {"name": "Approach",     "fit": "approach",
+    "approach":     {"name": "Approach",     "fit": "approach",     "koch": "Cadenzformel",
                      "says": "Sets up the close: the bass moves toward the dominant."},
-    "full_cadence": {"name": "Full cadence", "fit": "full_cadence",
-                     "says": "Closes on the tonic, on the strong beat."}
+    "full_cadence": {"name": "Full cadence", "fit": "full_cadence", "koch": "Cadenz",
+                     "says": "Closes on the tonic, on the strong beat."},
+    "extension":    {"name": "Extension",    "fit": "none",         "koch": "Wiederholung eines Tactes", "extra": true,
+                     "says": "A repeated bar that lengthens the phrase. Koch repeats a middle bar, not the first; if one light break is repeated, repeat the other too."},
+    "appendix":     {"name": "Appendix",     "fit": "full_cadence", "koch": "Anhang", "extra": true,
+                     "says": "Added after a close to confirm it: repeat the cadence bars, or a new bar that closes again in the key."},
+    "deceptive":    {"name": "Deceptive close", "fit": "deceptive", "koch": "Trugschluss", "extra": true, "rewind": 1,
+                     "says": "Where the close is expected, land somewhere else (usually VI) so the phrase has to go on. The frame then asks for the approach and close again."},
+    "insertion":    {"name": "Insertion",    "fit": "none",         "koch": "Parenthese", "extra": true,
+                     "says": "An incidental bar slipped between parts of a phrase; the frame picks up again after it."}
   },
+  "write_extra": ["deceptive", "insertion", "appendix"],
   "frames": {
     "period8": {"name": "8-bar period",
-                "slots": ["opening", "continuation", "continuation", "half_cadence",
-                          "answer", "continuation", "approach", "full_cadence"]}
+                "slots": ["opening", "incision", "continuation", "half_cadence",
+                          "answer", "incision", "approach", "full_cadence"]}
   },
   "default_frame": "period8"
 }

@@ -31,6 +31,7 @@ def bar(*onsets):
 C_CHORD = bar((0, [48, 64, 67], 24), (24, [36, 64, 67, 72], 24))     # C major throughout, C in the bass and on top
 G_CHORD = bar((0, [43, 59, 62], 24), (24, [43, 62, 67, 71], 24))     # G major throughout, G in the bass
 F_BASS = bar((0, [48, 64], 24), (24, [41, 57, 65], 24))              # ends with F in the bass (IV)
+A_MINOR = bar((0, [43, 59, 62], 24), (24, [45, 60, 64, 69], 24))     # V then vi: a deceptive close in C
 
 
 class FakeWriter:
@@ -76,7 +77,14 @@ class RoleFitTest(unittest.TestCase):
             for role in frame["slots"]:
                 self.assertIn(role, ST.ROLES["roles"])
         for r in ST.ROLES["roles"].values():
-            self.assertIn(r["fit"], ("none", "opening", "half_cadence", "approach", "full_cadence"))
+            self.assertIn(r["fit"], ("none", "opening", "half_cadence", "approach", "full_cadence", "deceptive"))
+        for r in ST.ROLES["write_extra"]:
+            self.assertTrue(ST.ROLES["roles"][r].get("extra"))
+
+    def test_deceptive(self):
+        self.assertEqual(self.fit("deceptive", A_MINOR), 1.0)
+        self.assertEqual(self.fit("deceptive", C_CHORD), 0.0)
+        self.assertGreater(self.fit("deceptive", bar((0, [44, 60, 63], 48)), key=12), 0.9)   # Ab in C minor
 
 
 class StudioTest(unittest.TestCase):
@@ -129,6 +137,43 @@ class StudioTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.st.edit(d["id"], "repeat", "s1234", bar=5)
         self.assertEqual([x["id"] for x in self.st.drafts()], [d["id"]])
+
+    def test_extra_bars(self):
+        d = self.st.new({"tonic": "C"})
+        did = d["id"]
+        for _ in range(4):
+            self.st.candidates(did, "s1234")
+            v = self.st.choose(did, 0, "s1234")
+        self.assertEqual([s["role"] for s in v["slots"][:5]], ["opening", "incision", "continuation", "half_cadence", "answer"])
+        # Extend after the half cadence: two extra bars (an appendix), the frame waits.
+        v = self.st.edit(did, "extend", "s1234", bar=2)
+        self.assertEqual([s["role"] for s in v["slots"][4:7]], ["appendix", "appendix", "answer"])
+        self.assertEqual(v["slots"][5]["source"], "repeat of bar 4")
+        self.assertTrue(v["slots"][4]["extra"])
+        self.assertEqual(len(v["slots"]), 10)       # 6 bars, then the 4 slots left in the frame
+        # An extension in mid-phrase.
+        self.st.candidates(did, "s1234"); self.st.choose(did, 0, "s1234")   # answer
+        v = self.st.edit(did, "extend", "s1234", bar=1)
+        self.assertEqual(v["slots"][7]["role"], "extension")
+        self.assertEqual(v["slots"][8]["role"], "incision")
+        # Write a deceptive close instead: ranked by its own check; "none" keeps the role.
+        v = self.st.candidates(did, "s1234", extra="deceptive")
+        self.assertEqual(v["pending"]["role"], "deceptive")
+        v = self.st.choose(did, None, "s1234")
+        self.assertEqual(v["pending"]["role"], "deceptive")
+        v = self.st.choose(did, 0, "s1234")
+        self.assertEqual(v["slots"][8]["role"], "deceptive")
+        e = self.events()[-1]
+        self.assertTrue(e["extra"])
+        self.assertEqual(e["role"], "deceptive")
+        # The deceptive close rewinds one slot: incision was due, so the answer comes back.
+        self.assertEqual(v["slots"][9]["role"], "answer")
+        with self.assertRaises(ValueError):
+            self.st.candidates(did, "s1234", extra="opening")
+        d2 = self.st.new({})
+        self.st.candidates(d2["id"], "s1234"); self.st.choose(d2["id"], 0, "s1234")
+        with self.assertRaises(ValueError):
+            self.st.edit(d2["id"], "extend", "s1234", bar=1)   # not the first bar
 
     def test_bad_input(self):
         with self.assertRaises(ValueError):

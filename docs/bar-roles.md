@@ -55,15 +55,35 @@ These change the frame. They're the controls for "link these bars" and "make thi
 
 ## What this means for the interface
 
-Built (Compose tab in the player, `spark_music/studio.py`; roles and frames are data in `spark_music/roles.json`). Points 1, 2 and 4 are in; of the joins, only "repeat a bar" exists so far. The role checks are rough pitch-class tests, used to rank candidates, never to block one.
+Built (Compose tab in the player, `spark_music/studio.py`; roles and frames are data in `spark_music/roles.json`). Points 1, 2 and 4 are in. Of the joins, the studio has: repeat a bar (fills the slot), **Extend** (repeat the last one or two bars as extra bars; after a close they are an appendix), and **Write instead** (the model writes an extra bar: deceptive close, insertion or appendix). Extra bars don't move the frame on; a deceptive close moves it back one slot so the approach and close come again. Overlap and dropping a bar are not built. The role checks are rough pitch-class tests, used to rank candidates, never to block one.
 
 1. **Generate by slot.** Ask the model for a bar with a role (for example, "bar 4, half cadence, G major, answer to bars 1–3"). Offer 3–4 candidates per slot, in the style of the historical dice games: several interchangeable bars per position.
 2. **Ratings get a label.** Each rated bar is stored with its role and position, so preference pairs compare like with like: two half cadences, not a half cadence against an opening.
 3. **Joins are buttons, not generation.** Overlap, insert, drop, extend, codetta and link change the frame. The model then fills the new slots.
 4. **Start with the 8-bar period.** Add the double period (16 bars) once 8 bars work.
 
+## Koch (1787, 1793)
+
+H. C. Koch, *Versuch einer Anleitung zur Composition*, vols. 2 and 3 (Leipzig 1787, 1793), read page by page in German (notes in `data/raw/books/concepts_koch.*`, 2,766 notes). Page numbers below are printed pages: K2 = vol. 2, K3 = vol. 3. His account agrees with the English books and adds detail at the level of the bar:
+
+| Koch | Here | What he says | Pages |
+| --- | --- | --- | --- |
+| *Einschnitt* | light break (bars 2, 6) | an incomplete thought that must join another part; in plain phrases it is two bars | K2 359, 376, 391; K3 73, 88 |
+| *Absatz* | phrase ending (bar 4) | a complete thought that can't close the period, so more is expected | K2 351, 359; K3 73 |
+| *Quintabsatz* / *Grundabsatz* | half cadence / phrase ending on I | ends on the V or the I triad; before a main theme the *Quintabsatz* is preferred, since a *Grundabsatz* leaves no harmonic change | K2 428; K3 57, 104, 393 |
+| *Cadenz*, *Schlusssatz* | full cadence | the only ending that closes the whole | K2 358, 371, 376 |
+| *enger Satz* | the plain 4-bar phrase | complete in its fourth bar (two bars of a compound metre) | K2 379, 387 |
+| *erweiterter Satz* | phrase with extra bars | extended by repetition, appendix or insertion, but still felt as its plain length | K2 377, 429, 437, 460 |
+| *Wiederholung eines Tactes / zweyer Tacte* | Extend | repeat a middle bar, not the first; repeat two bars (an *Einschnitt*); if one light break is repeated, repeat the matching one too | K2 425, 439, 441; K3 155, 174, 178, 184 |
+| *Anhang* | appendix | added after a complete phrase to confirm it: repeat the cadence bars, or a new member that closes in the key | K2 435, 441, 451, 453; K3 191–193, 216 |
+| *Trugschluss* | deceptive close | another note in place of the expected final tone, used to extend the close | K2 457–459 |
+| *Parenthese* | insertion | incidental parts inserted between members of a phrase | K2 464; K3 218, 236 |
+| *zusammengeschobener Satz* | (not built) | two thoughts pushed together into one phrase; used in 16-bar pieces | K2 349, 453; K3 69, 71 |
+
 ## Still open
 
-- **German books not yet in:** Koch, Riepel, the Lexikon, Siegmeyer, C. P. E. Bach. Koch's *Einschnitt / Absatz / Cadenz* (punctuation-like breaks between phrases) and his merging and extending of phrases cover the same ground in more detail. They may add roles, especially his *enger*, *erweiterter* and *zusammengeschobener Satz* (plain, extended and compressed phrases).
+- **German books not yet in:** Riepel, the Lexikon, Siegmeyer, C. P. E. Bach.
+- **Compression (*zusammengeschobener Satz*) and overlap** aren't in the studio yet; both need a bar to fill two slots at once.
+- **Larger frames:** Koch's two-period pieces (first period to the dominant, second back home, K2 237; K3 69, 111) need a key change, which the studio can't do yet.
 - **Bar-weight check:** the light/heavy rule needs checking on our own training data before the generator relies on it.
 - **Gemma notes have errors:** for example, one note says a feminine ending means "a phrase ending in a minor key" (PF 15). The table only uses claims that several pages agree on.

@@ -295,7 +295,7 @@ def make_handler(root: Path, taste: TasteLog, studio: Studio | None = None):
                 if action == "new":
                     out = studio.view(studio.new(body.get("settings") or {}))
                 elif action == "candidates":
-                    out = studio.candidates(did, session)
+                    out = studio.candidates(did, session, body.get("extra"))
                 elif action == "choose":
                     out = studio.choose(did, body.get("pick"), session, body.get("heard"))
                 elif action == "edit":
