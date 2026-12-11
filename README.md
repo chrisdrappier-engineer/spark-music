@@ -7,8 +7,19 @@ quartet, voice and piano, a classical orchestra…), and it writes a new
 piece, renders it on sampled instruments and puts it in a web player, where
 you can listen and rate it.
 
-**Status:** the solo-piano model (`piano-v2`) makes the pieces in the player
-today. Multi-instrument training on dataset v3 is in progress.
+**Status (2026-12-11):**
+- **Current model:** the 50M multi-instrument model `v3_1-50m`, trained on
+  dataset v3.1, writes the pieces in the player and the bar candidates in the
+  Compose tab.
+- **Quality:** its output is still too simple. The diagnosis is thin training
+  data, and three pieces of work follow from it:
+  - **More data:** an OMR run is reading the public-domain IMSLP scans on
+    archive.org into new training data ([docs/omr-full-run.md](docs/omr-full-run.md)).
+  - **Bar roles:** every training bar gets a role by rule (opening, half
+    cadence, full cadence…), so the model can learn to write to a role
+    ([docs/role-labels.md](docs/role-labels.md)).
+  - **An early retrain** after a week of OMR data tests whether more data is
+    the fix.
 
 ## The one hard rule: clean IP
 
@@ -64,6 +75,9 @@ cover both.
 6. **Listen and rate** in the player. Ratings go to an append-only taste log
    that will steer the model later → [docs/player.md](docs/player.md),
    [docs/taste-data.md](docs/taste-data.md)
+7. **Compose bar by bar** in the player's Compose tab. Fill an 8-bar period
+   slot by slot, choosing among the model's candidate bars for each role, with
+   Koch's extensions → [docs/bar-roles.md](docs/bar-roles.md)
 
 ## Repository map
 
@@ -75,7 +89,7 @@ cover both.
 | `tests/` | unit tests (`python -m unittest discover tests`) |
 | `data/` | small committed summaries and [ATTRIBUTION.md](data/ATTRIBUTION.md). `data/raw/` (downloads, datasets, checkpoints) and `data/taste/` are gitignored |
 | `renders/` | generated pieces (gitignored) |
-| `deploy/systemd/` | user units for scheduled jobs |
+| `deploy/systemd/` | user units: backups, the thermal guard, the OMR corpus jobs |
 | `docs/` | everything in depth (below) |
 | `overnight/` | briefs and reports from unattended runs on the Spark |
 
@@ -87,6 +101,13 @@ cover both.
 - [docs/player.md](docs/player.md): the web player, ratings and the taste log, installing it as an app
 - [docs/taste-data.md](docs/taste-data.md): the design for collecting the user's judgements
 - [docs/backups.md](docs/backups.md): what gets backed up and how
+- [docs/thermal-guard.md](docs/thermal-guard.md): alerts and pausing training when the Spark runs hot
+- [docs/bar-roles.md](docs/bar-roles.md): the bar-role vocabulary (English textbooks and Koch) behind the Compose tab
+- [docs/role-labels.md](docs/role-labels.md): labelling every training bar with its role, by rule
+- [docs/composition-books.md](docs/composition-books.md) and [docs/reading-list.md](docs/reading-list.md): the theory books read for the vocabulary
+- [docs/omr-pilot.md](docs/omr-pilot.md): can OMR turn public-domain scans into training data? (yes, with a filter)
+- [docs/omr-full-run.md](docs/omr-full-run.md): the full OMR run over the IMSLP mirror, and the early retrain
+- [docs/genre-map.md](docs/genre-map.md): the genre map from the early research
 - [docs/legacy-knob-engine.md](docs/legacy-knob-engine.md): the retired procedural engine, kept for reference
 - [data/ATTRIBUTION.md](data/ATTRIBUTION.md): sources, licences and credits
 

@@ -44,6 +44,22 @@ player after the restart.
   <kbd>1</kbd>–<kbd>5</kbd> rate what's playing, <kbd>0</kbd> clears the
   rating.
 
+## Compose (the studio)
+
+The Compose tab writes a piece bar by bar with you (`spark_music/studio.py`).
+- **Draft settings:** era, composer, key, metre and tempo, plus a frame of
+  slots. The default frame is the 8-bar period from
+  [bar-roles.md](bar-roles.md): opening, incision, continuation, half
+  cadence, answer, incision, approach, full cadence.
+- **Each slot:** the model writes about 24 candidate bars, and rough
+  harmonic checks rank them for the slot's role. You get the best four, each
+  played after the two bars before it, and pick one or "none of these".
+- **Edits:** repeat a bar; **Extend** (repeat the last one or two bars as
+  Koch's *Wiederholung*, or an *Anhang* after a close); **Write instead**
+  (an extra bar: deceptive close, insertion or appendix); undo.
+- **Saving:** a draft is saved as an ordinary render. Every choice and edit
+  goes to the taste log.
+
 ## Ratings, notes and the taste log
 
 Click 1–5 stars, or the same star again to clear it. Click "Add a note" to

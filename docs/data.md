@@ -102,7 +102,15 @@ Pieces are de-duplicated across sources by 8-bar melody passages.
 
 **v3.1** (`--with-nifc`, counts in `data/dataset_v3_1_summary.json`) adds the
 Chopin Institute's CC BY 4.0 Humdrum collections, read by
-`spark_music/kern.py`. It has 13,268 pieces and 44.7M tokens.
+`spark_music/kern.py`. It has 13,641 pieces and 46.4M tokens.
+
+**Role labels.** `tools/label_roles.py` gives every bar of a dataset a role
+(`<dataset>/roles.jsonl`); see [role-labels.md](role-labels.md). They aren't
+tokens yet.
+
+**Next: OMR data.** Public-domain IMSLP scans from the archive.org mirror,
+read with homr, are being added as source `omr-imslp`; see
+[omr-full-run.md](omr-full-run.md).
 
 ## Commands
 

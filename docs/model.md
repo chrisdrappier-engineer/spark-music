@@ -15,6 +15,24 @@ Assistant to keep running.
 .venv/bin/python -I tools/train.py data/raw/dataset data/raw/models/piano-25m --minutes 150
 ```
 
+### Checkpoints
+
+| Checkpoint | Data | Size | Best val loss | Notes |
+|---|---|---|---|---|
+| `piano-25m`, `piano-v2` | v1, v2 (solo piano) | 25M | n/a | the first player pieces |
+| `v3-25m` | v3 | 25M | n/a | first multi-instrument model |
+| `v3-50m` | v3 | 50M | 0.577 | |
+| **`v3_1-50m`** | v3.1 | 48.7M (d640, 10 layers) | **0.562** | current: player batches and the Compose tab |
+
+`v3_1-50m` overfits. Validation loss bottoms out near step 12.5k and is flat
+after step 10k, while training loss keeps falling. It saw about 525M tokens,
+roughly 11 epochs of v3.1. The fix being tried is more data, not a bigger
+model; see [omr-full-run.md](omr-full-run.md).
+
+Long runs on the Spark take the Assistant's GPU and most of its memory, so
+the Assistant stack is stopped for them. The [thermal guard](thermal-guard.md)
+pauses training while the GPU is too hot.
+
 ## Generation
 
 `spark_music/generate.py` samples with temperature and top-p under a small
