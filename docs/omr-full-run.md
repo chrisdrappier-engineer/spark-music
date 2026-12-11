@@ -297,3 +297,64 @@ evening of 2026-12-11, that is **Friday 2026-12-18**.
 
 A reminder goes to ntfy on the morning of 2026-12-17, so the converter and build can
 start a day ahead.
+
+## Phase 4 result, homr on the GPU, and the run started (2026-12-11)
+
+**Quartet check (phase 4).** 12 OpenScore quartets (301 pages) against their answer
+keys. Orchestra had no answer keys in the 2012 mirror, so it was skipped. Two problems
+showed up, and both are now fixed:
+
+1. **Dropping a whole piece for one bad page threw away almost everything.** Long
+   pieces nearly always contain one page whose parts disagree on bar count: 11 of the
+   12 quartets did. Now only the bad pages are dropped and a piece is split at them
+   (`piece_status`). A piece is dropped whole only if more than 20% of its read pages
+   fail, which marks a bad scan.
+2. **Some scans have tiny staves.** Some library scans (Sibley Music Library) put a
+   small page image on a huge page. `normalize_page` crops to the music and enlarges it
+   to 2,400 px wide when the music is under 2,200 px wide. Other pages are left exactly
+   as rendered.
+
+| Quartet scan | Notes right, before | Notes right, after |
+|---|---|---|
+| Suk (k004) | 80% | 92% |
+| Glinka (k007) | 3% | 92% |
+| Nielsen (k009) | 42% | 42% (still failing; dropped by the 20% rule) |
+
+With both fixes, 11 of the 12 quartets are kept, and about **95% of the notes homr
+writes on kept pages are right** (precision, mean 0.949), the same as the songs.
+Quartets pass the 90% bar. Orchestral scores have no accuracy check and are in the run
+anyway, under the same rules. Treat them with care when building dataset v4.
+
+**homr on the GPU.** `tools/omr/homr-gpu-venv` holds `homr[cuda]` 1.0.0, which brings
+the ready-made `onnxruntime-gpu` 1.32 aarch64 wheel. It runs on the GB10 with no build
+from source.
+
+- **Accuracy:** it uses fp16 models. On all 152 pilot pages it agrees with the CPU build
+  on 99.3% of notes. Against the song answer keys it scores exactly the same as the CPU
+  build: F1 0.885 vs 0.885, pitch F1 0.909 vs 0.910.
+- **Speed:** most of each page is CPU work (process start, model load, layout and text
+  recognition). The GPU parts take about 1 s for segmentation plus 1–7 s for the note
+  decoder. So one page at a time is no faster than the CPU build, but several at once
+  scale:
+
+  | Pages at once | Seconds per page |
+  |---|---|
+  | 1 | 11.7 |
+  | 4 | 3.9 |
+  | 8 | 3.0 |
+
+  Each process takes about 1.7 GB of GPU memory, so 8 at once fit beside the
+  Assistant's vLLM (53 GB) with room to spare.
+- **Effect on the Assistant:** a 200-token reply took 1.6–2.1 s while homr was reading,
+  against 1.3–1.6 s without. The Assistant stays up. Stopping it would gain little,
+  because the CPU, not the GPU, is the limit.
+
+**The run.** `spark-music-omr-run.service` is enabled with `--gpu --jobs 8`, which reads
+8 pieces at once, each page by page. That is about 3 s per page, roughly 25,000–28,000
+pages a day. 185,000 pages take about a week, not three. The run catches up with the
+provenance check, which finishes around Sunday, and then waits for it.
+
+**Run log.** `run.jsonl` keeps every read page's MusicXML. The pages listed in
+`rejected` are left out when building pieces. The first 8 pieces were read under the old
+whole-piece rule; apply `piece_status(pages_read, len(rejected))` to every row rather
+than trusting its `status`.

@@ -8,7 +8,8 @@ ConditionPathExists=!%h/opencode/spark-music/data/raw/omr/corpus/STOP
 [Service]
 Type=simple
 WorkingDirectory=%h/opencode/spark-music
-ExecStart=%h/opencode/spark-music/.venv/bin/python -I -u tools/omr_corpus.py run
+# GPU build of homr, 8 pieces at once (docs/omr-full-run.md, "homr on the GPU")
+ExecStart=%h/opencode/spark-music/.venv/bin/python -I -u tools/omr_corpus.py run --gpu --jobs 8
 # Exit 0 = caught up with provenance, which is still adding files: look again in 30 min.
 # 3 = STOP file, 4 = every accepted file read: stay stopped.
 Restart=always
