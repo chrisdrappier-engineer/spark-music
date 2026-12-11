@@ -5,3 +5,5 @@ data/raw/
 overnight/*.jsonl
 overnight/*.err
 data/taste/
+tools/omr/*-venv/
+data/raw/omr/

@@ -128,3 +128,38 @@ of it real composition. The pilot replaces this guess with measured numbers.
 4. Run it, then read the worst pages by eye to see what kind of mistakes each
    tool makes.
 5. Decide (go / filter / stop) using the thresholds above, and record why.
+
+## Results: homr, 2026-12-11
+
+Run: `tools/omr_pilot.py keys|fetch|run|score data/raw/omr/pilot --tool homr` (report in
+`data/raw/omr/pilot/report-homr.json`, not committed).
+
+- **Keys.** 20 OpenScore Lieder songs had a scan in the archive.org mirror, at most 30
+  pages long, from an edition that is clearly public domain. Most of the songs we skipped
+  sit in large collections, or their edition could not be dated.
+- **Pages and speed.** 155 pages at 9.8 s per page on CPU, which is about 8,800 pages a
+  day on the Spark.
+  - 24 pages gave no output. Those we checked were title or blank pages.
+  - homr read 6 pages whose staves disagree on the number of bars. `parse_mxl` rejects
+    these ("parts disagree on measure count").
+- **Accuracy.** Note F1 (onset + pitch, over the aligned span) has a mean of 0.885 over
+  all 20 songs, or 0.894 weighted by notes. Pitch-only F1 is 0.91.
+- **The self-check that works.** The bar-length check never fired: every OMR bar fitted.
+  The rejected-page check does work as a self-check:
+
+  | Songs | Count | Mean F1 |
+  |---|---|---|
+  | No page rejected | 15 | 0.936 |
+  | Any page rejected | 5 | 0.73 |
+
+  The worst clean song is k011 (0.72). Its scan is the SATB + piano version and the key
+  is not, so the low score is an edition mismatch, not an OMR error. Without it, the
+  clean songs average 0.952.
+- **Decision: go, with the filter.** We drop every piece in which any page is rejected,
+  which keeps about 75% of pieces at about 94% note F1.
+- **Caveats.**
+  - The sample is small (20 songs), all voice + piano, mostly from the 19th century.
+  - F1 checks onsets and pitches only, not durations, ties or voices.
+  - Piano solo, chamber music and orchestral scores are untested.
+  - LEGATO, Audiveris and SMT++ were not run; their steps in "What the user needs to
+    do" still stand.
