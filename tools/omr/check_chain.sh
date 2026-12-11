@@ -17,6 +17,7 @@ done
 # the batch run, if one is going, finishes first so homr runs alone
 while pgrep -f "tools/omr_corpus.py run" >/dev/null; do sleep 60; done
 for c in quartets orchestra; do
+  [ -f $D/check-$c/keys.json ] || { echo "$c: no answer keys in the mirror, skipped"; continue; }
   $P fetch $D/check-$c
   $P run $D/check-$c --tool homr
   $P score $D/check-$c --tool homr
