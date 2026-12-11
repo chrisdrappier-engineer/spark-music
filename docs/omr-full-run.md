@@ -233,3 +233,67 @@ and score parts. Subcommands: `catalogue`, `select`, `provenance`, `check`, `run
   - Downloaded pages and PDFs are written to a side file and renamed into place.
   - Page renders go to a side folder.
   - A piece cut off mid-read is read again from scratch.
+
+## Early retrain after one week of reading
+
+**The question it answers:** is thin data really why batch 6 sounds simplistic? If a
+model trained with about a week of OMR data sounds no better, the bottleneck is
+somewhere else, and the structure labels ("knobs") move ahead of the rest of the OMR
+run.
+
+**When.** One week after the batch run starts. If the phase 4 gate passes on the
+evening of 2026-12-11, that is **Friday 2026-12-18**.
+
+- The batch run does not wait for provenance to finish. Every 30 minutes it picks up
+  whatever has been accepted.
+- Provenance is far ahead of homr: about 6,000 pages accepted on the first afternoon,
+  against roughly 8,800 pages a day for homr.
+- So a week gives about 60k pages, roughly 30–50M tokens: about the size of v3.1, and
+  denser.
+
+**Build during the week (CPU only, the Assistant stays up):**
+
+1. **`tools/omr_to_pieces.py`.** One `kept` OMR file becomes one piece.
+   - Pages are parsed and concatenated in order.
+   - If the part count or the instruments change between pages, the piece is split
+     there.
+   - Instruments come from the part names (`spark_music.instruments`).
+   - The era comes from the IMSLP work page's "Comp. Period" field (Baroque, Classical,
+     …), already in the provenance cache.
+   - The composer is mapped to an existing `COMP_` token when the name matches, and is
+     `COMP_other` otherwise. That keeps the v3.1 vocabulary, so the two models are
+     compared like for like.
+2. **`build_dataset_v3.py --with-omr` → `data/raw/dataset_v4_early`.**
+   - OMR pieces go through the same lineup filters, melody check and cross-source
+     de-duplication as every other source, ranked after PDMX.
+   - Source is `omr-imslp`, with its own weight.
+   - **v3.1's validation split is kept exactly.** OMR pieces that share melody n-grams
+     with a validation piece are dropped, so validation loss stays comparable.
+
+**Train (the Assistant is down for about half a day, the morning after the build):**
+
+- The same configuration as v3_1-50m (d640 × 10 layers), from scratch, with the same
+  3-hour cap. Taking the larger data into account, expect 3–5 hours of training plus
+  stopping and starting the stack.
+- The OMR batch run pauses for the training (`touch data/raw/omr/corpus/STOP`) and
+  resumes afterwards.
+
+**Compare:**
+
+- **Validation loss on v3.1's clean validation set.** The new model must be at least
+  as good there, or OMR noise is hurting.
+- **Texture of the generated music:** notes per bar and voices per bar in generated
+  pieces, against batch 6.
+- **Listening.** Batch 7 is batch 6's exact plan, rendered with both models. The pairs
+  are shuffled and labelled A/B so the user rates without knowing which is which.
+
+**Decision:**
+
+| Result | Next |
+|---|---|
+| Clearly better | Keep reading; the full v4 follows when the run ends (early January). |
+| No different | Bring the structure labels forward; reading continues in the background. |
+| Worse | Tighten the filter, weight OMR lower, or pretrain on OMR and fine-tune on clean sources. |
+
+A reminder goes to ntfy on the morning of 2026-12-17, so the converter and build can
+start a day ahead.
