@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import glob
-import html
 import json
 import random
 import re
@@ -36,7 +35,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from spark_music.score import ScoreError, parse_mxl  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "tools"))
+import omr_corpus  # noqa: E402
+
 UA = "spark-music-research/0.1 (OMR pilot; slow, cached)"
+CORPORA = {"lieder": ROOT / "data/raw/openscore/lieder/scores",
+           "quartets": ROOT / "data/raw/openscore/quartets/scores",
+           "orchestra": Path.home() / "spark-music-source-research/openscore-orchestra/data"}
 TOOLS = {"homr": ROOT / "tools/omr/homr-venv/bin/homr"}
 PAUSE = 3.0
 
@@ -59,32 +64,13 @@ def imslp_number(mxl: str) -> int | None:
     try:
         z = zipfile.ZipFile(mxl)
         name = next(n for n in z.namelist() if n.endswith((".xml", ".musicxml")) and "META" not in n)
-        m = re.search(rb"IMSLP #(\d+)", z.read(name))
-        return int(m.group(1)) if m else None
+        m = re.search(rb"IMSLP #(\d+)|Special:ReverseLookup/(\d+)", z.read(name))
+        return int(m.group(1) or m.group(2)) if m else None
     except (OSError, StopIteration, zipfile.BadZipFile):
         return None
 
 
-def file_block(page: str, num: int) -> dict | None:
-    """The file entry for IMSLP #num on a rendered work page: name, pages, edition text."""
-    i = page.find(f'id="IMSLP{num:05d}"')
-    if i < 0:
-        return None
-    j = page.find('id="IMSLP', i + 10)
-    block = page[i: j if j > 0 else i + 20000]
-    m = re.search(r'href="/wiki/File:([^"]+)"', block)
-    pp = re.search(r"(\d+) pp\.", block)
-    text = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", block)))
-    years = [int(y) for y in re.findall(r"\b(1[5-9]\d\d)\b", text.split("Copyright")[0])]
-    editor = re.search(r"Editor ([^(]+)\((\d{4})[–-](\d{4})\)", text)
-    return {"file": urllib.parse.unquote(m.group(1)).replace(" ", "_") if m else None,
-            "pages": int(pp.group(1)) if pp else None,
-            "pub_year": max(years) if years else None,
-            "editor_died": int(editor.group(3)) if editor else None,
-            "edition": text[text.find("Pub"):][:300] if "Pub" in text else text[:300]}
-
-
-def ia_find(fname: str, work: str, creator: str) -> str | None:
+def ia_find(fname: str, work: str, creator: str) -> tuple[str, str] | None:
     """The archive.org IMSLP-mirror item holding this file name, if any. Items are
     found by the work's title (names have changed a little since 2012), then the
     file list is checked for the exact file."""
@@ -101,8 +87,8 @@ def ia_find(fname: str, work: str, creator: str) -> str | None:
     for d in docs:
         files = json.loads(get(f"https://archive.org/metadata/{d['identifier']}/files")[0]).get("result", [])
         for f in files:
-            if f["name"].rsplit(".", 1)[0] == stem:
-                return d["identifier"]
+            if f["name"].rsplit(".", 1)[0].replace(" ", "_").lower() == stem.replace(" ", "_").lower():
+                return d["identifier"], f["name"]
     return None
 
 
@@ -110,7 +96,7 @@ def cmd_keys(a):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     cands = []
-    for f in sorted(glob.glob(str(ROOT / "data/raw/openscore/lieder/scores/**/*.mxl"), recursive=True)):
+    for f in sorted(glob.glob(str(CORPORA[a.corpus] / "**/*.mxl"), recursive=True)):
         n = imslp_number(f)
         if n and n < 250_000:  # the archive.org mirror dates from 2012
             cands.append((n, f))
@@ -127,24 +113,23 @@ def cmd_keys(a):
         work = final.split("#")[0]
         page = get(work, out / "imslp_pages" / (urllib.parse.quote(work.rsplit("/", 1)[1], safe="") + ".html"))
         page = page if isinstance(page, str) else page[0]
-        b = file_block(page, n)
-        if not b or not b["file"] or not b["pages"]:
-            print(f"#{n}: no file block")
+        b = next((x for x in omr_corpus.file_entries(page) if x["imslp"] == n), None)
+        if not b:
+            print(f"#{n}: not on the work page")
             continue
-        if b["pages"] > a.max_pages or b["file"] in seen_files:
-            print(f"#{n}: {b['pages']} pages, skipped")
+        verdict = omr_corpus.judge(b)
+        if verdict != "ok" or b["pages"] > a.max_pages or b["file"] in seen_files:
+            print(f"#{n}: {verdict if verdict != 'ok' else str(b['pages']) + ' pages or seen'}, skipped")
             continue
-        ok = (b["pub_year"] or 9999) < 1931 and (b["editor_died"] or 0) < 1956
-        if not ok:
-            print(f"#{n}: edition {b['pub_year']} / editor died {b['editor_died']}: not clearly public domain, skipped")
-            continue
-        composer = f.split("/scores/")[1].split("/")[0].replace("_", " ")
-        item = ia_find(b["file"], work, composer)
+        b["pub_year"] = omr_corpus.pub_year(b["edition"].get("Publisher Info", ""))
+        composer = Path(f).relative_to(CORPORA[a.corpus]).parts[0].replace("_", " ")
+        found = ia_find(b["file"], work, composer)
+        item, b["file"] = found if found else (None, b["file"])
         if not item:
             print(f"#{n}: {b['file']} not in the archive.org mirror")
             continue
         seen_files.add(b["file"])
-        keys.append({"key": f"k{len(keys):03d}", "imslp": n, "answer": str(Path(f).relative_to(ROOT)),
+        keys.append({"key": f"k{len(keys):03d}", "imslp": n, "answer": str(Path(f).relative_to(ROOT)) if Path(f).is_relative_to(ROOT) else f,
                      "work": work, "ia_item": item, **b})
         print(f"#{n}: {b['file']} ({b['pages']} pp, {b['pub_year']}) in {item}")
         (out / "keys.json").write_text(json.dumps(keys, indent=1, ensure_ascii=False) + "\n")
@@ -330,6 +315,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     k = sub.add_parser("keys"); k.add_argument("out"); k.add_argument("--n", type=int, default=40)
     k.add_argument("--max-pages", type=int, default=30); k.add_argument("--seed", type=int, default=1)
+    k.add_argument("--corpus", default="lieder", choices=CORPORA)
     f = sub.add_parser("fetch"); f.add_argument("out")
     r = sub.add_parser("run"); r.add_argument("out"); r.add_argument("--tool", default="homr", choices=TOOLS)
     s = sub.add_parser("score"); s.add_argument("out"); s.add_argument("--tool", default="homr", choices=TOOLS)

@@ -177,3 +177,32 @@ and score parts. Subcommands: `catalogue`, `select`, `provenance`, `check`, `run
   - The first 50 items of the full run accepted 436 pages, about 9 pages per item.
     Extrapolated, the whole mirror would give roughly 200k clean pages, so the first
     100k-page batch is about half of it.
+
+**2026-12-11: phases 4–5 built.**
+
+- **Phase 4: the accuracy check.** `tools/omr_pilot.py keys --corpus quartets|orchestra`
+  finds answer keys in OpenScore String Quartets and OpenScore Orchestra. Both name the
+  IMSLP scan each score was made from, as a `Special:ReverseLookup` link.
+  - Keys are judged by the same rules as the corpus (`omr_corpus.judge`).
+  - The pilot's old `file_block` parser is gone.
+  - There is no piano-solo answer-key source with IMSLP links, so piano is covered only
+    by the pilot's song accompaniments.
+  - Chain: `data/raw/omr/check_chain.sh`, which logs to `data/raw/omr/check.log`. Reports
+    go to `data/raw/omr/check-{quartets,orchestra}/report-homr.json`.
+- **Phase 5: the batch run.** `tools/omr_corpus.py run [--pages N] [--quiet]` works
+  through every accepted file in provenance order:
+  - download it from archive.org, render at 300 dpi grey, run homr on each page, and
+    delete the PDF and page images;
+  - check each page with `parse_mxl`; a piece with any rejected page is marked
+    `rejected`;
+  - keep the MusicXML pages in `data/raw/omr/corpus/run/<id>/` and log each piece to
+    `data/raw/omr/corpus/run.jsonl`.
+
+  The run resumes where it stopped. It stops cleanly when `data/raw/omr/corpus/STOP`
+  exists, waits while the thermal guard has training paused, and sends a daily summary
+  to the `spark-alerts` ntfy topic.
+- **Batch run test (3 files, 63 pages).**
+  - Two songs were kept; homr found no music on 2 of their pages.
+  - A 1712 collection of airs had a page rejected, so the whole piece was dropped.
+  - Speed was about 10 s per page, as in the pilot.
+- The full batch waits for the phase 4 gate.

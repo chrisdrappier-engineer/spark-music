@@ -9,6 +9,9 @@ See docs/omr-full-run.md. Phases, each resumable, state in data/raw/omr/corpus/:
                                         list; keep clean editions (all items by default)
                                         until N pages are accepted
 
+    omr_corpus.py run [--pages N]       download, OMR and check each accepted file (resumable;
+                                        touch data/raw/omr/corpus/STOP to stop cleanly)
+
 IMSLP is asked only for work pages, once each, cached, 3 s apart. archive.org is asked
 for the catalogue (one search) and, later, the scans themselves.
 """
@@ -20,6 +23,7 @@ import hashlib
 import html
 import json
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -290,6 +294,105 @@ def cmd_provenance(a):
     print(f"done: {accepted_pages} pages accepted, {dict(why)}", flush=True)
 
 
+# ------------------------------------------------------------------------ run
+
+HOMR = ROOT / "tools/omr/homr-venv/bin/homr"
+GUARD_STATE = Path.home() / ".local/state/spark-thermal-guard/state.json"
+
+
+def guard_paused() -> bool:
+    """True while the thermal guard has training paused; OMR waits too."""
+    try:
+        return "paused_pids" in json.loads(GUARD_STATE.read_text())
+    except (OSError, ValueError):
+        return False
+
+
+def notify(title: str, lines: list[str]) -> None:
+    sys.path.insert(0, str(ROOT / "tools"))
+    import thermal_guard  # the same ntfy topic and token as the guard's alerts
+    thermal_guard.publish({"title": title, "lines": lines, "priority": "low", "tags": "musical_score"})
+
+
+def omr_piece(row: dict, folder: Path) -> dict:
+    """Download one accepted file, OMR every page, check each page parses. Keeps only
+    the MusicXML pages; the PDF and the page images are deleted."""
+    from spark_music.score import parse_mxl  # noqa: PLC0415
+    folder.mkdir(parents=True, exist_ok=True)
+    pdf = folder / "scan.pdf"
+    url = f"https://archive.org/download/{row['item']}/{urllib.parse.quote(row['ia_file'])}"
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        pdf.write_bytes(r.read())
+    time.sleep(1.0)
+    subprocess.run(["pdftoppm", "-r", "300", "-gray", "-png", str(pdf), str(folder / "p")], check=True,
+                   capture_output=True)
+    pdf.unlink()
+    out = {"pages_read": 0, "pages_empty": 0, "rejected": [], "secs": 0.0}
+    for png in sorted(folder.glob("p-*.png"), key=lambda q: int(q.stem.split("-")[1])):
+        t0 = time.time()
+        try:
+            subprocess.run([str(HOMR), str(png)], capture_output=True, timeout=600)
+        except subprocess.TimeoutExpired:
+            pass
+        out["secs"] += time.time() - t0
+        for junk in folder.glob(f"{png.stem}_teaser*"):
+            junk.unlink()
+        png.unlink()
+        xml = png.with_suffix(".musicxml")
+        if not xml.exists():
+            out["pages_empty"] += 1
+            continue
+        out["pages_read"] += 1
+        try:
+            parse_mxl(str(xml), max_irregular=1.0, min_bars=1)
+        except Exception as e:  # noqa: BLE001
+            out["rejected"].append(f"{png.stem}: {str(e)[:80]}")
+    out["secs"] = round(out["secs"], 1)
+    out["status"] = ("rejected" if out["rejected"] else "kept") if out["pages_read"] else "no music read"
+    return out
+
+
+def cmd_run(a):
+    sys.path.insert(0, str(ROOT))
+    todo = [json.loads(l) for l in open(OUT / "provenance.jsonl") if l.endswith("\n")]
+    todo = [r for r in todo if r["verdict"] == "ok"]
+    log = OUT / "run.jsonl"
+    done = {json.loads(l)["id"] for l in open(log)} if log.exists() else set()
+    stop = OUT / "STOP"
+    day = time.strftime("%Y-%m-%d")
+    tally = Counter()
+    pages_done = 0
+    for row in todo:
+        pid = hashlib.sha1(f"{row['item']}/{row['file']}".encode()).hexdigest()[:12]
+        if pid in done:
+            continue
+        if stop.exists() or (a.pages and pages_done >= a.pages):
+            print("stopping", flush=True)
+            break
+        while guard_paused():
+            time.sleep(60)
+        try:
+            res = omr_piece(row, OUT / "run" / pid)
+        except (urllib.error.URLError, TimeoutError, OSError, subprocess.CalledProcessError) as e:
+            res = {"status": f"failed: {str(e)[:120]}"}
+        rec = {"id": pid, "item": row["item"], "file": row["file"], "creator": row.get("creator"),
+               "desc": row.get("desc"), "pages": row["pages"], **res}
+        with open(log, "a") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        pages_done += row["pages"]
+        tally[res["status"].split(":")[0]] += 1
+        tally["pages"] += res.get("pages_read", 0) + res.get("pages_empty", 0)
+        print(pid, rec["status"], rec["pages"], "pp", res.get("secs"), "s", flush=True)
+        if time.strftime("%Y-%m-%d") != day and not a.quiet:
+            day = time.strftime("%Y-%m-%d")
+            notify("OMR corpus: daily progress",
+                   [f"{tally['pages']} pages in the last day",
+                    f"pieces kept {tally['kept']}, rejected {tally['rejected']}, "
+                    f"failed {tally['failed']}, no music {tally['no music read']}"])
+            tally = Counter()
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -297,8 +400,11 @@ def main():
     sub.add_parser("select")
     pr = sub.add_parser("provenance")
     pr.add_argument("--pages", type=int, default=10**9, help="stop once this many pages are accepted")
+    r = sub.add_parser("run")
+    r.add_argument("--pages", type=int, default=0, help="stop after about this many pages (0: all)")
+    r.add_argument("--quiet", action="store_true", help="no daily ntfy summary")
     a = p.parse_args()
-    {"catalogue": cmd_catalogue, "select": cmd_select, "provenance": cmd_provenance}[a.cmd](a)
+    {"catalogue": cmd_catalogue, "select": cmd_select, "provenance": cmd_provenance, "run": cmd_run}[a.cmd](a)
 
 
 if __name__ == "__main__":
