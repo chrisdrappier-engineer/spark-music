@@ -59,7 +59,8 @@ Two timers use it:
 | `spark-music-models-backup.timer` | `data/raw/models` | daily at 4:00 a.m. |
 | `spark-music-renders-backup.timer` | `renders` | Sundays at 4:30 a.m. |
 
-Install and enable them:
+On the Spark both timers are installed but deliberately left off (2026-12-11),
+so models and renders aren't on Drive. Install and enable them:
 
 ```bash
 cp deploy/systemd/spark-music-drive-backup@.service deploy/systemd/spark-music-*-backup.timer ~/.config/systemd/user/
