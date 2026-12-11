@@ -70,6 +70,27 @@ def imslp_number(mxl: str) -> int | None:
         return None
 
 
+_BY_WORK: dict | None = None
+
+
+def work_key(url: str) -> str:
+    return urllib.parse.unquote(url.split("/wiki/", 1)[-1]).replace(" ", "_").lower()
+
+
+def ia_items_for(work: str) -> list[str]:
+    """Mirror items for an IMSLP work URL, from the corpus catalogue (omr_corpus.py catalogue)."""
+    global _BY_WORK
+    if _BY_WORK is None:
+        _BY_WORK = {}
+        path = ROOT / "data/raw/omr/corpus/items.jsonl"
+        if path.exists():
+            for line in open(path):
+                it = json.loads(line)
+                if it.get("work"):
+                    _BY_WORK.setdefault(work_key(it["work"]), []).append(it["item"])
+    return _BY_WORK.get(work_key(work), [])
+
+
 def ia_find(fname: str, work: str, creator: str) -> tuple[str, str] | None:
     """The archive.org IMSLP-mirror item holding this file name, if any. Items are
     found by the work's title (names have changed a little since 2012), then the
@@ -82,7 +103,8 @@ def ia_find(fname: str, work: str, creator: str) -> tuple[str, str] | None:
     q = f'collection:imslp AND creator:("{creator}") AND title:({" AND ".join(words)})'
     url = "https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(
         {"q": q, "fl[]": "identifier", "rows": 20, "output": "json"})
-    docs = json.loads(get(url)[0])["response"]["docs"]
+    docs = [{"identifier": i} for i in ia_items_for(work)]
+    docs += json.loads(get(url)[0])["response"]["docs"]
     stem = fname.rsplit(".", 1)[0]
     for d in docs:
         files = json.loads(get(f"https://archive.org/metadata/{d['identifier']}/files")[0]).get("result", [])
