@@ -5,5 +5,5 @@ Documentation=file://%h/opencode/spark-music/tools/backup_taste.py
 [Service]
 Type=oneshot
 WorkingDirectory=%h/opencode/spark-music
-ExecStart=%h/opencode/spark-music/.venv/bin/python tools/backup_taste.py --src data/taste --dest %h/backups/spark-music-taste
+ExecStart=/bin/bash -c 'args=(); if [[ -s "%h/.config/spark-music/rclone.conf" ]]; then args+=(--remote spark-music:spark-music-backup/data/taste); fi; exec "%h/opencode/spark-music/.venv/bin/python" tools/backup_taste.py --src data/taste --dest "%h/backups/spark-music-taste" "$${args[@]}"'
 Nice=10

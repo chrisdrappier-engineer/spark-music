@@ -1,0 +1,11 @@
+[Unit]
+Description=Copy and verify the Spark Music %I backup on Google Drive
+ConditionPathExists=%h/.config/spark-music/rclone.conf
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/opencode/spark-music
+ExecStart=%h/.local/bin/rclone --config %h/.config/spark-music/rclone.conf copy --checksum --create-empty-src-dirs --stats-one-line --log-level INFO %I spark-music:spark-music-backup/%I
+ExecStart=%h/.local/bin/rclone --config %h/.config/spark-music/rclone.conf check --one-way --log-level INFO %I spark-music:spark-music-backup/%I
+TimeoutStartSec=2h
+Nice=10

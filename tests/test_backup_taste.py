@@ -132,6 +132,25 @@ class RemoteTest(BackupTasteTest):
         self.assertIn("no rclone config", out)
         self.assertEqual(len(B.snapshots(self.dest)), 1)
 
+    def test_failed_daily_upload_retries_without_advancing_latest(self):
+        self.add(3)
+        rclone = B.rclone
+
+        def fail_daily(binary, config, *args):
+            if args[0] == "copyto" and "/daily/" in args[-1]:
+                raise RuntimeError("simulated daily upload failure")
+            return rclone(binary, config, *args)
+
+        with mock.patch.object(B, "rclone", side_effect=fail_daily):
+            code, out = self.up("20261209-010000")
+        self.assertEqual(code, 1, out)
+        self.assertFalse((self.drive / "events.jsonl").exists())
+        code, out = self.up("20261209-020000")
+        self.assertEqual(code, 0, out)
+        self.assertEqual((self.drive / "events.jsonl").read_bytes(), self.log.read_bytes())
+        self.assertEqual((self.drive / "daily" / "events-20261209-020000.jsonl").read_bytes(),
+                         self.log.read_bytes())
+
     def test_bad_remote_fails(self):
         self.add()
         code, out = self.run_tool("--remote", "nosuchremote:x", "--rclone-config", str(self.conf))

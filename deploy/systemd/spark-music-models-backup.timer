@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up Spark Music models to Google Drive nightly
+
+[Timer]
+OnCalendar=*-*-* 04:00:00 America/Chicago
+Persistent=true
+Unit=spark-music-drive-backup@data-raw-models.service
+
+[Install]
+WantedBy=timers.target

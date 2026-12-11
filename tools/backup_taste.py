@@ -170,8 +170,9 @@ def upload_one(snap: Path, remote: str, binary: str, config: Path) -> tuple[bool
     want = md5(snap)
     if remote_md5(binary, config, latest) == want:
         return True, f"{remote}: unchanged"
-    for target in (latest, daily):
-        rclone(binary, config, "copyto", str(snap), target)
+    # Publish the daily copy before latest, which marks the upload complete.
+    for target in (daily, latest):
+        rclone(binary, config, "copyto", "--checksum", str(snap), target)
         got = remote_md5(binary, config, target)
         if got != want:
             return False, f"{target}: uploaded copy's md5 {got} != {want}"

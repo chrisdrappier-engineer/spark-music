@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up Spark Music renders to Google Drive weekly
+
+[Timer]
+OnCalendar=Sun *-*-* 04:30:00 America/Chicago
+Persistent=true
+Unit=spark-music-drive-backup@renders.service
+
+[Install]
+WantedBy=timers.target

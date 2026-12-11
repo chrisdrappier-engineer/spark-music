@@ -203,6 +203,21 @@ Run `tools/backup_taste.py --check` to verify the newest backup. Event shapes ar
 `spark_music/taste.py`, and the design they follow is in
 [docs/taste-data.md](docs/taste-data.md). `serve --taste <dir>` moves the log.
 
+With the `spark-music` rclone remote configured in
+`~/.config/spark-music/rclone.conf`, the hourly job also uploads and verifies
+the taste log under `spark-music-backup/data/taste/` in Google Drive. The
+`spark-music-models-backup.timer` and `spark-music-renders-backup.timer` copy
+models at 4:00 a.m. daily and renders at 4:30 a.m. Sundays (Central time).
+Those jobs verify files by checksum and retain Drive copies of files removed
+locally.
+
+After authorizing the remote, run the backups immediately with:
+
+```sh
+systemctl --user start spark-music-taste-backup.service \
+  spark-music-drive-backup@data-raw-models.service spark-music-drive-backup@renders.service
+```
+
 **Keyboard:** <kbd>space</kbd> play/pause, <kbd>n</kbd>/<kbd>p</kbd>
 next/previous, <kbd>←</kbd>/<kbd>→</kbd> 10 s back/forward, <kbd>1</kbd>–<kbd>5</kbd>
 rate what's playing, <kbd>0</kbd> clears the rating.
