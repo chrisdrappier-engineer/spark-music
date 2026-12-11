@@ -186,7 +186,7 @@ def cmd_run(a):
             t0 = time.time()
             work = dst / png.name
             work.write_bytes(png.read_bytes())
-            p = subprocess.run([str(exe), str(work)], capture_output=True, text=True)
+            p = subprocess.run(["nice", "-n", "19", str(exe), str(work)], capture_output=True, text=True)
             made = work.with_suffix(".musicxml")
             if p.returncode == 0 and made.exists():
                 made.rename(res)

@@ -332,7 +332,8 @@ def omr_piece(row: dict, folder: Path) -> dict:
     for png in sorted(folder.glob("p-*.png"), key=lambda q: int(q.stem.split("-")[1])):
         t0 = time.time()
         try:
-            subprocess.run([str(HOMR), str(png)], capture_output=True, timeout=600)
+            # lowest CPU priority: the Assistant shares these cores
+            subprocess.run(["nice", "-n", "19", str(HOMR), str(png)], capture_output=True, timeout=600)
         except subprocess.TimeoutExpired:
             pass
         out["secs"] += time.time() - t0
