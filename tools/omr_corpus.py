@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import html
 import json
+import os
 import re
 import subprocess
 import sys
@@ -62,8 +63,30 @@ def get(url: str, cache: Path | None, pause: float) -> str:
         time.sleep(pause)
     if cache:
         cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(data, encoding="utf-8")
+        tmp = cache.with_name(cache.name + ".part")  # a power cut never leaves half a page cached
+        tmp.write_text(data, encoding="utf-8")
+        tmp.replace(cache)
     return data
+
+
+def read_log(path: Path) -> list[dict]:
+    """Rows of an append-only JSONL log. A power cut can leave a half-written last line:
+    it is cut off here, so the next append starts on a clean line."""
+    if not path.exists():
+        return []
+    data = path.read_bytes()
+    if data and not data.endswith(b"\n"):
+        data = data[: data.rfind(b"\n") + 1]
+        with open(path, "r+b") as f:
+            f.truncate(len(data))
+    return [json.loads(l) for l in data.decode("utf-8").splitlines() if l.strip()]
+
+
+def append_log(f, lines: list[str]) -> None:
+    """One write per unit of work, flushed to disk, so a unit is logged whole or not at all."""
+    f.write("".join(lines))
+    f.flush()
+    os.fsync(f.fileno())
 
 
 def as_list(v) -> list:
@@ -244,11 +267,9 @@ def cmd_provenance(a):
     done_path = OUT / "provenance.jsonl"
     seen = set()
     accepted_pages = 0
-    if done_path.exists():
-        for l in open(done_path):
-            r = json.loads(l)
-            seen.add(r["item"])
-            accepted_pages += r["pages"] if r["verdict"] == "ok" else 0
+    for r in read_log(done_path):
+        seen.add(r["item"])
+        accepted_pages += r["pages"] if r["verdict"] == "ok" else 0
     why = Counter()
     with open(done_path, "a") as out:
         for n, it in enumerate(sel):
@@ -261,8 +282,8 @@ def cmd_provenance(a):
             try:
                 page = get(work, OUT / "cache/imslp" / f"{slug}.html", 3.0)
             except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
-                out.write(json.dumps({"item": it["item"], "work": work, "file": None, "pages": 0,
-                                      "verdict": f"page fetch failed: {e}"}) + "\n")
+                append_log(out, [json.dumps({"item": it["item"], "work": work, "file": None, "pages": 0,
+                                             "verdict": f"page fetch failed: {e}"}) + "\n"])
                 continue
             try:
                 meta = json.loads(get(f"https://archive.org/metadata/{it['item']}/files",
@@ -270,7 +291,7 @@ def cmd_provenance(a):
                 mirror = {x["name"].replace(" ", "_").lower(): x["name"] for x in meta.get("result", [])}
             except (urllib.error.URLError, TimeoutError, OSError, ValueError):
                 mirror = {}
-            kept_desc = set()
+            kept_desc, lines = set(), []
             for f in file_entries(page):
                 v = judge(f)
                 f["ia_file"] = mirror.get((f["file"] or "").lower())
@@ -284,11 +305,11 @@ def cmd_provenance(a):
                 why[v] += 1
                 if v == "ok":
                     accepted_pages += f["pages"]
-                out.write(json.dumps({"item": it["item"], "work": work, "creator": it["creator"][:1],
-                                      "coverage": it["coverage"], **f, "verdict": v,
-                                      "rule": "published <1931, editors died <1956, marked PD"},
-                                     ensure_ascii=False) + "\n")
-            out.flush()
+                lines.append(json.dumps({"item": it["item"], "work": work, "creator": it["creator"][:1],
+                                         "coverage": it["coverage"], **f, "verdict": v,
+                                         "rule": "published <1931, editors died <1956, marked PD"},
+                                        ensure_ascii=False) + "\n")
+            append_log(out, lines)
             if n % 50 == 0:
                 print(f"{n} items, {accepted_pages} pages accepted, {dict(why.most_common(6))}", flush=True)
     print(f"done: {accepted_pages} pages accepted, {dict(why)}", flush=True)
@@ -319,6 +340,8 @@ def omr_piece(row: dict, folder: Path) -> dict:
     the MusicXML pages; the PDF and the page images are deleted."""
     from spark_music.score import parse_mxl  # noqa: PLC0415
     folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.iterdir():  # leftovers of an attempt cut short (power cut, kill)
+        old.unlink()
     pdf = folder / "scan.pdf"
     url = f"https://archive.org/download/{row['item']}/{urllib.parse.quote(row['ia_file'])}"
     req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -356,10 +379,9 @@ def omr_piece(row: dict, folder: Path) -> dict:
 
 def cmd_run(a):
     sys.path.insert(0, str(ROOT))
-    todo = [json.loads(l) for l in open(OUT / "provenance.jsonl") if l.endswith("\n")]
-    todo = [r for r in todo if r["verdict"] == "ok"]
+    todo = [r for r in read_log(OUT / "provenance.jsonl") if r.get("verdict") == "ok"]
     log = OUT / "run.jsonl"
-    done = {json.loads(l)["id"] for l in open(log)} if log.exists() else set()
+    done = {r["id"] for r in read_log(log)}
     stop = OUT / "STOP"
     day = time.strftime("%Y-%m-%d")
     tally = Counter()
@@ -380,7 +402,7 @@ def cmd_run(a):
         rec = {"id": pid, "item": row["item"], "file": row["file"], "creator": row.get("creator"),
                "desc": row.get("desc"), "pages": row["pages"], **res}
         with open(log, "a") as f:
-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            append_log(f, [json.dumps(rec, ensure_ascii=False) + "\n"])
         pages_done += row["pages"]
         tally[res["status"].split(":")[0]] += 1
         tally["pages"] += res.get("pages_read", 0) + res.get("pages_empty", 0)
