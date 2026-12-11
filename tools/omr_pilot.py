@@ -23,6 +23,7 @@ import glob
 import json
 import random
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -56,7 +57,9 @@ def get(url: str, cache: Path | None = None, binary: bool = False):
     time.sleep(PAUSE)
     if cache:
         cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_bytes(data)
+        tmp = cache.with_name(cache.name + ".part")  # never leave half a file after a power cut
+        tmp.write_bytes(data)
+        tmp.replace(cache)
     return (data if binary else data.decode("utf-8", "replace")), final
 
 
@@ -166,9 +169,12 @@ def cmd_fetch(a):
         if not pdf.exists():
             get(f"https://archive.org/download/{k['ia_item']}/{urllib.parse.quote(k['file'])}", pdf, binary=True)
         pages = out / "pages" / k["key"]
-        if not pages.exists():
-            pages.mkdir(parents=True)
-            subprocess.run(["pdftoppm", "-r", "300", "-gray", "-png", str(pdf), str(pages / "p")], check=True)
+        if not pages.exists():  # render into a side folder, so a cut never leaves half the pages
+            part = pages.with_name(pages.name + ".part")
+            shutil.rmtree(part, ignore_errors=True)
+            part.mkdir(parents=True)
+            subprocess.run(["pdftoppm", "-r", "300", "-gray", "-png", str(pdf), str(part / "p")], check=True)
+            part.rename(pages)
         print(k["key"], len(list(pages.glob("p-*.png"))), "pages")
 
 

@@ -1,0 +1,20 @@
+[Unit]
+Description=spark-music OMR accuracy check on quartets and orchestra (phase 4)
+Documentation=file://%h/opencode/spark-music/docs/omr-full-run.md
+After=network-online.target
+Wants=network-online.target
+# Finished for good once check.done exists.
+ConditionPathExists=!%h/opencode/spark-music/data/raw/omr/check.done
+
+[Service]
+Type=simple
+WorkingDirectory=%h/opencode/spark-music
+ExecStart=%h/opencode/spark-music/tools/omr/check_chain.sh
+Restart=on-failure
+RestartSec=5min
+Nice=19
+StandardOutput=append:%h/opencode/spark-music/data/raw/omr/check.log
+StandardError=inherit
+
+[Install]
+WantedBy=default.target

@@ -312,12 +312,16 @@ def cmd_provenance(a):
             append_log(out, lines)
             if n % 50 == 0:
                 print(f"{n} items, {accepted_pages} pages accepted, {dict(why.most_common(6))}", flush=True)
+        else:  # every item judged, not stopped by --pages
+            (OUT / "provenance.done").write_text(time.strftime("%Y-%m-%d %H:%M\n"))
     print(f"done: {accepted_pages} pages accepted, {dict(why)}", flush=True)
 
 
 # ------------------------------------------------------------------------ run
 
 HOMR = ROOT / "tools/omr/homr-venv/bin/homr"
+# Exit codes the systemd unit must not restart on (RestartPreventExitStatus).
+EXIT_STOPPED, EXIT_FINISHED = 3, 4
 GUARD_STATE = Path.home() / ".local/state/spark-thermal-guard/state.json"
 
 
@@ -390,9 +394,12 @@ def cmd_run(a):
         pid = hashlib.sha1(f"{row['item']}/{row['file']}".encode()).hexdigest()[:12]
         if pid in done:
             continue
-        if stop.exists() or (a.pages and pages_done >= a.pages):
-            print("stopping", flush=True)
-            break
+        if stop.exists():
+            print("STOP file found, stopping", flush=True)
+            sys.exit(EXIT_STOPPED)
+        if a.pages and pages_done >= a.pages:
+            print("page limit reached", flush=True)
+            return
         while guard_paused():
             time.sleep(60)
         try:
@@ -414,6 +421,10 @@ def cmd_run(a):
                     f"pieces kept {tally['kept']}, rejected {tally['rejected']}, "
                     f"failed {tally['failed']}, no music {tally['no music read']}"])
             tally = Counter()
+    if (OUT / "provenance.done").exists():
+        print("every accepted file has been read", flush=True)
+        sys.exit(EXIT_FINISHED)
+    print("caught up with provenance; more files will come", flush=True)
 
 
 def main():

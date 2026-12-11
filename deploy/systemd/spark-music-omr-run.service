@@ -1,0 +1,22 @@
+[Unit]
+Description=spark-music OMR corpus: read every accepted scan with homr (phase 5)
+Documentation=file://%h/opencode/spark-music/docs/omr-full-run.md
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=!%h/opencode/spark-music/data/raw/omr/corpus/STOP
+
+[Service]
+Type=simple
+WorkingDirectory=%h/opencode/spark-music
+ExecStart=%h/opencode/spark-music/.venv/bin/python -I -u tools/omr_corpus.py run
+# Exit 0 = caught up with provenance, which is still adding files: look again in 30 min.
+# 3 = STOP file, 4 = every accepted file read: stay stopped.
+Restart=always
+RestartSec=30min
+RestartPreventExitStatus=3 4
+Nice=19
+StandardOutput=append:%h/opencode/spark-music/data/raw/omr/corpus/run.log
+StandardError=inherit
+
+[Install]
+WantedBy=default.target

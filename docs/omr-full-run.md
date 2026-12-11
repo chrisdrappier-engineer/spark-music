@@ -206,3 +206,30 @@ and score parts. Subcommands: `catalogue`, `select`, `provenance`, `check`, `run
   - A 1712 collection of airs had a page rejected, so the whole piece was dropped.
   - Speed was about 10 s per page, as in the pilot.
 - The full batch waits for the phase 4 gate.
+
+**2026-12-11: the jobs survive reboots and power cuts.**
+
+- **Services.** Each phase is a systemd user service in `deploy/systemd/`. Linger is on,
+  so they start at boot without a login.
+  - `spark-music-omr-provenance`: phase 3. Enabled. It stays finished once
+    `corpus/provenance.done` exists.
+  - `spark-music-omr-check`: phase 4, running `tools/omr/check_chain.sh`. Enabled. It
+    stays finished once `omr/check.done` exists.
+  - `spark-music-omr-run`: phase 5. Installed but not enabled until the phase 4 gate
+    passes. It exits 0 when it has caught up with provenance and looks again 30 minutes
+    later. It stays stopped on exit 3 (the `STOP` file) or exit 4 (every accepted file
+    read).
+
+  To install them:
+
+  ```bash
+  cp deploy/systemd/spark-music-omr-*.service ~/.config/systemd/user/
+  systemctl --user daemon-reload
+  systemctl --user enable --now spark-music-omr-provenance spark-music-omr-check
+  ```
+- **What a power cut costs.**
+  - Logs are append-only, written one unit of work at a time and fsynced. A half-written
+    last line is cut off on restart.
+  - Downloaded pages and PDFs are written to a side file and renamed into place.
+  - Page renders go to a side folder.
+  - A piece cut off mid-read is read again from scratch.

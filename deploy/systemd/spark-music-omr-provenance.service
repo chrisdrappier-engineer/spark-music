@@ -1,0 +1,19 @@
+[Unit]
+Description=spark-music OMR corpus: judge every mirror file against the public-domain rule (phase 3)
+Documentation=file://%h/opencode/spark-music/docs/omr-full-run.md
+After=network-online.target
+Wants=network-online.target
+# Finished for good once every item has been judged.
+ConditionPathExists=!%h/opencode/spark-music/data/raw/omr/corpus/provenance.done
+
+[Service]
+Type=simple
+WorkingDirectory=%h/opencode/spark-music
+ExecStart=%h/opencode/spark-music/.venv/bin/python -I -u tools/omr_corpus.py provenance
+Restart=on-failure
+RestartSec=5min
+StandardOutput=append:%h/opencode/spark-music/data/raw/omr/corpus/provenance.log
+StandardError=inherit
+
+[Install]
+WantedBy=default.target
