@@ -1,0 +1,140 @@
+# OMR full run: turning the IMSLP mirror into training data
+
+The pilot ([omr-pilot.md](omr-pilot.md)) found that homr reads printed voice-and-piano
+scores at about 94% note F1. That holds once we drop every piece in which homr produced a
+page whose staves disagree on the number of bars. This plan scales that up.
+
+**Goal.** A first batch of real-composition training data, larger and denser than PDMX.
+Each piece must have a clean provenance trail and be marked by source, so we can weigh it
+in training or take it out again.
+
+## What we have to work with
+
+**The mirror.** The archive.org `imslp` collection has 27,526 items and is about 0.9 TB.
+That total includes the `_text.pdf` OCR copies, which we skip.
+
+**Metadata on each item.**
+
+- `creator` and `title`.
+- `source`: the IMSLP work URL.
+- `subject`: IMSLP's categories, such as "For piano", "For 1 player", "Scores featuring
+  the orchestra", "Methods", "Writings" or "Parts".
+- A list of files. Each `PMLP…pdf` file is one IMSLP file.
+- Some items hold more than one work.
+
+**Size.** The pilot's scans average 0.2 MB per page. That puts the mirror at roughly 1–2
+million pages, a rough estimate.
+
+**Speed.** homr takes 9.8 s per page on CPU and already uses every core.
+
+- Running six pages at once took 116 s for 12 pages, no faster than one at a time.
+- Passing several images to one homr call didn't help either.
+- So the CPU rate is about 8,800 pages a day.
+- The CPU path doesn't touch the GPU, so it can run alongside training.
+
+The whole mirror would take months on CPU, so we work in batches and choose the most
+useful scores first.
+
+**Provenance yield in the pilot.** We looked up 495 IMSLP files. Their edition could not
+be read for 185 of them: 100 had no file block, and 85 had a block but no date. Another
+132 were dated but failed the rule. The date parser is the bottleneck. Our rule doesn't
+change: if the edition is undated, we skip the file.
+
+## Phases
+
+### 1. Catalogue (unattended, about 8 hours)
+
+- Fetch `/metadata/{id}` for every item, at most 1 request per second, and cache the
+  results.
+- Write `data/raw/omr/catalogue.jsonl` with one row per score PDF: item, file, size,
+  creator, work URL and subjects.
+
+### 2. Choose what to read (minutes)
+
+**Keep:**
+
+- keyboard solo ("For piano", "For harpsichord", "For organ");
+- chamber music in full score ("For string quartet", trios, sonatas for instrument and
+  piano);
+- orchestral full scores;
+- art songs.
+
+**Drop:**
+
+- Writings, Methods, Studies and exercises;
+- anything with "Parts" in its subjects or a part-like file name, because a single
+  instrument's line isn't composition;
+- arrangements and transcriptions, unless the arranger passes the provenance rule;
+- Pieces already in the training set. We check with the dedupe step in `tools/build_dataset_v3.py`, by composer and
+  title, so that held-out validation stays clean.
+
+**Rank** within the kept scores. Composers with little coverage in the current data come
+first, then scores of 2–40 pages.
+
+### 3. Provenance (unattended, 1–2 days of slow fetching)
+
+- Fetch each chosen work's IMSLP page once, cache it, and wait 3 s between requests.
+- Extract the file block: publisher, year, plate number and editor.
+- Improve the date parser before this run. It needs to read forms such as `n.d.(ca.1880)`,
+  `Plate 1234` alongside a year range, and the "Reprint of…" lines.
+  - We test the parser against the 185 undated pilot files. The target is to recover
+    half of them.
+- Rule: publication before 1931 and an editor who died before 1956. Anything unknown is
+  skipped.
+- Every accepted file gets a provenance row in
+  `data/raw/omr/provenance.jsonl`. The row records the IMSLP URL, the file name, the
+  publisher text as quoted, the year and editor we parsed, and the rule that passed.
+
+### 4. Accuracy check outside songs (about 1 day)
+
+The pilot only covered voice and piano. Before the big batch we score about 10 piano
+pieces and 10 string-quartet movements the same way as the pilot.
+
+- **Quartets.** The answer keys come from OpenScore String Quartets (CC0), already in `data/raw/openscore/quartets`.
+- **Piano.** The answer keys come from scores already in the corpus whose IMSLP scan is in
+  the mirror.
+
+The filter rule stays the same. The gate stays the same too: about 90% note F1 on clean
+pieces, otherwise that genre stays out.
+
+### 5. First batch: about 100,000 pages (about 12 days on CPU)
+
+- The work is organised as a resumable queue: download the PDF, render it at 300 dpi
+  grey, run homr, and keep the MusicXML. We delete the PNGs after each page. The PDFs come
+  to about 20 GB.
+- **Filter.** We drop the whole piece if any page is rejected by `parse_mxl` (bars
+  disagree across staves). Title and blank pages that give no output are fine.
+- **Progress.** A one-line summary is sent to ntfy each day: pages done, pieces kept and
+  pieces dropped.
+- **Pause.** The run pauses with the thermal guard, and stops on request.
+- **Estimated yield.** Pilot pages hold about 250 notes. If about 75% of pieces survive,
+  100k pages comes to roughly 70–100M tokens. That would be 1.5–2 times the current
+  dataset and denser than PDMX.
+
+### 6. Dataset v4 and training
+
+- Tokenise the surviving pieces with the normal pipeline, with source set to `omr-imslp`.
+- Build v4 from v3.1 plus the OMR batch, holding out by work.
+- Train the same 50M model on v4, then compare:
+  - validation loss on the clean (non-OMR) held-out set;
+  - a listening batch against batch 6, using the same plan, so the user hears the
+    difference directly.
+- If OMR noise hurts, the fallback is to pretrain on v4 and then fine-tune on the clean
+  sources.
+
+## Options not in this plan
+
+- **homr on the GPU.** Our onnxruntime has no CUDA provider, and an aarch64 + CUDA build
+  for the GB10 would be needed. It might be 5–10 times faster, but it would compete with
+  training for the GPU. It is worth half a day only if the CPU queue turns out too slow.
+- **LEGATO, Audiveris and SMT++.** These still need the user's steps from the pilot plan
+  (Java 21, accepting LEGATO on Hugging Face). Compare them on the phase 4 keys if the
+  user wants.
+- **The structure labels from the books ("knobs").** These come after v4, because they
+  are applied to whatever data we have.
+
+## Code
+
+All of this goes into `tools/omr_corpus.py`, which reuses the pilot's fetch, render, run
+and score parts. Subcommands: `catalogue`, `select`, `provenance`, `check`, `run`,
+`tokenise`. State lives in `data/raw/omr/` and is git-ignored.
