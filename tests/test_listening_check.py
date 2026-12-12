@@ -72,3 +72,20 @@ class Server(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Levels(unittest.TestCase):
+    def test_tail_doesnt_boost_and_peaks_are_limited(self):
+        import numpy as np
+
+        from spark_music.piano import level
+        from spark_music.synth import SR
+        t = np.arange(3 * SR) / SR
+        tone = 0.3 * np.sin(2 * np.pi * 220 * t)
+        sig = np.concatenate([tone, np.zeros(9 * SR)])          # 3 s of music, 9 s of silence
+        out = level(np.stack([sig, sig], axis=1))
+        body = out[:3 * SR, 0]
+        rms_db = 20 * np.log10(np.sqrt(np.mean(body ** 2)))
+        self.assertAlmostEqual(rms_db, -20.0, delta=1.0)        # the music, not the silence, sets the level
+        loud = level(np.stack([sig * 3, sig * 3], axis=1), target_db=-3)
+        self.assertLessEqual(np.abs(loud).max(), 0.891)         # never past -1 dBFS

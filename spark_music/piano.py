@@ -109,17 +109,35 @@ def pedal_changes(piece: dict, seed: int = 0) -> list[float]:
     return [perf(b) + 0.03 for b in sorted(beats)]
 
 
+def limit(mix: np.ndarray, ceiling: float = 0.89, window: float = 0.02) -> np.ndarray:
+    """Look-ahead peak limiter: turn the gain down smoothly around peaks so no
+    sample exceeds `ceiling` (-1 dBFS). The gain is the minimum needed within
+    +-window, averaged over window, so it starts falling before a peak and
+    never lets one through; nothing is waveshaped."""
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
+    need = np.minimum(1.0, ceiling / np.maximum(np.abs(mix).max(axis=1), 1e-9))
+    if need.min() >= 1.0:
+        return mix
+    n = max(int(window * SR), 1)
+    g = uniform_filter1d(minimum_filter1d(need, size=2 * n + 1), size=n + 1)
+    return mix * np.minimum(g, need)[:, None]
+
+
 def level(mix: np.ndarray, target_db: float = -20.0, max_gain_db: float = 9.0) -> np.ndarray:
-    """Bring the median half-second loudness to target_db (pieces with one loud
-    peak otherwise come out quiet), then soft-limit what goes over 0.9."""
+    """Bring the median half-second loudness of the music to target_db, then
+    limit peaks to -1 dBFS.
+
+    Only windows within 30 dB of the loudest count, so a reverb tail or
+    trailing silence doesn't pull the median down. Without that gate a short
+    clip, mostly tail, was boosted the full max_gain_db and clipped: that made
+    the studio and listening-check clips rattle laptop speakers."""
     m = mix.mean(axis=1)
     win = int(0.5 * SR)
-    r = [np.sqrt(np.mean(m[i:i + win] ** 2)) for i in range(0, max(len(m) - win, 1), win)]
-    med = 20 * np.log10(np.median(r) + 1e-9)
-    out = mix * 10 ** (min(target_db - med, max_gain_db) / 20)
-    over = np.abs(out) > 0.9
-    out[over] = np.sign(out[over]) * (0.9 + 0.09 * np.tanh((np.abs(out[over]) - 0.9) / 0.09))
-    return out
+    r = np.array([np.sqrt(np.mean(m[i:i + win] ** 2)) for i in range(0, max(len(m) - win, 1), win)])
+    db = 20 * np.log10(r + 1e-9)
+    music = db[db > db.max() - 30] if len(db) else db
+    med = float(np.median(music)) if len(music) else -60.0
+    return limit(mix * 10 ** (min(target_db - med, max_gain_db) / 20))
 
 
 def render(piece: dict, seed: int = 0, reverb: float = 0.35, bank: str = "fluid",
