@@ -53,7 +53,7 @@ class Server(unittest.TestCase):
     def test_answers_and_report(self):
         with self.assertRaises(ValueError):
             self.checks.answer({"set": "t1", "item": "q001", "answer": "A"}, "sess1")
-        r = self.checks.answer({"set": "t1", "item": "q001", "answer": "stops"}, "sess1")
+        r = self.checks.answer({"set": "t1", "item": "q001", "answer": "end"}, "sess1")
         self.assertIsNone(r["report"])
         r = self.checks.answer({"set": "t1", "item": "q002", "answer": "A"}, "sess1")
         self.assertEqual(r["report"]["role_agreement"], 1.0)

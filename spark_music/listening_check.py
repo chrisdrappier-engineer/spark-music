@@ -31,17 +31,24 @@ from pathlib import Path
 ROLE_ANSWERS = ["stops", "pauses", "surprise", "goes on"]
 ROLE_OF = {"full_cadence": "stops", "half_cadence": "pauses", "deceptive": "surprise"}
 GOES_ON = ["opening", "answer", "incision", "continuation"]
+# What a listener is asked about an ending: one question, three plain answers.
+ENDINGS = ["end", "pause", "middle"]
+EXPECT = {"stops": "end", "pauses": "pause", "surprise": "middle", "goes on": "middle"}
+# Answers given with the first, four-way wording (set 20261211-s1), read in the new terms.
+OLD_ANSWER = {"stops": "end", "pauses": "pause", "surprise": "middle", "goes on": "middle"}
 PAIR_Q = {"act": "Which is busier?", "voi": "Which sounds fuller?",
           "reg": "Which is higher?", "mot": "Which tune jumps around more?", "ten": "Which is tenser?"}
 HINTS = {"act": "More notes per second: running notes rather than long held ones.",
          "voi": "More notes sounding at the same time: thick chords rather than a thin line or two.",
          "reg": "Pitched higher overall, nearer the top of the keyboard.",
-         "mot": "Listen to the top line, the tune. Does it hop between notes far apart (like do to sol), "
-                "or move to the neighbouring note each time, like a scale?",
-         "ten": "More clashing, unsettled sound that wants to resolve, rather than plain, restful chords.",
-         "role": "Listen to the very end of the clip. Does the music come to rest (stops), "
-                 "pause on an open, unfinished sound (pauses), land somewhere unexpected instead "
-                 "of resting (surprise), or carry straight on (goes on)?"}
+         "mot": "Follow the highest notes. Play the two examples first: one moves by steps like a scale, "
+                "the other jumps between notes far apart. If neither clip has a line you can follow, "
+                "choose No difference.",
+         "ten": "More clashing, unsettled sound, rather than plain, restful chords. The two examples show "
+                "the difference.",
+         "role": "Imagine the music stopped for good right where the clip ends. Would that sound like "
+                 "a proper ending, like a breath that still needs more, or like being cut off in the "
+                 "middle of a sentence?"}
 PAIR_ANSWERS = ["A", "B", "same"]
 ORDINAL = {"mot": {"smooth": 0, "mixed": 1, "leaping": 2}, "ten": {"none": 0, "some": 1, "high": 2}}
 SET_RE = re.compile(r"^[a-z0-9-]{1,40}$")
@@ -155,6 +162,35 @@ def make_set(dataset: Path, renders: Path, n_roles: int = 8, n_pairs: int = 8, s
     tmp.write_text(json.dumps({"set": name, "made": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                "dataset": str(dataset), "seed": seed, "items": items}, indent=1))
     os.replace(tmp, out / "items.json")
+    make_examples(renders)
+    return out
+
+
+# ------------------------------------------------------------------ reference sounds
+
+# Short made-up examples played beside a question, so its words have a sound.
+EXAMPLES = {
+    "mot": [("steps", "Moves by steps", [(i * 0.5, p, 0.5) for i, p in enumerate([60, 62, 64, 65, 67, 65, 64, 62, 60])]),
+            ("jumps", "Jumps around", [(i * 0.5, p, 0.5) for i, p in enumerate([60, 67, 64, 72, 55, 69, 62, 76, 60])])],
+    "ten": [("calm", "Restful", [(0, p, 3) for p in (48, 60, 64, 67)] + [(3, p, 3) for p in (41, 60, 65, 69)]),
+            ("tense", "Tense", [(0, p, 3) for p in (48, 60, 61, 66)] + [(3, p, 3) for p in (47, 59, 65, 70)])],
+}
+
+
+def make_examples(renders: Path) -> Path:
+    from . import piano
+    out = Path(renders) / "_check" / "_examples"
+    out.mkdir(parents=True, exist_ok=True)
+    for group in EXAMPLES.values():
+        for name, _, notes in group:
+            end = max(o + d for o, _, d in notes)
+            bars = [{"beat": b * 4.0, "len": 4.0} for b in range(int(end // 4) + 1)]
+            piece = {"notes": [{"start": o, "len": d, "pitch": p, "bar": int(o // 4), "dyn": 4, "inst": "piano"}
+                               for o, p, d in notes],
+                     "bars": bars, "tempos": [(0.0, 96.0)], "dynamics": [], "total_beats": len(bars) * 4.0,
+                     "lineup": ["piano"]}
+            mix, _ = piano.render(piece, seed=0, bank="upright_kw", era="classical")
+            piano.write_wav(out / f"{name}.wav", mix)
     return out
 
 
@@ -177,7 +213,7 @@ class Checks:
         out = {}
         for e in self.taste.events():
             if e.get("type") == "check.answer" and e.get("set") == name:
-                out[e["item"]] = e["answer"]
+                out[e["item"]] = OLD_ANSWER.get(e["answer"], e["answer"]) if e.get("kind") == "role" else e["answer"]
         return out
 
     def view(self, name: str | None = None) -> dict:
@@ -185,9 +221,11 @@ class Checks:
         if not s:
             return {"set": None, "items": []}
         items = [{"id": it["id"], "kind": it["kind"],
-                  "question": PAIR_Q[it["descriptor"]] if it["kind"] == "pair" else "How does it end?",
+                  "question": PAIR_Q[it["descriptor"]] if it["kind"] == "pair" else "Could the music stop here?",
                   "hint": HINTS[it["descriptor"]] if it["kind"] == "pair" else HINTS["role"],
-                  "options": PAIR_ANSWERS if it["kind"] == "pair" else ROLE_ANSWERS,
+                  "examples": [{"label": lab, "url": f"/files/_check/_examples/{n}.wav"}
+                               for n, lab, _ in EXAMPLES.get(it.get("descriptor"), [])],
+                  "options": PAIR_ANSWERS if it["kind"] == "pair" else ENDINGS,
                   "clips": [f"/files/_check/{s['set']}/{f}" for f in it["files"]]} for it in s["items"]]
         ans = self.answers(s["set"])
         return {"set": s["set"], "items": items, "answers": ans,
@@ -199,7 +237,7 @@ class Checks:
         if it is None:
             raise ValueError("no such item")
         a = body.get("answer")
-        if a not in (PAIR_ANSWERS if it["kind"] == "pair" else ROLE_ANSWERS) and a != "skip":
+        if a not in (PAIR_ANSWERS if it["kind"] == "pair" else ENDINGS) and a != "skip":
             raise ValueError("not an answer to this question")
         ev = {"t": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "type": "check.answer", "session": session,
               "source": "check", "set": s["set"], "item": it["id"], "kind": it["kind"], "answer": a,
@@ -215,16 +253,17 @@ def report(items: list[dict], answers: dict[str, str]) -> dict:
     """How often the listener agreed with the rules. Skips don't count."""
     roles = defaultdict(Counter)
     pairs = defaultdict(Counter)
+    role_hits = [0, 0]
     for it in items:
         a = answers.get(it["id"])
         if a in (None, "skip"):
             continue
         if it["kind"] == "role":
             roles[it["truth"]][a] += 1
+            role_hits[0] += a == EXPECT[it["truth"]]
+            role_hits[1] += 1
         else:
             pairs[it["descriptor"]]["agree" if a == it["truth"] else "same" if a == "same" else "disagree"] += 1
     r = {t: dict(c) for t, c in roles.items()}
-    agree = sum(c[t] for t, c in roles.items())
-    total = sum(sum(c.values()) for c in roles.values())
-    return {"roles": r, "role_agreement": round(agree / total, 2) if total else None,
+    return {"roles": r, "role_agreement": round(role_hits[0] / role_hits[1], 2) if role_hits[1] else None,
             "pairs": {k: dict(c) for k, c in pairs.items()}}

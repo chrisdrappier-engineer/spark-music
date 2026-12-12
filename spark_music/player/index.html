@@ -239,6 +239,7 @@ without seeing the label, and at the end you see how often you and the rules agr
 <div class="card" id="c-card">
   <div class="head"><div class="big" id="c-q">Loading…</div><span class="status" id="c-n"></span></div>
   <p class="sub" id="c-hint"></p>
+  <div class="tools" id="c-ex"></div>
   <div class="tools" id="c-clips"></div>
   <div class="tools" id="c-opts"></div>
   <div class="tools"><button class="linkbtn" id="c-back">Previous</button> <button class="linkbtn" id="c-skip">Skip</button></div>
@@ -702,8 +703,9 @@ $("#tab-check").onclick = () => setTab("check");
 // Blind: the page never sees the rule's label. Answers go to POST /api/check/answer.
 const C = {set: null, items: [], answers: {}, i: 0};
 const caudio = $("#caudio");
-const ANSWER_LABEL = {"stops": "Stops (finished)", "pauses": "Pauses (unfinished stop)",
-  "surprise": "Surprise (expected to stop, didn't)", "goes on": "Goes on", "A": "A", "B": "B", "same": "No difference"};
+const ANSWER_LABEL = {"end": "Could end here", "pause": "A pause, not the end", "middle": "In the middle of something",
+  "A": "A", "B": "B", "same": "No difference"};
+const RULE_LABEL = {"stops": "Full close", "pauses": "Half close", "surprise": "Deceptive close", "goes on": "Mid-phrase"};
 async function checkOpen() {
   try {
     const r = await fetch("/api/check", {cache: "no-store"}); const j = await r.json();
@@ -719,10 +721,13 @@ function playClip(url) { caudio.src = url; caudio.currentTime = 0; caudio.play()
 function checkDraw() {
   const n = C.items.length, done = Object.keys(C.answers).length;
   $("#c-n").textContent = `${done} of ${n} answered`;
-  if (C.i >= n) { $("#c-hint").textContent = ""; $("#c-q").textContent = "All done. Thank you."; $("#c-clips").innerHTML = ""; $("#c-opts").innerHTML = ""; return; }
+  if (C.i >= n) { $("#c-hint").textContent = ""; $("#c-ex").innerHTML = ""; $("#c-q").textContent = "All done. Thank you."; $("#c-clips").innerHTML = ""; $("#c-opts").innerHTML = ""; return; }
   const it = C.items[C.i];
   $("#c-q").textContent = `${C.i + 1}. ${it.question}`;
   $("#c-hint").textContent = it.hint || "";
+  $("#c-ex").innerHTML = (it.examples || []).length ? "Examples: " + it.examples.map(e =>
+    `<button class="linkbtn" data-u="${e.url}">▶ ${e.label}</button>`).join(" ") : "";
+  $("#c-ex").querySelectorAll("button").forEach(b => b.onclick = () => playClip(b.dataset.u));
   $("#c-clips").innerHTML = it.clips.map((u, k) =>
     `<button class="ghost" data-u="${u}">▶ ${it.clips.length > 1 ? "Play " + "AB"[k] : "Play"}</button>`).join(" ");
   $("#c-clips").querySelectorAll("button").forEach(b => b.onclick = () => playClip(b.dataset.u));
@@ -749,14 +754,15 @@ const DESC_NAME = {act: "Busier", voi: "Fuller", reg: "Higher", mot: "Jumps more
 function showReport(r) {
   const rows = Object.entries(r.pairs || {}).map(([k, c]) =>
     `<tr><td>${DESC_NAME[k] || k}</td><td>${c.agree || 0}</td><td>${c.disagree || 0}</td><td>${c.same || 0}</td></tr>`).join("");
-  const order = ["stops", "pauses", "surprise", "goes on"];
+  const order = ["stops", "pauses", "surprise", "goes on"], cols = ["end", "pause", "middle"];
   const rrows = order.filter(t => r.roles && r.roles[t]).map(t =>
-    `<tr><td>${ANSWER_LABEL[t]}</td>${order.map(a => `<td>${r.roles[t][a] || 0}</td>`).join("")}</tr>`).join("");
+    `<tr><td>${RULE_LABEL[t]}</td>${cols.map(a => `<td>${r.roles[t][a] || 0}</td>`).join("")}</tr>`).join("");
   $("#c-report").innerHTML = `<div class="big">How you and the rules agree</div>
     <p>Comparisons (A or B): you agreed, disagreed, or heard no difference.</p>
     <table><tr><th></th><th>Agree</th><th>Disagree</th><th>No difference</th></tr>${rows}</table>
     <p>Endings: the rules' label (rows) against your answer (columns). Agreement ${r.role_agreement == null ? "–" : Math.round(100 * r.role_agreement) + "%"}.</p>
-    <table><tr><th>Rules said</th>${order.map(a => `<th>${ANSWER_LABEL[a].split(" ")[0]}</th>`).join("")}</tr>${rrows}</table>`;
+    <table><tr><th>Rules said</th>${cols.map(a => `<th>${ANSWER_LABEL[a]}</th>`).join("")}</tr>${rrows}</table>
+    <p>Agreement counts a full close heard as an ending, a half close as a pause, and a deceptive close or mid-phrase bar as the middle of something.</p>`;
   $("#c-report").hidden = false;
 }
 async function sapi(action, body) {
