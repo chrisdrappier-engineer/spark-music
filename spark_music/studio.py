@@ -155,13 +155,16 @@ class BarWriter:
         return prefix + [v["CONT"]] + v.state_at(body, j) + body[j:]
 
     def bars(self, prefix: list[int], body: list[int], head: list[int], n: int, seed: int,
-             temperature: float = 1.0, top_p: float = 0.95, max_tokens: int = 320) -> list[list[int]]:
+             temperature: float = 1.0, top_p: float = 0.95, max_tokens: int = 320,
+             n_bars: int = 1) -> list[list[int]]:
         """n bars continuing prefix + body. Each comes back without its BAR token; `head`
         (TS KEY TEMPO, first bar only) is forced after the BAR and not returned.
-        Metre, key and tempo never change mid-draft, and no bar is empty."""
+        Metre, key and tempo never change mid-draft, and no bar is empty.
+        n_bars > 1: each row is that many bars in a row, separated by BAR tokens
+        (see phrases())."""
         torch, v, gram = self.torch, self.v, self.gram
         g = torch.Generator(device=self.device).manual_seed(seed)
-        ids = self.context(prefix, body) + [v["BAR"]] + head
+        ids = self.context(prefix, body, room=max_tokens * n_bars + 16) + [v["BAR"]] + head
         bar_len = 48
         for t in reversed(ids):
             s = v.itos[t]
@@ -170,17 +173,25 @@ class BarWriter:
                 bar_len = round(n_ * 4 * self.GRID / d_)
                 break
         x = torch.tensor([ids] * n, device=self.device)
+        cache = self.model.new_cache()
+        seen = 0                       # tokens already in the cache
         out = [[] for _ in range(n)]
         done = [False] * n
         pos = [-1] * n
         last_pitch = [-1] * n
         prev = ["TEMPO" if head else "BAR"] * n
+        made = [0] * n      # bars finished in this row
+        since = [0] * n     # index in out[r] where the current bar starts
+        max_tokens *= n_bars
         inst = [False] * n  # instrument token given in this bar (instrument vocabularies)
         use_inst = bool(v.instruments)
         piano = v["INST_piano"] if use_inst and "piano" in v.instruments else None
         for step in range(max_tokens):
+            if x.shape[1] >= self.model.c.ctx:
+                break                  # context full (context() leaves room, so rare)
             with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
-                logits = self.model(x[:, -self.model.c.ctx:])[:, -1].float()
+                logits = self.model(x[:, seen:], cache, seen)[:, -1].float()
+            seen = x.shape[1]
             nxt = []
             for r in range(n):
                 if done[r]:
@@ -197,10 +208,11 @@ class BarWriter:
                         allowed[piano] = True
                     if not inst[r]:
                         allowed[gram.pitch_ids] = False
-                if not out[r] or not any(v.kind(t) == "PITCH" for t in out[r]):
+                has_pitch = any(v.kind(t) == "PITCH" for t in out[r][since[r]:])
+                if not has_pitch:
                     allowed[gram.bar] = False  # no empty bars
                 if step >= max_tokens - 1 or pos[r] >= bar_len - 1 and prev[r] == "DUR":
-                    if any(v.kind(t) == "PITCH" for t in out[r]):
+                    if has_pitch:
                         allowed[:] = False
                         allowed[gram.bar] = True
                 lg = logits[r].masked_fill(~allowed, float("-inf"))
@@ -209,6 +221,13 @@ class BarWriter:
                 sp[torch.cumsum(sp, 0) - sp > top_p] = 0
                 t = int(si[torch.multinomial(sp / sp.sum(), 1, generator=g)])
                 if t == gram.bar:
+                    made[r] += 1
+                    if made[r] < n_bars:
+                        out[r].append(t)
+                        since[r] = len(out[r])
+                        pos[r], last_pitch[r], inst[r], prev[r] = -1, -1, False, "BAR"
+                        nxt.append(t)
+                        continue
                     done[r] = True
                     nxt.append(v["PAD"])
                     continue
@@ -225,6 +244,24 @@ class BarWriter:
             if all(done):
                 break
             x = torch.cat([x, torch.tensor(nxt, device=self.device)[:, None]], dim=1)
+        return out
+
+    def phrases(self, prefix: list[int], body: list[int], head: list[int], n: int, seed: int,
+                n_bars: int, **kw) -> list[list[list[int]]]:
+        """n phrases of n_bars bars each, every bar without its BAR token. A row cut
+        off by max_tokens comes back shorter."""
+        bar = self.v["BAR"]
+        out = []
+        for row in self.bars(prefix, body, head, n, seed, n_bars=n_bars, **kw):
+            bars, cur = [], []
+            for t in row:
+                if t == bar:
+                    bars.append(cur)
+                    cur = []
+                else:
+                    cur.append(t)
+            bars.append(cur)
+            out.append(bars)
         return out
 
 

@@ -2,6 +2,10 @@
 
 Pre-norm blocks, rotary position embeddings, SwiGLU feed-forward, tied
 input/output embeddings, and torch's fused scaled-dot-product attention.
+
+For generation, forward() takes an optional key/value cache (one dict per
+block, see new_cache()): pass the prompt once, then one token at a time with
+`start` set to the number of tokens already in the cache.
 """
 
 from __future__ import annotations
@@ -34,11 +38,11 @@ def rope(ctx: int, dim: int, device=None):
     return torch.cos(f), torch.sin(f)
 
 
-def apply_rope(x, cos, sin):
+def apply_rope(x, cos, sin, start: int = 0):
     # x: B H T D
     x1, x2 = x[..., ::2], x[..., 1::2]
     T = x.shape[2]
-    c, s = cos[:T][None, None], sin[:T][None, None]
+    c, s = cos[start:start + T][None, None], sin[start:start + T][None, None]
     return torch.stack([x1 * c - x2 * s, x1 * s + x2 * c], dim=-1).flatten(-2)
 
 
@@ -55,11 +59,19 @@ class Block(nn.Module):
         self.heads = c.heads
         self.drop = c.dropout
 
-    def forward(self, x, cos, sin):
+    def forward(self, x, cos, sin, cache: dict | None = None, start: int = 0):
         B, T, C = x.shape
         q, k, v = self.qkv(self.n1(x)).view(B, T, 3, self.heads, C // self.heads).permute(2, 0, 3, 1, 4)
-        q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)
-        y = F.scaled_dot_product_attention(q, k, v, is_causal=True,
+        q, k = apply_rope(q, cos, sin, start), apply_rope(k, cos, sin, start)
+        causal = True
+        if cache is not None:
+            if "k" in cache:
+                k, v = torch.cat([cache["k"], k], dim=2), torch.cat([cache["v"], v], dim=2)
+                causal = T > 1          # one new token attends to everything before it
+            cache["k"], cache["v"] = k, v
+        if causal and k.shape[2] != T:
+            raise ValueError("a cached forward takes one token at a time after the prompt")
+        y = F.scaled_dot_product_attention(q, k, v, is_causal=causal,
                                            dropout_p=self.drop if self.training else 0.0)
         x = x + F.dropout(self.proj(y.transpose(1, 2).reshape(B, T, C)), self.drop, self.training)
         a, b = self.w1(self.n2(x)).chunk(2, dim=-1)
@@ -86,11 +98,14 @@ class MusicLM(nn.Module):
         if isinstance(m, (nn.Linear, nn.Embedding)):
             nn.init.normal_(m.weight, std=0.02)
 
-    def forward(self, idx):
+    def forward(self, idx, cache: list[dict] | None = None, start: int = 0):
         x = F.dropout(self.emb(idx), self.c.dropout, self.training)
-        for b in self.blocks:
-            x = b(x, self.cos, self.sin)
+        for i, b in enumerate(self.blocks):
+            x = b(x, self.cos, self.sin, None if cache is None else cache[i], start)
         return self.norm(x) @ self.emb.weight.T
+
+    def new_cache(self) -> list[dict]:
+        return [{} for _ in self.blocks]
 
     def n_params(self):
         return sum(p.numel() for p in self.parameters())

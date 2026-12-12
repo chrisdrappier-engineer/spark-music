@@ -1,8 +1,9 @@
 # Discover: building a piece by choosing (design)
 
-**Status:** design, rewritten 2026-12-11 around the user's concept. A
-clickable mockup exists (random notes, no model behind it); nothing is built
-in the player yet.
+**Status (2026-12-12):** step 1 of the build order is live in the player's
+Discover tab: solo piano, one row of sections, four options per section from
+today's model. How to use it is in [player.md](player.md#discover); what's
+built and what isn't is under "What's built" below.
 
 ## The concept (the user's)
 
@@ -31,7 +32,8 @@ reasons. The user judges by using it and listening, not by reading this.
   | Band | lead, chords, bass, drums |
   | Orchestra | winds, brass, strings, low strings |
 
-- **A cell** is one layer in one section, a phrase of 4 bars. Cells can be
+- **A cell** is one layer in one section, a phrase of 2 bars (4 was the
+  plan; 2 keeps each round short to listen to and fast to write). Cells can be
   empty. Which layers are on in each section is how the piece builds up, thins
   out and peaks. This is "layers, not progression": there's no separate
   intensity curve to set; the arc is visible in which cells are filled.
@@ -151,11 +153,35 @@ picked, what was played and how often), `discover.copy`, `discover.clear`,
 `discover.form`. They drive the direction choice in §2 now, and a ranker
 later.
 
+## What's built (step 1)
+
+- **One row** (solo piano), sections of 2 bars, at least 4 shown, up to 32.
+  Each piece gets a random key, metre (4/4, 3/4, 6/8) and tempo when it's
+  started.
+- **Options** (`Discover._write`): the model writes 10 two-bar phrases
+  continuing the placed sections before the selected one. From them, one
+  `new`, up to two `lens`, and an `echo` (a placed section's first bar with a
+  newly written second bar). When a kind can't be filled, the most varied
+  remaining phrase (`more`) takes its place. Before anything is placed, all
+  four are simply varied.
+- **Lenses** use the descriptor rules (`act`, `voi`, `reg`, `ten`, averaged
+  over the phrase) against the reference section (the selected one if filled,
+  else the nearest filled one before it). Each piece keeps a weight per
+  direction: picking a lens option adds 1; a lens offered and passed over is
+  multiplied by 0.8.
+- **Speed:** a round takes about 1 s to write and render (key/value cache in
+  `BarWriter`), and the next empty section's options are written in the
+  background after each placement.
+- **Not yet:** layers, forms other than piano, real fill-in-the-middle (a
+  section placed between others is written from the sections before it
+  only), learned directions across pieces, the `?` help panel, touch
+  dragging (tap-then-tap works on phones).
+
 ## Build order
 
-1. **Solo piano, sections in order,** with reuse, on today's model. Tune and
-   accompaniment are written together as one part for now.
-2. **Speed work** in `BarWriter`.
+1. **Solo piano, sections in order,** with reuse, on today's model. Done.
+2. **Speed work** in `BarWriter`. Done (cache); the grammar mask is still a
+   per-row Python loop.
 3. **The retrain** with descriptor tokens and infilling; then separate
    layers, placing into the middle, and directly written lenses.
 4. **More forms:** quartet first (data exists), orchestra next, band when

@@ -31,7 +31,10 @@ VOICE = SAMPLED["chords"]["piano"]
 class Performance:
     """Beat -> seconds with tempo changes, phrase-end rubato and a final ritardando."""
 
-    def __init__(self, piece: dict, phrase_bars: int = 4, rubato: float = 0.07, seed: int = 0):
+    def __init__(self, piece: dict, phrase_bars: int = 4, rubato: float = 0.07, seed: int = 0,
+                 strict: bool = False):
+        """strict: the written tempo exactly (no rubato, ritardando or drift), for
+        clips that are looped and lined up on a clock (Discover)."""
         total = max(piece["total_beats"], 1.0)
         res = 0.125  # beats per step
         n = int(np.ceil(total / res)) + 8
@@ -40,6 +43,10 @@ class Performance:
         for b, t in piece["tempos"]:
             tempo[beats >= b] = t
         factor = np.ones(n)
+        if strict:
+            self.res = res
+            self.t = np.concatenate([[0.0], np.cumsum(60.0 / tempo * res)])
+            return
         for i, bar in enumerate(piece["bars"]):
             if (i + 1) % phrase_bars == 0:
                 end = bar["beat"] + bar["len"]
@@ -62,11 +69,11 @@ class Performance:
         return float(self.t[k] + (i - k) * (self.t[k + 1] - self.t[k]))
 
 
-def perform(piece: dict, seed: int = 0, hold_bass: bool = True) -> list[dict]:
+def perform(piece: dict, seed: int = 0, hold_bass: bool = True, strict: bool = False) -> list[dict]:
     """Notes with seconds, sounding length and velocity (and instrument, when
     the piece has one). hold_bass: let low notes ring to the next bass note,
     as a pianist's pedal does (off for orchestral instruments)."""
-    perf = Performance(piece, seed=seed)
+    perf = Performance(piece, seed=seed, strict=strict)
     rng = np.random.default_rng(seed + 1)
     notes = sorted(piece["notes"], key=lambda n: (n["start"], n["pitch"]))
     by_onset: dict[float, list[dict]] = {}
@@ -102,9 +109,9 @@ def perform(piece: dict, seed: int = 0, hold_bass: bool = True) -> list[dict]:
 ERA_PEDAL = {"baroque": 0.0, "classical": 0.4, "romantic": 1.0, "modern": 1.0, "folk": 0.5}
 
 
-def pedal_changes(piece: dict, seed: int = 0) -> list[float]:
+def pedal_changes(piece: dict, seed: int = 0, strict: bool = False) -> list[float]:
     """Seconds at which the pedal is re-taken: every bar line and every new bass note."""
-    perf = Performance(piece, seed=seed)
+    perf = Performance(piece, seed=seed, strict=strict)
     beats = {b["beat"] for b in piece["bars"]} | {n["start"] for n in piece["notes"] if n["pitch"] < 55}
     return [perf(b) + 0.03 for b in sorted(beats)]
 
@@ -141,13 +148,14 @@ def level(mix: np.ndarray, target_db: float = -20.0, max_gain_db: float = 9.0) -
 
 
 def render(piece: dict, seed: int = 0, reverb: float = 0.35, bank: str = "fluid",
-           era: str | None = None) -> tuple[np.ndarray, list[dict]]:
-    """bank: "fluid" (FluidR3 through Csound) or a spark_music.sampler bank name."""
-    played = perform(piece, seed)
+           era: str | None = None, strict: bool = False) -> tuple[np.ndarray, list[dict]]:
+    """bank: "fluid" (FluidR3 through Csound) or a spark_music.sampler bank name.
+    strict: play at the written tempo exactly (see Performance); sampler banks only."""
+    played = perform(piece, seed, strict=strict)
     if bank != "fluid":
         from . import sampler
         b = sampler.bank(bank, SR)
-        dry = sampler.play(b, played, pedal_changes(piece, seed), ERA_PEDAL.get(era or "", 0.6))
+        dry = sampler.play(b, played, pedal_changes(piece, seed, strict), ERA_PEDAL.get(era or "", 0.6))
         mix = level(compress(sampler.room(dry, SR, wet=0.16 + 0.2 * reverb), 0.0))
         loud = np.where(np.abs(mix).max(axis=1) > 1e-3)[0]
         if len(loud):

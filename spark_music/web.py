@@ -11,6 +11,8 @@ icons) and a small JSON API:
     GET  /api/studio           studio options (eras, composers, keys, roles) and recent drafts
     GET  /api/studio/draft?id=
     POST /api/studio/<action>  new, candidates, choose, edit, preview, save (spark_music/studio.py)
+    GET  /api/discover[?id=]   a Discover piece, or the recent ones
+    POST /api/discover/<action> new, options, place, copy, clear, save (spark_music/discover.py)
 
 Pieces come from the trained piano model (tools/generate_pieces.py writes
 renders/<dir>/ with mix.wav, piece.mid, meta.json and sections.json). Ratings,
@@ -187,13 +189,16 @@ PAGE, PAGE_VERSION, STATIC = _load_player()
 # ------------------------------------------------------------------ http
 
 STUDIO_ACTIONS = ("new", "candidates", "choose", "edit", "preview", "save")
+DISCOVER_ACTIONS = ("new", "options", "place", "copy", "clear", "save")
 
 
 def make_handler(root: Path, taste: TasteLog, studio: Studio | None = None):
     from .listening_check import Checks
     root = root.resolve()
+    from .discover import Discover
     studio = studio or Studio(root, taste)
     checks = Checks(root, taste)
+    discover = Discover(root, taste, studio)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
@@ -246,6 +251,13 @@ def make_handler(root: Path, taste: TasteLog, studio: Studio | None = None):
                     self._json(checks.view((parse_qs(query).get("set") or [None])[0]))
                 except ValueError as e:
                     self._json({"error": str(e)}, 404)
+            elif path == "/api/discover":
+                from urllib.parse import parse_qs
+                pid = (parse_qs(query).get("id") or [None])[0]
+                try:
+                    self._json(discover.view(discover.load(pid)) if pid else {"pieces": discover.pieces()})
+                except ValueError as e:
+                    self._json({"error": str(e)}, 404)
             elif path == "/api/studio/draft":
                 from urllib.parse import parse_qs
                 try:
@@ -272,6 +284,8 @@ def make_handler(root: Path, taste: TasteLog, studio: Studio | None = None):
                                             "(the taste event log); reload the player"}, 410)
             if path.startswith("/api/studio/") and path.rsplit("/", 1)[1] in STUDIO_ACTIONS:
                 return self._studio(path.rsplit("/", 1)[1])
+            if path.startswith("/api/discover/") and path.rsplit("/", 1)[1] in DISCOVER_ACTIONS:
+                return self._discover(path.rsplit("/", 1)[1])
             if path == "/api/check/answer":
                 try:
                     n = int(self.headers.get("Content-Length") or 0)
@@ -327,6 +341,37 @@ def make_handler(root: Path, taste: TasteLog, studio: Studio | None = None):
             except ValueError as e:
                 return self._json({"error": str(e)}, 400)
             except RuntimeError as e:  # the model can't run (no checkpoint, GPU busy)
+                return self._json({"error": str(e)}, 503)
+            self._json(out)
+
+        def _discover(self, action: str):
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                if n > 4_000:
+                    raise ValueError("too large")
+                body = json.loads(self.rfile.read(n) or b"{}")
+                if not isinstance(body, dict):
+                    raise ValueError("expected an object")
+                session = body.get("session")
+                if not isinstance(session, str) or not SESSION_RE.match(session):
+                    raise ValueError("session must be a short id")
+                pid = body.get("id")
+                if action == "new":
+                    out = discover.new(session)
+                elif action == "options":
+                    out = discover.options(pid, body.get("col"), session, bool(body.get("fresh")))
+                elif action == "place":
+                    out = discover.place(pid, body.get("col"), body.get("round"), body.get("pick"), session,
+                                         body.get("heard"), body.get("to"))
+                elif action == "copy":
+                    out = discover.copy(pid, body.get("from"), body.get("to"), session)
+                elif action == "clear":
+                    out = discover.clear(pid, body.get("col"), session)
+                else:
+                    out = discover.save(pid, session)
+            except ValueError as e:
+                return self._json({"error": str(e)}, 400)
+            except RuntimeError as e:
                 return self._json({"error": str(e)}, 503)
             self._json(out)
 

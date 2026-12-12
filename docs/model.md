@@ -39,6 +39,11 @@ pauses training while the GPU is too hot.
 grammar mask. It continues past the context with a sliding window and ends
 on a bar line.
 
+The interactive writer (`BarWriter` in `spark_music/studio.py`, used by
+Discover and Compose) keeps a key/value cache (`MusicLM.forward(idx, cache,
+start)`), so each new token costs one step instead of the whole context. Ten
+2-bar phrases take about a second where they took 20–30 seconds before.
+
 `tools/generate_pieces.py` handles a request like this:
 1. It writes several candidates.
 2. It rejects any candidate that shares an 8-bar passage with a training

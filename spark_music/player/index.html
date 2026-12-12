@@ -163,12 +163,37 @@ section[hidden] { display: none; }
 #c-report table { border-collapse: collapse; margin: 6px 0 12px; font-size: 13px; }
 #c-report td, #c-report th { border-bottom: 1px solid var(--line); padding: 4px 10px; text-align: left; }
 @media (max-width: 560px) { .slots { grid-template-columns: repeat(4, 1fr); } }
+
+/* discover */
+#discover .d-wrap { display: grid; grid-template-columns: 118px minmax(0, 1fr) 118px; gap: 14px; align-items: center; }
+#discover .d-ring { display: flex; flex-direction: column; gap: 12px; }
+#discover .d-opt, #discover .d-cell { border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: pointer; padding: 4px; touch-action: manipulation; }
+#discover .d-opt { height: 74px; }
+#discover .d-opt.armed { outline: 2px solid var(--accent); }
+#discover .d-opt.wait { opacity: .35; animation: dpulse 1.2s ease-in-out infinite; }
+@keyframes dpulse { 50% { opacity: .15; } }
+#discover .playing { background: var(--seg) !important; }
+#discover .d-gridwrap { overflow-x: auto; padding: 3px; }
+#discover .d-grid { display: grid; gap: 6px; grid-auto-columns: minmax(86px, 1fr); grid-auto-flow: column; }
+#discover .d-cell { height: 64px; border-style: dashed; }
+#discover .d-cell.full { border-style: solid; }
+#discover .d-cell.sel { outline: 2px solid var(--accent); }
+#discover .d-cell.over { background: var(--seg); }
+#discover svg { width: 100%; height: 100%; display: block; }
+#discover .d-bar { display: flex; justify-content: center; gap: 8px; margin: 14px 0 6px; }
+#discover .ib { width: 42px; height: 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: pointer; font-size: 17px; line-height: 1; }
+#discover .ib:hover { border-color: var(--mute); }
+#discover .status { text-align: center; }
+@media (max-width: 600px) {
+  #discover .d-wrap { grid-template-columns: 1fr; }
+  #discover .d-ring { flex-direction: row; } #discover .d-opt { flex: 1; height: 64px; }
+}
 </style></head><body><main>
 <h1>spark-music</h1>
 <p class="sub">New music written by a small transformer trained only on public-domain and openly licensed scores
 (composers who died before 1931, plus traditional tunes), for solo piano and small ensembles. Tags say what the model
 was asked for, not who wrote it: every piece here is new.</p>
-<nav class="tabs"><button class="tab on" id="tab-listen">Listen</button><button class="tab" id="tab-studio">Compose</button><button class="tab" id="tab-check">Check</button></nav>
+<nav class="tabs"><button class="tab on" id="tab-listen">Listen</button><button class="tab" id="tab-discover">Discover</button><button class="tab" id="tab-studio">Compose</button><button class="tab" id="tab-check">Check</button></nav>
 
 <section id="listen">
 <div class="progress" id="progress" hidden>
@@ -197,6 +222,23 @@ was asked for, not who wrote it: every piece here is new.</p>
 <div id="list"><div class="empty">Loading…</div></div>
 <p class="keys hide-sm"><kbd>space</kbd> play/pause · <kbd>n</kbd>/<kbd>p</kbd> next/previous ·
   <kbd>←</kbd>/<kbd>→</kbd> 10 s · <kbd>1</kbd>–<kbd>5</kbd> rate what's playing, <kbd>0</kbd> clears</p>
+</section>
+
+<section id="discover" hidden>
+<div class="d-wrap">
+  <div class="d-ring" id="d-ringL"></div>
+  <div class="d-gridwrap"><div class="d-grid" id="d-grid"></div></div>
+  <div class="d-ring" id="d-ringR"></div>
+</div>
+<div class="d-bar">
+  <button class="ib" id="d-play" title="Play the piece on a loop" aria-label="Play the piece">&#9654;</button>
+  <button class="ib" id="d-more" title="Add a section at the end" aria-label="Add a section">+</button>
+  <button class="ib" id="d-reroll" title="Four different options for the selected section" aria-label="New options">&#8635;</button>
+  <button class="ib" id="d-clear" title="Empty the selected section" aria-label="Empty the selected section">&#9003;</button>
+  <button class="ib" id="d-save" title="Save the piece to the Listen list" aria-label="Save to Listen">&#10515;</button>
+  <button class="ib" id="d-new" title="Start a new piece (this one is kept)" aria-label="New piece">&#10022;</button>
+</div>
+<div class="status" id="d-status"></div>
 </section>
 
 <section id="studio" hidden>
@@ -682,22 +724,26 @@ document.addEventListener("keydown", e => {
 const S = {opts: null, draft: null, busy: false, playing: null, heard: new Set()};
 const saudio = $("#saudio");
 function setTab(t) {
-  const studio = t === "studio", check = t === "check";
+  const studio = t === "studio", check = t === "check", disc = t === "discover";
   $("#listen").hidden = t !== "listen"; $("#studio").hidden = !studio; $("#check").hidden = !check;
+  $("#discover").hidden = !disc;
   $("#tab-listen").classList.toggle("on", t === "listen"); $("#tab-studio").classList.toggle("on", studio);
-  $("#tab-check").classList.toggle("on", check);
+  $("#tab-check").classList.toggle("on", check); $("#tab-discover").classList.toggle("on", disc);
+  if (!disc) dStop();
+  if (disc) dOpen();
   $("#player").hidden = t !== "listen" || !cur;
   if (t !== "listen" && !audio.paused) audio.pause();
   if (!studio) saudio.pause();
   if (!check) $("#caudio").pause();
   if (studio) studioOpen();
   if (check) checkOpen();
-  const hash = studio ? "#compose" : check ? "#check" : "";
+  const hash = studio ? "#compose" : check ? "#check" : disc ? "#discover" : "";
   if (location.hash !== hash) history.replaceState(null, "", hash || location.pathname);
 }
 $("#tab-listen").onclick = () => setTab("listen");
 $("#tab-studio").onclick = () => setTab("studio");
 $("#tab-check").onclick = () => setTab("check");
+$("#tab-discover").onclick = () => setTab("discover");
 
 // ---------------------------------------------------------------- listening check
 // Blind: the page never sees the rule's label. Answers go to POST /api/check/answer.
@@ -910,8 +956,204 @@ $("#s-save").onclick = async () => {
   try { const v = await sapi("save", {draft: S.draft.id}); showDraft(v); sstatus("Saved as " + v.saved + "."); refresh(); }
   catch (e) { sstatus(e.message, true); } finally { S.busy = false; }
 };
+
+// ---------------------------------------------------------------- discover
+// Build a piece by choosing (docs/discover.md). Everything plays on one Web Audio
+// clock: the piece loops, and an option tapped while it plays swaps into the
+// selected section in time. When stopped, a tap plays one section once.
+const FAM = ["#7F77DD", "#1D9E75", "#D85A30", "#D4537E", "#BA7517", "#378ADD", "#639922", "#993556"];
+const DS = {piece: null, sel: 0, extra: 0, opts: null, armed: null, preview: null, heard: new Set(), loading: false, req: 0};
+const DA = {ctx: null, bus: null, bufs: new Map(), ready: new Map(), timers: []};
+const DT = {on: false, loop: false, cols: [], idx: 0, next: 0, recs: [], timer: null};
+const dstatus = (m, err) => { const el = $("#d-status"); el.textContent = m || ""; el.classList.toggle("err", !!err); };
+async function dapi(action, body) {
+  const res = await fetch("/api/discover/" + action, {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(Object.assign({session: SESSION, id: DS.piece && DS.piece.id}, body || {}))});
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(out.error || ("HTTP " + res.status));
+  return out;
+}
+function dctx() {
+  if (!DA.ctx) DA.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (DA.ctx.state === "suspended") DA.ctx.resume();
+  return DA.ctx;
+}
+function dbuf(url) {
+  if (!url) return Promise.resolve(null);
+  if (!DA.bufs.has(url)) DA.bufs.set(url, fetch(url).then(r => r.arrayBuffer()).then(a => dctx().decodeAudioData(a))
+    .then(b => { DA.ready.set(url, b); return b; }).catch(() => { DA.bufs.delete(url); return null; }));
+  return DA.bufs.get(url);
+}
+const dcols = () => Math.max(DS.piece ? DS.piece.cols : 4, (DS.piece ? DS.piece.sections.length : 0) + 1 + DS.extra);
+const dsec = c => DS.piece && DS.piece.sections[c] || null;
+const dcontent = c => DS.preview && DS.preview.col === c ? DS.preview.url : (dsec(c) || {}).url || null;
+function dfilled() { const out = []; for (let c = 0; c < dcols(); c++) if (dcontent(c)) out.push(c); return out; }
+function dsrc(url, when, offset) {
+  const b = DA.ready.get(url); if (!b || offset >= b.duration) return null;
+  const c = dctx(), s = c.createBufferSource(), g = c.createGain();
+  s.buffer = b; s.connect(g).connect(DA.bus); s.start(when, offset || 0);
+  return {s, g};
+}
+function dkill(x) { if (!x) return; const t = dctx().currentTime; try { x.g.gain.setTargetAtTime(0, t, 0.012); x.s.stop(t + 0.08); } catch (_) {} }
+function dStop() {
+  DT.on = false; if (DT.timer) clearInterval(DT.timer); DT.timer = null;
+  DT.recs.forEach(r => dkill(r.src)); DT.recs = [];
+  if (DA.bus) { const b = DA.bus; b.gain.setTargetAtTime(0, dctx().currentTime, 0.015); setTimeout(() => { try { b.disconnect(); } catch (_) {} }, 120); DA.bus = null; }
+  DA.timers.forEach(clearTimeout); DA.timers = [];
+  document.querySelectorAll("#discover .playing").forEach(e => e.classList.remove("playing"));
+  dplayBtn();
+}
+function dStart(cols, loop) {
+  dStop(); if (!cols.length) return;
+  const c = dctx(); DA.bus = c.createGain(); DA.bus.connect(c.destination);
+  Object.assign(DT, {on: true, loop, cols, idx: 0, next: c.currentTime + 0.08, recs: [], timer: setInterval(dtick, 40)});
+  dtick(); dplayBtn();
+}
+function dtick() {
+  if (!DT.on) return;
+  const c = dctx(), L = DS.piece.seconds;
+  while (DT.next < c.currentTime + 0.3) {
+    if (DT.idx >= DT.cols.length) {
+      if (!DT.loop) { const end = DT.next; clearInterval(DT.timer); DT.timer = null;
+        DA.timers.push(setTimeout(() => { if (DT.on && !DT.loop) dStop(); }, (end - c.currentTime) * 1000 + 1500)); return; }
+      DT.cols = dfilled(); DT.idx = 0; if (!DT.cols.length) { dStop(); return; }
+    }
+    const col = DT.cols[DT.idx++], url = dcontent(col);
+    const rec = {col, start: DT.next, src: url ? dsrc(url, DT.next, 0) : null};
+    DT.recs.push(rec); dlight(col, rec.start - c.currentTime); DT.next += L;
+  }
+  DT.recs = DT.recs.filter(r => r.start + L + 4 > c.currentTime);
+}
+function dlight(col, delay) {
+  const L = DS.piece.seconds;
+  const on = () => { const e = $(`#d-grid [data-col="${col}"]`); if (e && dcontent(col)) e.classList.add("playing");
+    if (DS.preview && DS.preview.col === col) { const o = $("#discover .d-opt.armed"); if (o) o.classList.add("playing"); } };
+  const off = () => { const e = $(`#d-grid [data-col="${col}"]`); if (e) e.classList.remove("playing");
+    const o = $("#discover .d-opt.armed"); if (o) o.classList.remove("playing"); };
+  DA.timers.push(setTimeout(on, Math.max(0, delay) * 1000)); DA.timers.push(setTimeout(off, (delay + L) * 1000 - 30));
+}
+function drespool(col) {
+  if (!DT.on) return;
+  const c = dctx(), now = c.currentTime, L = DS.piece.seconds;
+  for (const r of DT.recs) {
+    if (r.col !== col || r.start + L <= now) continue;
+    dkill(r.src); const url = dcontent(col);
+    if (!url) { r.src = null; continue; }
+    r.src = r.start > now + 0.03 ? dsrc(url, r.start, 0) : dsrc(url, now + 0.03, now + 0.03 - r.start);
+    const e = $(`#d-grid [data-col="${col}"]`); if (e && r.start <= now) e.classList.add("playing");
+  }
+}
+function dchanged(cols) { if (!DT.on) return; if (!DT.loop) { dStop(); return; } cols.forEach(drespool); }
+function dplayBtn() { const b = $("#d-play"); b.innerHTML = DT.on ? "&#9632;" : "&#9654;"; b.title = DT.on ? "Stop" : "Play the piece on a loop"; b.setAttribute("aria-label", b.title); }
+function droll(notes, fam) {
+  if (!notes) return "";
+  const span = DS.piece.span, col = FAM[(fam || 0) % FAM.length];
+  const r = notes.map(([t, p, d]) => `<rect x="${t + 0.4}" y="${(27 - (Math.min(100, Math.max(28, p)) - 28) / 72 * 25).toFixed(2)}" width="${Math.max(1.5, d - 0.8)}" height="2.6" rx="1" fill="${col}"/>`).join("");
+  return `<svg viewBox="0 0 ${span} 30" preserveAspectRatio="none" aria-hidden="true">${r}</svg>`;
+}
+function ddrawGrid() {
+  const g = $("#d-grid"); g.innerHTML = "";
+  for (let c = 0; c < dcols(); c++) {
+    const s = dsec(c), d = document.createElement("div");
+    d.className = "d-cell" + (s ? " full" : "") + (c === DS.sel ? " sel" : ""); d.dataset.col = c;
+    d.innerHTML = s ? droll(s.notes, s.fam) : ""; d.draggable = !!s; d.setAttribute("role", "button");
+    d.title = s ? "Tap to select and hear; drag onto another section to repeat it there" : "Tap to choose what goes here";
+    d.setAttribute("aria-label", "Section " + (c + 1));
+    d.onclick = () => dcellTap(c);
+    d.ondragstart = e => e.dataTransfer.setData("text/plain", "cell:" + c);
+    d.ondragover = e => { e.preventDefault(); d.classList.add("over"); };
+    d.ondragleave = () => d.classList.remove("over");
+    d.ondrop = e => { e.preventDefault(); d.classList.remove("over"); const v = e.dataTransfer.getData("text/plain");
+      if (v.startsWith("opt:")) dplace(+v.slice(4), c); else if (v.startsWith("cell:")) dcopy(+v.slice(5), c); };
+    g.appendChild(d);
+  }
+}
+function ddrawRing() {
+  const L = $("#d-ringL"), R = $("#d-ringR"); L.innerHTML = ""; R.innerHTML = "";
+  for (let i = 0; i < 4; i++) {
+    const o = DS.opts && !DS.loading ? DS.opts.options[i] : null, d = document.createElement("div");
+    d.className = "d-opt" + (o ? "" : " wait") + (o && DS.armed === i ? " armed" : "");
+    if (o) {
+      d.innerHTML = droll(o.notes, o.fam); d.draggable = true; d.setAttribute("role", "button");
+      d.title = "Tap to hear it in the selected section; drag onto any section to place it";
+      d.setAttribute("aria-label", "Option " + (i + 1));
+      d.onclick = () => daudition(i);
+      d.ondragstart = e => e.dataTransfer.setData("text/plain", "opt:" + i);
+    }
+    (i < 2 ? L : R).appendChild(d);
+  }
+}
+async function dloadOpts(fresh) {
+  if (!DS.piece) return;
+  const req = ++DS.req, col = DS.sel, old = DS.preview;
+  DS.loading = true; DS.armed = null; DS.preview = null; DS.heard = new Set(); ddrawRing();
+  if (old) dchanged([old.col]);
+  try {
+    const o = await dapi("options", {col, fresh: !!fresh});
+    if (req !== DS.req) return;
+    await Promise.all(o.options.map(x => dbuf(x.url)));
+    if (req !== DS.req) return;
+    DS.opts = o; DS.loading = false; if (DS.optErr) { DS.optErr = false; dstatus(""); } ddrawRing();
+  } catch (e) { if (req === DS.req) { DS.loading = false; DS.optErr = true; dstatus("Couldn't write options: " + e.message, true); } }
+}
+async function daudition(i) {
+  const o = DS.opts && DS.opts.options[i]; if (!o) return;
+  const old = DS.preview, col = DS.opts.col;
+  DS.armed = i; DS.heard.add(i); DS.preview = {col, url: o.url}; ddrawRing();
+  await dbuf(o.url);
+  if (DT.on && DT.loop) { if (old && old.col !== col) drespool(old.col); drespool(col); }
+  else dStart([col], false);
+}
+async function dcellTap(c) {
+  if (DS.armed !== null && DS.opts) { dplace(DS.armed, c); return; }
+  const was = DS.sel; DS.sel = c; ddrawGrid();
+  if (was !== c || !DS.opts || DS.opts.col !== c) dloadOpts();
+  if (!(DT.on && DT.loop) && dsec(c)) { await dbuf(dsec(c).url); dStart([c], false); }
+}
+async function dplace(i, to) {
+  if (!DS.opts) return;
+  const o = DS.opts.options[i], from = DS.opts.col, old = DS.preview;
+  try {
+    const v = await dapi("place", {col: from, to, round: DS.opts.round, pick: i, heard: [...DS.heard]});
+    DS.piece = v; DS.preview = null; DS.armed = null;
+    const s = dsec(to); if (s && DA.ready.has(o.url)) { DA.ready.set(s.url, DA.ready.get(o.url)); DA.bufs.set(s.url, Promise.resolve(DA.ready.get(o.url))); }
+    let n = to + 1; while (dsec(n)) n++;
+    DS.sel = n; DS.opts = null; ddrawGrid();
+    dchanged([to].concat(old && old.col !== to ? [old.col] : []));
+    dloadOpts();
+  } catch (e) { dstatus(e.message, true); }
+}
+async function dcopy(from, to) {
+  if (from === to) return;
+  try { DS.piece = await dapi("copy", {from, to}); ddrawGrid(); dchanged([to]); if (to === DS.sel) dloadOpts(); }
+  catch (e) { dstatus(e.message, true); }
+}
+async function dshow(v) {
+  DS.piece = v; DS.extra = 0; DS.opts = null; DS.preview = null; DS.armed = null;
+  try { localStorage.setItem("sm_discover", v.id); } catch (_) {}
+  let n = 0; while (dsec(n)) n++; DS.sel = n;
+  ddrawGrid(); ddrawRing();
+  v.sections.forEach(s => s && dbuf(s.url));
+  dloadOpts();
+}
+async function dOpen() {
+  if (DS.piece) return;
+  dstatus("");
+  let id = null; try { id = localStorage.getItem("sm_discover"); } catch (_) {}
+  if (id) {
+    try { const r = await fetch("/api/discover?id=" + encodeURIComponent(id), {cache: "no-store"}); if (r.ok) { dshow(await r.json()); return; } } catch (_) {}
+  }
+  try { dshow(await dapi("new")); } catch (e) { dstatus("Couldn't start a piece: " + e.message, true); }
+}
+$("#d-play").onclick = async () => { if (DT.on) { dStop(); return; } const cols = dfilled(); await Promise.all(cols.map(c => dbuf(dcontent(c)))); dStart(cols, true); };
+$("#d-more").onclick = () => { if (dcols() < 32) { DS.extra++; ddrawGrid(); } };
+$("#d-reroll").onclick = () => dloadOpts(true);
+$("#d-clear").onclick = async () => { try { DS.piece = await dapi("clear", {col: DS.sel}); ddrawGrid(); dchanged([DS.sel]); dloadOpts(); } catch (e) { dstatus(e.message, true); } };
+$("#d-save").onclick = async () => { dstatus("Saving…"); try { const v = await dapi("save"); DS.piece = v; dstatus("Saved to the Listen list."); refresh && refresh(); } catch (e) { dstatus(e.message, true); } };
+$("#d-new").onclick = async () => { dStop(); try { dshow(await dapi("new")); } catch (e) { dstatus(e.message, true); } };
 if (location.hash === "#compose") setTab("studio");
 if (location.hash === "#check") setTab("check");
+if (location.hash === "#discover") setTab("discover");
 
 // ---------------------------------------------------------------- errors + refresh
 function oops(msg) {

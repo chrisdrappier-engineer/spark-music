@@ -52,6 +52,27 @@ player after the restart.
   <kbd>1</kbd>–<kbd>5</kbd> rate what's playing, <kbd>0</kbd> clears the
   rating.
 
+## Discover
+
+The Discover tab builds a piece by choosing (`spark_music/discover.py`,
+design and roadmap in [discover.md](discover.md)). A row of sections sits in
+the middle; four options around it are written for the selected section.
+- **Tap an option** to hear it in the selected section. When the piece is
+  stopped, that section plays once; when it's looping, the option swaps in
+  on the beat.
+- **Place it** by dragging it onto a section, or tapping it and then a
+  section. The next empty section is selected, and its options have usually
+  been written in the background already.
+- **Drag a placed section** onto another to repeat it there.
+- **Buttons** (tooltips say what each does): play/stop the loop, add a
+  section, new options, empty the selected section, save to the Listen list,
+  start a new piece (the old one is kept in `renders/_discover/`).
+
+Everything plays on one Web Audio clock, scheduled ahead, never from button
+presses. Clips are rendered at the written tempo exactly (`piano.render`
+with `strict=True`) so they line up. Every placement is a `discover.place`
+taste event with the four offered and the pick.
+
 ## Compose (the studio)
 
 The Compose tab writes a piece bar by bar with you (`spark_music/studio.py`).
