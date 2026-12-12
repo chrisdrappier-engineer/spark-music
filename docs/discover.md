@@ -83,8 +83,21 @@ and see at a glance whether it's busy, high or sparse.
 
 ### 5. Almost no text
 
-Icons for the form, play and clear. No labels on options or cells. A `?` opens
-a short help panel; that's the only prose.
+Icons for the form, play, stop and clear. No labels on options or cells. A
+`?` opens a short help panel. Every control and tile has a hover tooltip.
+
+### 6. One sound at a time
+
+Starting anything (an option, a cell, the whole piece) stops whatever was
+playing. Comparing options means hearing them one after another, never
+layered by accident.
+
+### 7. Any option fits any layer
+
+An option is written for the selected cell's layer, but can be dropped on
+any cell. If it lands in another layer it's moved by octaves into that
+layer's range (or turned into a rhythm for a drum layer). The same applies
+when copying a placed cell to another row.
 
 ## How it works underneath
 
