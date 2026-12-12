@@ -1,6 +1,6 @@
 # Provenance rules
 
-**Rules version:** 2026.2 (written 2026-12-11; valid for judgements made in
+**Rules version:** 2026.3 (written 2026-12-11; valid for judgements made in
 calendar year 2026)
 
 This document is the standard every score in the OMR corpus must meet. The
@@ -130,6 +130,18 @@ The record must name the licensor, with evidence tying them to the work:
 - and, where the score prints one, the licence notice on the score itself,
   checked under section 5.
 
+How the tie is shown, from IMSLP's own file entry ("PDF typeset by …,
+uploaded by …"):
+- the entry declares the uploader's role ("typeset by editor", "by
+  arranger", "by composer"), and the edition credits a person in that role;
+- or the named maker is a person the edition credits (as editor, arranger,
+  translator, or a person named as publisher, as composers publishing
+  their own work are);
+- or the uploader's user name contains a credited person's name ("Pwesenauer"
+  for Peter WesenAuer);
+- the composer counts only when named in full as the maker. A user name that
+  merely contains a famous surname proves nothing.
+
 If the licensor can't be tied to the work, the verdict is **hold**
 (`licensor-unverified`). An uploader applying a licence to someone else's
 work proves nothing.
@@ -142,7 +154,13 @@ itself must be free by one of:
   for estimated dates);
 - the composer died before 1900. This is a wide margin, used for music
   first published from old manuscripts in modern editions. It's also on the
-  lawyer list (question 6).
+  lawyer list (question 6). Until composer life dates are looked up, the
+  evidence is IMSLP's period for the composer: Medieval, Renaissance,
+  Baroque or Classical. Romantic and later composers need a first
+  publication date, or their dates.
+
+Arrangers, transcribers and translators credited in the edition, other than
+the licensor, must also be shown free: dead before 1900.
 
 Otherwise, **hold** (`underlying-music-unclear`).
 
@@ -182,6 +200,9 @@ are unknown (`contributor-after-1955`, `contributor-dates-unknown`).
   Europe, and the flag says so.
 - **Not people:** edition statements such as "Urtext", "first edition" or
   "composer" in a contributor field.
+
+**Scope note:** a file holding a single choir voice ("Alto", "Bass") is a
+part, like an instrument part (`instrument-part`).
 
 ## 5. Evidence from the scan itself
 
@@ -253,6 +274,7 @@ Each judgement records enough for anyone to redo it and get the same answer:
 | `facts` | every field a rule used: edition year and how it was stated, estimate or not, reprint details, contributors and their dates, IMSLP copyright tag |
 | `scan_evidence` | the section 5 findings: notices found, publisher and plate read, and which tool read them |
 | `verdict`, `reason` | accept, hold or reject, and the reason code |
+| `rights` | the verdict on rights alone, before availability (`not-in-mirror`) and duplicate checks, so files we may fetch from IMSLP later can be counted |
 | `rules_version`, `code_version` | this document's version and the code's git commit |
 | `route` | P (public domain) or L (open licence) |
 | `licence`, `licensor`, `licence_evidence` | route L only: the licence and version, who granted it, and what ties them to the work (L2) |
@@ -346,6 +368,10 @@ if unsettled:
 
 ## Change log
 
+- **2026.3** (2026-12-11): the code now applies these rules
+  (`tools/provenance_rules.py`, re-judged from cached pages by `omr_corpus.py
+  rejudge`). Records how L2's tie is shown and L3's period evidence, adds
+  the `rights` field, and treats single choir voices as parts.
 - **2026.2** (2026-12-11): adds route L, openly licensed files (section
   3a), with separate CC BY and CC BY-SA subsets, and lawyer questions 5–7.
 

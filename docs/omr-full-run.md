@@ -425,27 +425,53 @@ output.
 
 ## Code versus these rules (2026-12-11)
 
-`docs/provenance-rules.md` (version 2026.1, now 2026.2) is the standard. The
-provenance code that has been running since 2026-12-10 differs from it in
-these ways, measured on the 17,474 records written so far (1,347 accepted):
+`docs/provenance-rules.md` is the standard (now 2026.3).
+`tools/provenance_rules.py` applies it, and `omr_corpus.py rejudge`
+re-judges every cached work page from stored evidence into `judged.jsonl`,
+in seconds and without fetching anything. The reading run re-judges at
+every start and reads only files the rules accept. `provenance.jsonl` is
+now just the fetch log of the provenance step.
 
-| Gap | Effect now |
+**Closed:**
+- hold verdicts;
+- reason codes;
+- date-driven cutoffs (`--year`);
+- the estimated-date margin;
+- reprint holds;
+- translators in the contributor margin;
+- route L with licensor and underlying-music checks;
+- the life-plus-70 flag;
+- record fields: IMSLP revision, fetch time, archive.org md5/sha1, rules
+  and code version, `rights`;
+- the md5 check on download against archive.org's, with md5 and sha256 now
+  kept in `run.jsonl`.
+
+**First re-judgement (19,616 files):**
+- accepted 1,536 files, 24,255 pages: route P 1,367, route L 169;
+- of the 1,397 files the old code accepted, 1,351 stay accepted. 45 held
+  as reprints after 1930 and 30 as undated reprints; 12 rejected for a
+  translator with unknown dates; 10 are single choir voices; 2 held for an
+  estimated date;
+- route L: 798 files pass on rights, but only 169 are in the mirror;
+  the rest would come from IMSLP directly.
+
+**Still open:**
+
+| Gap | Effect |
 |---|---|
-| No `hold` verdict; uncertain cases are either rejected or accepted | undated editions are rejected rather than held |
-| Reprints after 1930 or undated are accepted (R3) | 65 accepted files should be held (43 dated 1931 or later, 22 undated) |
-| No margin for estimated dates (R2) | 2 accepted files dated "n.d. [1926]" or similar should be held |
-| Translators are not checked (section 4) | 40 accepted files name a translator; only 10 give life dates |
-| No life-plus-70 flag (section 6) | missing |
-| Records lack checksums, IMSLP revision, fetch time, code and rules version (section 8) | records can't yet be re-checked independently |
-| No evidence from the scan (section 5) | not built |
-| Cutoff year hard-coded to 1931 (section 10) | must become date-driven |
-| Reason codes are free text | must become the codes in section 8 |
-| No route L (rules 2026.2, section 3a): every Creative Commons file is rejected, and "Public Domain (dedicated)" files fail the date rule | so far about 57 CC0, 563 CC BY and 563 CC BY-SA in-scope files (~14,000 pages) are passed over, before the mirror check |
+| No scan evidence (section 5) | not built |
+| No composer life dates | life-plus-70 flag is mostly `unknown`, and route L holds 226 Romantic-era files for lack of a first-publication date |
+| Contributor life dates come only from IMSLP | 262 files rejected for unknown dates might pass once looked up in authority records |
+| `sha256` only after reading | it's in `run.jsonl`, not yet joined into the judged record |
+| Files read under the old rules that are now held or rejected | the dataset build must take only `judged.jsonl` accepts |
 
-None of this blocks the reading run: it reads accepted files, and the
-re-judgement will drop anything that no longer qualifies before release. The
-cached IMSLP pages mean the existing records can be re-judged and filled in
-without fetching anything again, except the revision ids.
+**Bug found while doing this:** since about 18:50 the reading run crashed
+roughly every half hour. A scan with a 211-megapixel page tripped PIL's
+decompression-bomb guard, which nothing caught, so the run died, restarted
+30 minutes later and hit the same piece again. That cost about half the
+reading time this evening. Fixed: the guard is off for our own renders, and
+any one piece's failure is now logged as `failed` instead of stopping the
+run.
 
 ## Release v0, then ask IMSLP (planned 2026-12-11)
 

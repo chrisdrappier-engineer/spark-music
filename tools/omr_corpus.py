@@ -319,6 +319,127 @@ def cmd_provenance(a):
     print(f"done: {accepted_pages} pages accepted, {dict(why)}", flush=True)
 
 
+# ------------------------------------------------------------------ rejudge
+
+def code_version() -> str:
+    """The git commit the rules code is at, '+dirty' when tools/ has local changes."""
+    try:
+        head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short=12", "HEAD"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", "tools"],
+                               capture_output=True, text=True, check=True).stdout.strip()
+        return head + ("+dirty" if dirty else "")
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def page_cache(work: str) -> Path:
+    slug = urllib.parse.quote(work.rsplit("/wiki/", 1)[1], safe="")[:200]
+    return OUT / "cache/imslp" / f"{slug}.html"
+
+
+def item_records(it: dict, page_html: str, fetched_at: str, ia_meta: dict | None, year: int,
+                 cv: str) -> list[dict]:
+    """Every file on one work page, judged (docs/provenance-rules.md, section 8 record)."""
+    if str(ROOT / "tools") not in sys.path:
+        sys.path.insert(0, str(ROOT / "tools"))
+    import provenance_rules as pr  # noqa: PLC0415
+    page = pr.parse_work_page(page_html)
+    ia = {}
+    for x in (ia_meta or {}).get("result", []):
+        ia[x["name"].replace(" ", "_").lower()] = x
+    kept, out = set(), []
+    for f in page["files"]:
+        facts = pr.file_facts(f, page, it["creator"])
+        v = pr.judge(facts, year)
+        iaf = ia.get((f["file"] or "").lower())
+        rights = v["verdict"]
+        if rights == "accept" and not iaf:
+            v = {**v, "verdict": "reject", "reason": "not-in-mirror"}
+        key = re.sub(r"\([^)]*\)|\s+", " ", facts["desc"]).strip().lower()
+        if v["verdict"] == "accept":
+            if key in kept:
+                v = {**v, "verdict": "reject", "reason": "duplicate-scan"}
+            else:
+                kept.add(key)
+        out.append({
+            "item": it["item"], "file": f["file"],
+            "creator": it["creator"][:1], "coverage": it.get("coverage"), "pages": f["pages"],
+            "desc": facts["desc"],
+            "source": {"ia_item": it["item"], "ia_file": iaf["name"] if iaf else None,
+                       "ia_md5": iaf.get("md5") if iaf else None, "ia_sha1": iaf.get("sha1") if iaf else None,
+                       "sha256": None, "imslp_file_id": f["imslp"], "imslp_page": it["work"],
+                       "imslp_revision": page["revision"], "fetched_at": fetched_at},
+            "facts": facts, "scan_evidence": None,
+            "verdict": v["verdict"], "reason": v["reason"], "rights": rights,
+            "route": v.get("route"), "licence": v.get("licence"), "licensor": v.get("licensor"),
+            "licence_evidence": v.get("licence_evidence"), "note": v.get("note"),
+            "lifeplus70": v.get("lifeplus70"),
+            "rules_version": pr.RULES_VERSION, "judged_for_year": year, "code_version": cv,
+        })
+    return out
+
+
+def cmd_rejudge(a):
+    """Re-judge every work whose IMSLP page is cached, from stored evidence only (no
+    network), into judged.jsonl; report how verdicts moved against provenance.jsonl."""
+    cv = code_version()
+    old = {}
+    fetch_failed = {}
+    for r in read_log(OUT / "provenance.jsonl"):
+        if str(r.get("verdict", "")).startswith("page fetch failed"):
+            fetch_failed[r["item"]] = r
+        else:
+            old[(r["item"], (r.get("file") or "").lower())] = r["verdict"]
+    recs = []
+    for line in open(OUT / "selected.jsonl"):
+        it = json.loads(line)
+        it["work"] = it["work"].replace("http://", "https://")
+        cache = page_cache(it["work"])
+        if not cache.exists():
+            if it["item"] in fetch_failed and "404" in fetch_failed[it["item"]]["verdict"]:
+                recs.append({"item": it["item"], "file": None, "creator": it["creator"][:1], "pages": 0,
+                             "source": {"ia_item": it["item"], "imslp_page": it["work"]},
+                             "verdict": "reject", "reason": "removed-from-imslp", "rights": "reject",
+                             "rules_version": None, "code_version": cv})
+            continue
+        fetched = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(cache.stat().st_mtime))
+        ia_path = OUT / "cache/ia" / f"{it['item']}.json"
+        try:
+            ia_meta = json.loads(ia_path.read_text()) if ia_path.exists() else None
+        except ValueError:
+            ia_meta = None
+        recs += item_records(it, cache.read_text(encoding="utf-8", errors="replace"), fetched, ia_meta,
+                             a.year, cv)
+    out = OUT / "judged.jsonl"
+    tmp = out.with_name(out.name + ".part")
+    with open(tmp, "w") as f:
+        for r in recs:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    tmp.replace(out)
+    verdicts = Counter((r["verdict"], r["reason"]) for r in recs)
+    moved = Counter()
+    for r in recs:
+        o = old.get((r["item"], (r["file"] or "").lower()))
+        if o is not None:
+            moved[("ok" if o == "ok" else "not ok", r["verdict"] + ":" + r["reason"])] += 1
+    acc = [r for r in recs if r["verdict"] == "accept"]
+    print(f"{len(recs)} files judged for {a.year} under rules {recs[0]['rules_version'] if recs else '?'}, "
+          f"code {cv} -> {out}")
+    print(f"accepted {len(acc)} files, {sum(r['pages'] for r in acc)} pages "
+          f"(route P {sum(r['route'] == 'P' for r in acc)}, route L {sum(r['route'] == 'L' for r in acc)})")
+    for (v, why), n in sorted(verdicts.items(), key=lambda kv: -kv[1]):
+        print(f"  {n:6}  {v:7} {why}")
+    print("old 'ok' now:")
+    for (o, new), n in sorted(moved.items(), key=lambda kv: -kv[1]):
+        if o == "ok":
+            print(f"  {n:6}  {new}")
+    print("old not-ok now accepted:", sum(n for (o, new), n in moved.items()
+                                        if o == "not ok" and new.startswith("accept")))
+
+
 # ------------------------------------------------------------------------ run
 
 HOMR = ROOT / "tools/omr/homr-venv/bin/homr"          # CPU build
@@ -352,6 +473,9 @@ def normalize_page(png: Path) -> bool:
     and enlarge it to a normal page width. Pages whose music is already wide enough are
     left exactly as rendered (the pilot measured homr on those). True if changed."""
     from PIL import Image, ImageOps  # noqa: PLC0415
+    # Our own 300 dpi renders of archive.org PDFs; some old scans have enormous pages
+    # (211 Mpx seen), which PIL's decompression-bomb guard would refuse.
+    Image.MAX_IMAGE_PIXELS = None
     im = Image.open(png).convert("L")
     bb = ImageOps.invert(im).point(lambda v: 255 if v > 80 else 0).getbbox()
     if not bb or bb[2] - bb[0] >= MIN_MUSIC_WIDTH:
@@ -384,12 +508,17 @@ def omr_piece(row: dict, folder: Path, homr: Path = HOMR) -> dict:
     url = f"https://archive.org/download/{row['item']}/{urllib.parse.quote(row['ia_file'])}"
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=300) as r:
-        pdf.write_bytes(r.read())
+        data = r.read()
     time.sleep(1.0)
+    md5 = hashlib.md5(data).hexdigest()
+    if row.get("ia_md5") and md5 != row["ia_md5"]:  # rules section 8: the file must be the mirror's own
+        raise OSError(f"checksum mismatch: got md5 {md5}, archive.org lists {row['ia_md5']}")
+    pdf.write_bytes(data)
+    sums = {"md5": md5, "sha256": hashlib.sha256(data).hexdigest()}
     subprocess.run(["pdftoppm", "-r", "300", "-gray", "-png", str(pdf), str(folder / "p")], check=True,
                    capture_output=True)
     pdf.unlink()
-    out = {"pages_read": 0, "pages_empty": 0, "rejected": [], "secs": 0.0, "enlarged": 0}
+    out = {"pages_read": 0, "pages_empty": 0, "rejected": [], "secs": 0.0, "enlarged": 0, **sums}
     for png in sorted(folder.glob("p-*.png"), key=lambda q: int(q.stem.split("-")[1])):
         t0 = time.time()
         out["enlarged"] += normalize_page(png)
@@ -418,7 +547,14 @@ def omr_piece(row: dict, folder: Path, homr: Path = HOMR) -> dict:
 
 def cmd_run(a):
     sys.path.insert(0, str(ROOT))
-    todo = [r for r in read_log(OUT / "provenance.jsonl") if r.get("verdict") == "ok"]
+    # Verdicts come from the provenance rules (docs/provenance-rules.md), re-judged from
+    # the cached evidence at every start, so files the provenance step has fetched since
+    # the last start are included and any rules change applies at once.
+    cmd_rejudge(argparse.Namespace(year=time.localtime().tm_year))
+    todo = [{"item": r["item"], "file": r["file"], "ia_file": r["source"]["ia_file"],
+             "ia_md5": r["source"]["ia_md5"], "pages": r["pages"], "creator": r["creator"],
+             "desc": r["desc"]}
+            for r in read_log(OUT / "judged.jsonl") if r.get("verdict") == "accept"]
     log = OUT / "run.jsonl"
     done = {r["id"] for r in read_log(log)}
     stop = OUT / "STOP"
@@ -432,8 +568,8 @@ def cmd_run(a):
         nonlocal tally, day
         try:
             res = omr_piece(row, OUT / "run" / pid, homr)
-        except (urllib.error.URLError, TimeoutError, OSError, subprocess.CalledProcessError) as e:
-            res = {"status": f"failed: {str(e)[:120]}"}
+        except Exception as e:  # noqa: BLE001  one bad piece must never stop the run
+            res = {"status": f"failed: {type(e).__name__}: {str(e)[:120]}"}
         rec = {"id": pid, "item": row["item"], "file": row["file"], "creator": row.get("creator"),
                "desc": row.get("desc"), "pages": row["pages"], **res}
         with lock:
@@ -493,13 +629,17 @@ def main():
     sub.add_parser("select")
     pr = sub.add_parser("provenance")
     pr.add_argument("--pages", type=int, default=10**9, help="stop once this many pages are accepted")
+    rj = sub.add_parser("rejudge")
+    rj.add_argument("--year", type=int, default=time.localtime().tm_year,
+                    help="judge as of 1 January of this year (default: this year)")
     r = sub.add_parser("run")
     r.add_argument("--pages", type=int, default=0, help="stop after about this many pages (0: all)")
     r.add_argument("--quiet", action="store_true", help="no daily ntfy summary")
     r.add_argument("--gpu", action="store_true", help="use the onnxruntime-gpu build of homr")
     r.add_argument("--jobs", type=int, default=1, help="pieces read at once (8 suits --gpu)")
     a = p.parse_args()
-    {"catalogue": cmd_catalogue, "select": cmd_select, "provenance": cmd_provenance, "run": cmd_run}[a.cmd](a)
+    {"catalogue": cmd_catalogue, "select": cmd_select, "provenance": cmd_provenance,
+     "rejudge": cmd_rejudge, "run": cmd_run}[a.cmd](a)
 
 
 if __name__ == "__main__":
