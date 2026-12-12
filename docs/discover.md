@@ -86,11 +86,17 @@ and see at a glance whether it's busy, high or sparse.
 Icons for the form, play, stop and clear. No labels on options or cells. A
 `?` opens a short help panel. Every control and tile has a hover tooltip.
 
-### 6. One sound at a time
+### 6. One clock
 
-Starting anything (an option, a cell, the whole piece) stops whatever was
-playing. Comparing options means hearing them one after another, never
-layered by accident.
+Everything plays on one shared clock, scheduled ahead in the audio engine,
+never from button presses:
+- **The piece plays on a loop** (play turns into stop).
+- **While it plays, tapping an option swaps it into the selected cell in
+  time,** from the current beat if that section is playing now, otherwise
+  when the loop reaches it. Placing, copying and clearing work the same way,
+  so you hear every change in context without the piece stopping.
+- **While stopped, tapping an option or a cell plays that one section once.**
+  Tapping again, even quickly, replaces it; two sounds never pile up.
 
 ### 7. Any option fits any layer
 
