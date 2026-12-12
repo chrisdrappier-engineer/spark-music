@@ -1,6 +1,6 @@
 # Provenance rules
 
-**Rules version:** 2026.1 (written 2026-12-11; valid for judgements made in
+**Rules version:** 2026.2 (written 2026-12-11; valid for judgements made in
 calendar year 2026)
 
 This document is the standard every score in the OMR corpus must meet. The
@@ -12,15 +12,23 @@ advice. Questions we can't settle ourselves are listed at the end.
 
 ## 1. What we claim
 
-For every accepted file, one claim:
+A file is accepted by one of two routes, and its record says which.
+
+**Route P, public domain** (section 3):
 
 > The music in this scan was published before 1931, so it is in the public
 > domain in the United States as of 2026, and our transcription of it adds
 > no new copyright.
 
-We do **not** claim public-domain status anywhere else. A per-file flag
-(section 6) gives our best evidence for life-plus-70 countries, as
-information only.
+**Route L, open licence** (section 3a):
+
+> The rights holder released this score under an open licence that allows
+> transcription and redistribution, and we follow its conditions.
+
+For route P we do **not** claim public-domain status anywhere else. A
+per-file flag (section 6) gives our best evidence for life-plus-70
+countries, as information only. Route L files rely on the licence, which
+applies worldwide.
 
 ## 2. Verdicts
 
@@ -78,9 +86,9 @@ scan of a manuscript is not a published edition.
 
 **R5. IMSLP agrees.** IMSLP's copyright field for the file must say "Public
 Domain", with no "Non-PD" flag for any country.
-- Files under a Creative Commons licence are rejected (`not-public-domain-on-imslp`).
-  That includes newly typeset or user-made editions, even where the licence
-  would allow use.
+- Files under a Creative Commons or other licence don't qualify by this
+  route (`not-public-domain-on-imslp`). They may qualify by route L
+  (section 3a).
 - This is corroboration, not the basis of the claim. IMSLP's tag must agree
   with R1–R3, and never overrides them.
 
@@ -90,6 +98,73 @@ Domain", with no "Non-PD" flag for any country.
   reasons, so it is **rejected** (`removed-from-imslp`).
 - The file we transcribe must be the one in the 2012 archive.org mirror that
   matches the listed file (`not-in-mirror` otherwise).
+
+## 3a. The open-licence route
+
+Some scores on IMSLP are recent: new editions of old music, or original
+works by living composers. Their rights holders have released them under an
+open licence. These can be used if the licence allows it and came from the
+right person.
+
+**L1. Allowed licences.**
+
+| IMSLP licence tag | Allowed | Goes into |
+|---|---|---|
+| Creative Commons Zero 1.0 | yes | the main CC0 corpus |
+| Public Domain (dedicated) | yes | the main CC0 corpus |
+| Creative Commons Attribution 3.0 / 4.0 | yes | the CC BY subset |
+| Creative Commons Attribution-ShareAlike 3.0 / 4.0 | yes | the CC BY-SA subset |
+| any NonCommercial or NoDerivs variant, "Performance Restricted", or any other licence | no | rejected (`licence-not-allowed`) |
+
+- NonCommercial conflicts with a possible model release.
+- NoDerivs forbids derived works, and a transcription is one.
+
+**L2. The licence came from the rights holder.** A licence only counts if
+the person who granted it owned the rights:
+- for an original work, the **composer**;
+- for a new edition of older music, the **editor or typesetter** of that
+  edition, and only for their own edition.
+
+The record must name the licensor, with evidence tying them to the work:
+- IMSLP's edition entry naming them as composer, editor or publisher;
+- and, where the score prints one, the licence notice on the score itself,
+  checked under section 5.
+
+If the licensor can't be tied to the work, the verdict is **hold**
+(`licensor-unverified`). An uploader applying a licence to someone else's
+work proves nothing.
+
+**L3. The underlying music is free too.** An editor can only license their
+own contribution. For a new edition of someone else's music, the music
+itself must be free by one of:
+- the licensor composed it;
+- it was first published before the route P cutoff (R1, with R2's rules
+  for estimated dates);
+- the composer died before 1900. This is a wide margin, used for music
+  first published from old manuscripts in modern editions. It's also on the
+  lawyer list (question 6).
+
+Otherwise, **hold** (`underlying-music-unclear`).
+
+**L4. No arrangements of protected music.** An arrangement or translation of
+a work that is still protected is **rejected**
+(`arrangement-of-protected-work`), whatever licence the arranger chose.
+
+**L5. Credit is carried through.** For CC BY and CC BY-SA files, the record
+keeps:
+- the licence and version;
+- the licensor's name as they give it;
+- the source link.
+
+Every transcription carries that credit in its own metadata, and the
+subset ships an attribution list.
+
+**L6. The other rules still apply.**
+- R4: handwritten manuscripts stay out, for OMR quality as much as law.
+- R6: IMSLP still lists the file, and we have the exact file.
+- Section 5's scan checks look for the licence notice and for any
+  conflicting notice.
+- The scope rules apply as for route P.
 
 ## 4. Extra margin: contributors
 
@@ -132,7 +207,7 @@ accuracy has been measured against hand-checked pages (section 9).
 
 ## 6. Life-plus-70 flag (information only)
 
-Each accepted file carries `lifeplus70`:
+Each route P file carries `lifeplus70` (route L files don't need it):
 - `likely`: every named person (composer, lyricist, editor, arranger,
   translator) died in 1955 or earlier;
 - `no`: someone died in 1956 or later;
@@ -143,7 +218,14 @@ The dataset card says this flag is not a legal claim.
 ## 7. What we publish, and what we don't
 
 - **We publish:**
-  - our transcriptions as MusicXML, dedicated to the public domain with CC0;
+  - our transcriptions as MusicXML, in up to three subsets:
+    - **main corpus, CC0:** route P files, plus route L files under CC0 or
+      dedicated to the public domain;
+    - **CC BY subset:** under CC BY 4.0, with an attribution list;
+    - **CC BY-SA subset:** under CC BY-SA 4.0, with an attribution list.
+      Version 3.0 material may be adapted under 4.0. The subsets are never
+      merged, so nobody using the CC0 corpus takes on another licence by
+      accident;
   - the provenance record for every file, including rejected and held ones
     with their reasons;
   - this document;
@@ -155,7 +237,8 @@ The dataset card says this flag is not a legal claim.
     the revision link lets anyone see what we saw.
 - **Our transcriptions** are machine output with no new human authorship, so
   we don't believe they carry copyright of their own. CC0 settles it either
-  way.
+  way for the main corpus. For the CC BY and CC BY-SA subsets, the original
+  licence's conditions pass through to our transcriptions.
 
 ## 8. The record for every file
 
@@ -171,13 +254,17 @@ Each judgement records enough for anyone to redo it and get the same answer:
 | `scan_evidence` | the section 5 findings: notices found, publisher and plate read, and which tool read them |
 | `verdict`, `reason` | accept, hold or reject, and the reason code |
 | `rules_version`, `code_version` | this document's version and the code's git commit |
-| `lifeplus70` | the section 6 flag |
+| `route` | P (public domain) or L (open licence) |
+| `licence`, `licensor`, `licence_evidence` | route L only: the licence and version, who granted it, and what ties them to the work (L2) |
+| `lifeplus70` | the section 6 flag, route P only |
 
 Reason codes: `ok`, `edition-undated`, `estimated-date-near-cutoff`,
 `edition-after-cutoff`, `reprint-after-cutoff`, `reprint-undated`,
 `manuscript`, `not-public-domain-on-imslp`, `removed-from-imslp`,
 `not-in-mirror`, `contributor-after-1955`, `contributor-dates-unknown`,
-`notice-after-cutoff`, `notice-undated`, `scan-disagrees-with-metadata`.
+`notice-after-cutoff`, `notice-undated`, `scan-disagrees-with-metadata`,
+`licence-not-allowed`, `licensor-unverified`, `underlying-music-unclear`,
+`arrangement-of-protected-work`.
 Scope reasons, not about copyright: `not-pdf`, `instrument-part`,
 `front-matter`, `page-count`, `duplicate-scan`, `excluded-on-request`.
 
@@ -197,7 +284,7 @@ by a different agent that has not seen our code. It runs on every record.
 - A release needs zero unresolved disagreements.
 
 **A3. Random-sample audit.** At least **300 accepted files** are drawn at
-random, spread across era, publisher country and source.
+random for each route, spread across era, publisher country and source.
 - Each is checked by hand against a checklist: the IMSLP page revision, the
   scan's title and first pages, and every rule above.
 - If none is wrong, we can state with 95% confidence that fewer than 1% of
@@ -211,7 +298,9 @@ checked individually, not just sampled:
 - any edition with a reprint field;
 - any file with a translator or arranger;
 - posthumous first editions, where the edition date is after the composer's
-  death.
+  death;
+- route L files whose licensor is not the composer, meaning new editions of
+  other people's music.
 
 **A5. Measured tools.** Any text recognition or model used in section 5 is
 scored against the A3 hand-checked pages. Its readings count only for the
@@ -246,8 +335,19 @@ if unsettled:
    only in the US?
 4. Could an unaltered modern reprint carry any protection for its layout in
    some country, even where the music doesn't?
+5. Does training a model on CC BY-SA transcriptions make the model, or its
+   output, subject to share-alike? Until this is answered, the BY-SA subset
+   is published but not used for any model meant for release.
+6. In the US, music left unpublished until 1978–2002 can be protected until
+   2047. Does that touch old manuscripts first published in modern editions,
+   and is L3's "composer died before 1900" margin enough?
+7. Is IMSLP's licence tag plus a printed notice on the score enough proof
+   that the licensor holds the rights?
 
 ## Change log
+
+- **2026.2** (2026-12-11): adds route L, openly licensed files (section
+  3a), with separate CC BY and CC BY-SA subsets, and lawyer questions 5–7.
 
 - **2026.1** (2026-12-11): first written version. It differs from the rules
   the provenance code currently applies; see "Code versus these rules" in

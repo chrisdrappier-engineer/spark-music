@@ -425,7 +425,7 @@ output.
 
 ## Code versus these rules (2026-12-11)
 
-`docs/provenance-rules.md` (version 2026.1) is now the standard. The
+`docs/provenance-rules.md` (version 2026.1, now 2026.2) is the standard. The
 provenance code that has been running since 2026-12-10 differs from it in
 these ways, measured on the 17,474 records written so far (1,347 accepted):
 
@@ -440,6 +440,7 @@ these ways, measured on the 17,474 records written so far (1,347 accepted):
 | No evidence from the scan (section 5) | not built |
 | Cutoff year hard-coded to 1931 (section 10) | must become date-driven |
 | Reason codes are free text | must become the codes in section 8 |
+| No route L (rules 2026.2, section 3a): every Creative Commons file is rejected, and "Public Domain (dedicated)" files fail the date rule | so far about 57 CC0, 563 CC BY and 563 CC BY-SA in-scope files (~14,000 pages) are passed over, before the mirror check |
 
 None of this blocks the reading run: it reads accepted files, and the
 re-judgement will drop anything that no longer qualifies before release. The
