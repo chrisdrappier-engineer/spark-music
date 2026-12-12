@@ -1,147 +1,143 @@
-# Discover: finding music by choosing (design)
+# Discover: building a piece by choosing (design)
 
-**Status:** design, 2026-12-11. Nothing built yet.
+**Status:** design, rewritten 2026-12-11 around the user's concept. A
+clickable mockup exists (random notes, no model behind it); nothing is built
+in the player yet.
 
-## The idea
+## The concept (the user's)
 
-Discover is a new tab in the player for finding music by choosing between
-fragments. You never describe or name anything. It works like an eye test:
-the optometrist never asks you to describe your sight, only "one or two?",
-and each answer narrows the next pair.
+Discover music by choosing, with as little text as possible. The piece sits
+in the middle, shaped by what kind of piece it is: solo piano, a quartet, a
+band, an orchestra. Around it is a ring of a few options, each pulling the
+piece a different way. You drag the ones you like into place, and the piece
+grows as you go. How the parts relate over time is a matter of layers, not a
+fixed progression.
 
-Principles:
-- **No words on screen.** Pictures of the notes, play, pick, keep, arrange.
-- **Every choice moves you.** The next pair grows out of what you picked,
-  so a run of choices walks through the music the model can make toward
-  what you like.
-- **Discovery over control.** The model's variety matters more than exact
-  obedience. You find; you don't specify.
-- **Every tap is data.** Each pick is a preference pair (this over that, in
-  this context), which feeds the taste work later.
+Everything below is design and engineering decisions made from that, with the
+reasons. The user judges by using it and listening, not by reading this.
 
-## The screen
+## Decisions
 
-```
- ┌──────────────────────┐   ┌──────────────────────┐
- │  ·  ··   ·    ··  ·  │   │ ··· ·· ··· ·· ··· ·· │      tap a picture: hear it
- │ ·  ·  ·   ·  · ·  ·  │   │  ·   ·   ·   ·   ·   │
- │ ▬▬▬    ▬▬▬    ▬▬▬    │   │ ▬▬▬▬▬▬  ▬▬▬▬▬▬       │
- └──────────────────────┘   └──────────────────────┘
-            ◯                          ◯                 tap a circle: pick this one
-                   ✕   neither             ♡  keep
+### 1. The piece is a grid: sections across, layers down
 
- shelf:  [▦] [▦] [▦]                                      kept fragments
- lane:   [▦]─•─[▦]─•─[ + ]                    ▶          drag from the shelf; • = a join
-```
+- **Columns are sections,** in time order. A new column appears at the end as
+  the piece grows.
+- **Rows are layers,** the simultaneous parts. The form sets the rows:
 
-- **A tile** is a short fragment, 2 bars by default, drawn as a piano-roll
-  picture: time left to right, pitch bottom to top, one mark per note, its
-  length as a bar. Tapping the picture plays it; the picture lights up as
-  it plays.
-- **Picking:** tap the circle under a tile (keys: `1`/`2` play, `←`/`→`
-  pick).
-- **✕ neither:** throw both away and get a wildcard pair.
-- **♡ keep:** put the current favourite on the shelf.
-- **The lane:** drag kept fragments into order. Between two fragments is a
-  join (•): tapping it runs the same "one or two?" for the bar that links
-  them. `▶` plays the whole lane.
-- **"What comes next?":** tapping the `+` at the end of the lane runs the
-  eye test for a fragment that continues the lane so far.
+  | Form | Layers |
+  |---|---|
+  | Solo piano | tune, accompaniment |
+  | String quartet | violin 1, violin 2, viola, cello |
+  | Band | lead, chords, bass, drums |
+  | Orchestra | winds, brass, strings, low strings |
 
-The only words anywhere are in a help panel behind a `?`.
+- **A cell** is one layer in one section, a phrase of 4 bars. Cells can be
+  empty. Which layers are on in each section is how the piece builds up, thins
+  out and peaks. This is "layers, not progression": there's no separate
+  intensity curve to set; the arc is visible in which cells are filled.
+- **Why a grid:** it's the one picture that shows time, parts and the piece's
+  shape at once, needs no words, and is how arrangers and producers already
+  lay out a piece.
 
-## How a round works
+### 2. The ring offers four options for the selected cell
 
-The eye test keeps a **favourite** and shows it against a **challenger**:
+Tapping a cell selects it, and the ring fills with four options for it.
+Tapping an option plays it in place, with whatever else is in that section, so
+you hear it in context. Dragging it into the cell (or tapping the option, then
+the cell) places it, and the ring refreshes.
 
-1. **Start:** two wildcards, two unrelated fragments. The one you pick
-   becomes the favourite.
-2. **Each round:** the favourite against a challenger made from it through
-   one **lens**: the same music nudged one way (busier, calmer, higher,
-   lower, fuller, thinner, smoother, jumpier, more or less tense), or "same
-   but different" (other notes, same character). Which side the favourite
-   is on is random.
-3. **If you pick the challenger,** it becomes the favourite, and the next
-   challenger tries the same direction again, one step further. If you keep
-   the favourite, that lens rests and another is tried. As in an eye test,
-   steps get smaller once you stop moving.
-4. **About every sixth round, the challenger is a wildcard,** so you don't
-   get stuck circling one corner.
-5. **✕ neither** starts again from two wildcards.
+The four are always one of each kind, so every round is a real choice, not
+four near-copies:
 
-Each session keeps one key, metre and tempo, set by the first wildcard you
-pick, so kept fragments fit together in the lane. A "new session" icon
-starts fresh.
-
-## Making a challenger
-
-**With today's model (no retrain needed): lenses by selection.**
-- The model writes a batch of fragments in the same context as the
-  favourite: some fresh, some keeping the favourite's first beat or first
-  bar and rewriting the rest, so variations share material.
-- `spark_music/descriptors.py` measures each one.
-- The challenger is the one that differs from the favourite by one level on
-  the lens's descriptor and is closest on all the others. When nothing in
-  the batch fits, the round uses "same but different".
-
-**After the second retrain (descriptor tokens): lenses by writing.** The
-challenger is written with the lens descriptor set one level away, the
-others set to the favourite's levels. This is faster and more reliable;
-nothing else on the screen changes.
-
-**Joins:** candidates for the linking bar continue the left fragment and are
-ranked by how smoothly they lead into the right one (bass, register and key
-at the seam). You choose between the top ones, the same way.
-
-## Speed
-
-You'll answer every few seconds, so a new pair must be ready in about a
-second. Measured on 2026-12-11, with homr sharing the GPU:
-
-| Step | Time |
+| Option | What it is |
 |---|---|
-| 24 one-bar candidates | 2.1 s |
-| 24 second bars (longer context) | 10.5 s |
-| Rendering one clip | 0.3 s |
+| Echo | a variation of material already in the piece |
+| New | contrasting material, far from what's placed |
+| Lens 1 | the current direction pushed one step (busier, higher, tenser…) |
+| Lens 2 | a different direction, one step |
 
-What that requires:
-- **Prepare both outcomes while you listen.** As soon as a pair appears,
-  the next challenger is made for "favourite wins" and for "challenger
-  wins", so either answer is ready.
-- **A key-value cache in `BarWriter`.** It recomputes the whole context for
-  every token; caching makes long contexts cheap. The grammar mask also
-  loops over rows in Python, which should be done as a batch.
-- **Render only what will be shown,** two clips per round, in the
-  background.
+The kinds are never labelled. They show as colour: an echo shares the colour
+of the material it comes from; new material gets a new colour. Over time the
+colours show the piece's families at a glance.
 
-## What gets logged
+**Why four, not two:** two (the strict eye test) is too slow for building a
+whole piece; more than four takes too long to listen to. Four phrases is about
+a minute of listening per round.
 
-Taste-log events (`spark_music/taste.py`, source `discover`):
-- `discover.pick`: context, favourite and challenger tokens, the lens and
-  its direction, which side each was on, what was picked, and listening
-  (which tiles were played, how often);
-- `discover.neither`, `discover.keep`, `discover.lane` (the arrangement
-  whenever it changes), `discover.join`.
+**Directions are learned, not named.** Which lenses are offered comes from
+your history: a direction you keep picking is offered again one step further;
+one you keep passing over rests.
 
-Each pick is a preference pair, the data for a later ranker that puts
-likely favourites forward, and eventually for tuning the model toward your
-taste.
+### 3. Reuse is a drag, and it gives the piece long-range shape
+
+Dragging a placed cell to another cell copies it: an exact return, the chorus
+coming back, the opening theme at the end. The model can't plan structure
+across minutes; letting you place returns gives the piece shape without it.
+(Later: a modifier on the drop makes it an echo instead of a copy.)
+
+### 4. The pictures
+
+Each option and cell is a small picture of its notes: time across, pitch up,
+one mark per note, in its family colour. Enough to recognise a phrase again
+and see at a glance whether it's busy, high or sparse.
+
+### 5. Almost no text
+
+Icons for the form, play and clear. No labels on options or cells. A `?` opens
+a short help panel; that's the only prose.
+
+## How it works underneath
+
+### Writing options with today's model
+
+- **Context:** a cell's options are written with the sections before it as
+  context.
+- **Candidates:** the model writes a batch of about 24 phrases, and
+  `spark_music/descriptors.py` measures each.
+- **Picking the four:**
+  - Echo: rewritten from the opening of a placed cell, then the most similar
+    candidate.
+  - New: the candidate furthest from everything placed.
+  - Lens 1 and 2: one level away from the current or neighbouring cell on one
+    descriptor, closest on the others.
+
+### What needs model work
+
+| Capability | Needed for | When |
+|---|---|---|
+| Write forward from what's placed | solo piano, sections in order | works today |
+| Write one layer to fit the others | separate layer rows | retrain with part infilling |
+| Write a gap between placed sections | placing into the middle | retrain with fill-in-the-middle |
+| Lenses written directly | faster, reliable lenses | retrain with descriptor tokens |
+| Band material | band form | needs data we don't have |
+
+The three model capabilities go into one retrain after the 18 December
+data-only one: descriptor tokens, plus training examples where some bars or
+some parts are given and the model writes the rest.
+
+### Speed
+
+Four 4-bar phrases should be ready within a couple of seconds of selecting a
+cell. Today (homr sharing the GPU), 24 one-bar candidates take 2.1 s and
+longer contexts much more. Needed:
+- a key-value cache in `BarWriter`, and the grammar mask done as a batch;
+- start writing options for the next empty cell as soon as one is placed;
+- render only the four shown.
+
+### What gets logged
+
+Every placement is a choice among four in a known context. Taste-log events:
+`discover.place` (the four offered, their kinds and lens directions, what was
+picked, what was played and how often), `discover.copy`, `discover.clear`,
+`discover.form`. They drive the direction choice in §2 now, and a ranker
+later.
 
 ## Build order
 
-1. **The eye test for single fragments:** tiles with pictures, wildcards,
-   lenses by selection on the current model, keep and shelf, prefetching,
-   logging.
-2. **Lane, joins and "what comes next?".**
-3. **Speed:** the cache and batched grammar in `BarWriter`.
-4. **Lenses by writing,** after the retrain with descriptor tokens.
-5. **A ranker from your picks,** once there are a few hundred.
-
-## Open questions
-
-- **Fragment length:** 2 bars to start; 1 bar may be too short to judge,
-  and 4 bars slows each round.
-- **Two tiles or three?** Two is the eye test; three gives more choice per
-  round but is harder to compare.
-- **Instruments:** piano only at first. Ensembles later, with the lineup
-  as one more thing a wildcard can vary.
+1. **Solo piano, sections in order,** with reuse, on today's model. Tune and
+   accompaniment are written together as one part for now.
+2. **Speed work** in `BarWriter`.
+3. **The retrain** with descriptor tokens and infilling; then separate
+   layers, placing into the middle, and directly written lenses.
+4. **More forms:** quartet first (data exists), orchestra next, band when
+   there's data.
