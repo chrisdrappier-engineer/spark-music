@@ -67,7 +67,7 @@ cover both.
 1. **Select** scores from PDMX, OpenScore, Mutopia and the Chopin Institute
    whose composers are out of copyright → [docs/data.md](docs/data.md)
 2. **Tokenize** them: notes, bars, keys, dynamics, instruments, plus era,
-   style and composer tags → [docs/data.md](docs/data.md)
+   style and composer tags → [docs/data.md](docs/data.md), every token → [docs/tokens.md](docs/tokens.md)
 3. **Train** a decoder-only transformer on those tokens → [docs/model.md](docs/model.md)
 4. **Generate** candidates, reject any that copy a training passage, and keep
    the most natural one → [docs/model.md](docs/model.md)

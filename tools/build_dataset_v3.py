@@ -79,6 +79,35 @@ NIFC = Path("/home/cdrappier/spark-music-source-research/nifc")
 WIKIDATA = ROOT / "data/raw/wikidata/composers.json"
 SAFE_DIED = 1931
 MIN_COMPOSER_PIECES = 15
+# People who wrote hymn texts, not tunes. PDMX uploaders often credit the
+# text's author, so the tune's real composer, and whether they died before
+# 1931, is unknown: such pieces are left out (provenance rules, section 4).
+# Crosby, Newton, Charles Wesley, Toplady.
+TEXT_WRITERS = {"Q257456", "Q357301", "Q5083466", "Q712167"}
+
+
+def composer_label(spellings: Counter) -> str:
+    """The token name for a composer, from the ways their name is written.
+
+    Dates, bracketed notes and titles ("Rev.", "Mrs.") are removed and the
+    spellings that agree are pooled. A full given name beats initials
+    ("Lelia Morris" over "Mrs. C. H. Morris"), a plain form beats an
+    inverted one ("Czerny, C."), then the commonest wins."""
+    pooled = Counter()
+    for raw, n in spellings.items():
+        t = re.sub(r"\(.*?\)|\[.*?\]", " ", raw)
+        t = re.sub(r"(?<!\d)1\d{3}\s*[-–]\s*(1\d{3}|\d{2})(?!\d)|(?<!\d)1\d{3}(?!\d)", " ", t)
+        t = re.sub(r"^\s*(rev|mrs|mr|dr|sir|arr|arranged by)\b\.?\s*", "", t, flags=re.I)
+        t = " ".join(t.split()).strip(" ,;")
+        if t:
+            pooled[t] += n
+
+    def rank(item):
+        t, n = item
+        words = re.findall(r"[^\W\d_]+", t)
+        full_given = len(words) >= 2 and any(len(w) >= 3 for w in words[:-1])
+        return (full_given, "," not in t, n)
+    return slug(max(pooled.items(), key=rank)[0]) if pooled else ""
 VAL_FRACTION = 0.03
 KEYBOARDS = {"piano", "organ", "harpsichord"}
 VOICES = {"soprano", "alto", "tenor", "bass", "voice"}
@@ -465,7 +494,9 @@ def main(out_dir, summary_json, *flags):
     # Composer rule for the non-PDMX sources (PDMX rows were classified by filter_pdmx).
     ok = []
     for c in cands:
-        if c["status"] == "safe" or (c["status"] == "trad" and c["source"] in ("pdmx", "mutopia")):
+        if c.get("qid") in TEXT_WRITERS:
+            reasons[f"{c['source']}: credited to a hymn-text writer, tune's composer unknown"] += 1
+        elif c["status"] == "safe" or (c["status"] == "trad" and c["source"] in ("pdmx", "mutopia")):
             ok.append(c)
         else:
             reasons[f"{c['source']}: composer not verifiably dead before 1931 ({c['status']})"] += 1
@@ -566,7 +597,7 @@ def main(out_dir, summary_json, *flags):
     for cid, n in count.most_common():
         if cid == "trad" or n < MIN_COMPOSER_PIECES:
             continue
-        label = slug(re.sub(r"\(.*?\)|\[.*?\]", "", names[cid].most_common(1)[0][0]))
+        label = composer_label(names[cid])
         if label and label not in composers.values():
             composers[cid] = label
     vocab = Vocab(sorted(composers.values()), ERAS, STYLES, INSTRUMENTS, ts_list)

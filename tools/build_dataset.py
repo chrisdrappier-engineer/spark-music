@@ -125,8 +125,13 @@ def norm_title(t: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9]+", " ", t).split())
 
 
+# Letters NFKD can't split into a base letter plus an accent.
+TRANSLIT = str.maketrans({"ł": "l", "Ł": "L", "ø": "o", "Ø": "O", "đ": "d", "Đ": "D", "ß": "ss",
+                          "æ": "ae", "Æ": "AE", "œ": "oe", "Œ": "OE", "ı": "i", "þ": "th", "ð": "d"})
+
+
 def slug(name: str) -> str:
-    n = unicodedata.normalize("NFKD", name)
+    n = unicodedata.normalize("NFKD", name.translate(TRANSLIT))
     n = "".join(c for c in n if not unicodedata.combining(c))
     n = re.sub(r"\(.*?\)", "", n)
     return re.sub(r"[^A-Za-z0-9]+", "_", n).strip("_")
