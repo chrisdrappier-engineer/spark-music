@@ -238,6 +238,7 @@ was asked for, not who wrote it: every piece here is new.</p>
 without seeing the label, and at the end you see how often you and the rules agree. Skip anything you can't judge.</p>
 <div class="card" id="c-card">
   <div class="head"><div class="big" id="c-q">Loading…</div><span class="status" id="c-n"></span></div>
+  <p class="sub" id="c-hint"></p>
   <div class="tools" id="c-clips"></div>
   <div class="tools" id="c-opts"></div>
   <div class="tools"><button class="linkbtn" id="c-back">Previous</button> <button class="linkbtn" id="c-skip">Skip</button></div>
@@ -718,9 +719,10 @@ function playClip(url) { caudio.src = url; caudio.currentTime = 0; caudio.play()
 function checkDraw() {
   const n = C.items.length, done = Object.keys(C.answers).length;
   $("#c-n").textContent = `${done} of ${n} answered`;
-  if (C.i >= n) { $("#c-q").textContent = "All done. Thank you."; $("#c-clips").innerHTML = ""; $("#c-opts").innerHTML = ""; return; }
+  if (C.i >= n) { $("#c-hint").textContent = ""; $("#c-q").textContent = "All done. Thank you."; $("#c-clips").innerHTML = ""; $("#c-opts").innerHTML = ""; return; }
   const it = C.items[C.i];
   $("#c-q").textContent = `${C.i + 1}. ${it.question}`;
+  $("#c-hint").textContent = it.hint || "";
   $("#c-clips").innerHTML = it.clips.map((u, k) =>
     `<button class="ghost" data-u="${u}">▶ ${it.clips.length > 1 ? "Play " + "AB"[k] : "Play"}</button>`).join(" ");
   $("#c-clips").querySelectorAll("button").forEach(b => b.onclick = () => playClip(b.dataset.u));
@@ -743,7 +745,7 @@ async function checkAnswer(a) {
 }
 $("#c-skip").onclick = () => checkAnswer("skip");
 $("#c-back").onclick = () => { if (C.i > 0) { caudio.pause(); C.i -= 1; checkDraw(); } };
-const DESC_NAME = {act: "Busier", voi: "Fuller", reg: "Higher", mot: "Leapier", ten: "Tenser"};
+const DESC_NAME = {act: "Busier", voi: "Fuller", reg: "Higher", mot: "Jumps more", ten: "Tenser"};
 function showReport(r) {
   const rows = Object.entries(r.pairs || {}).map(([k, c]) =>
     `<tr><td>${DESC_NAME[k] || k}</td><td>${c.agree || 0}</td><td>${c.disagree || 0}</td><td>${c.same || 0}</td></tr>`).join("");

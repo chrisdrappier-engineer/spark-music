@@ -77,7 +77,7 @@ training piece, on the sample piano, answered blind:
   you, or go on? (full cadence, half cadence, deceptive, anything else)
 - **Comparisons:** two 2-bar excerpts, A and B, that differ in one
   [descriptor](descriptor-tokens.md) by at least two levels and are
-  similar in the others: which is busier, fuller, higher, leapier, tenser?
+  similar in the others: which is busier, fuller, higher, jumps around more, or tenser? Each question shows a one-line hint.
 
 Answers go to the taste log as `check.answer` events with the rule's label
 beside them. When every item is answered, the tab shows how often you and

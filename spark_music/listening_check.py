@@ -31,8 +31,17 @@ from pathlib import Path
 ROLE_ANSWERS = ["stops", "pauses", "surprise", "goes on"]
 ROLE_OF = {"full_cadence": "stops", "half_cadence": "pauses", "deceptive": "surprise"}
 GOES_ON = ["opening", "answer", "incision", "continuation"]
-PAIR_Q = {"act": "Which is busier?", "voi": "Which sounds fuller (more notes at once)?",
-          "reg": "Which is higher?", "mot": "Which melody leaps more?", "ten": "Which is tenser?"}
+PAIR_Q = {"act": "Which is busier?", "voi": "Which sounds fuller?",
+          "reg": "Which is higher?", "mot": "Which tune jumps around more?", "ten": "Which is tenser?"}
+HINTS = {"act": "More notes per second: running notes rather than long held ones.",
+         "voi": "More notes sounding at the same time: thick chords rather than a thin line or two.",
+         "reg": "Pitched higher overall, nearer the top of the keyboard.",
+         "mot": "Listen to the top line, the tune. Does it hop between notes far apart (like do to sol), "
+                "or move to the neighbouring note each time, like a scale?",
+         "ten": "More clashing, unsettled sound that wants to resolve, rather than plain, restful chords.",
+         "role": "Listen to the very end of the clip. Does the music come to rest (stops), "
+                 "pause on an open, unfinished sound (pauses), land somewhere unexpected instead "
+                 "of resting (surprise), or carry straight on (goes on)?"}
 PAIR_ANSWERS = ["A", "B", "same"]
 ORDINAL = {"mot": {"smooth": 0, "mixed": 1, "leaping": 2}, "ten": {"none": 0, "some": 1, "high": 2}}
 SET_RE = re.compile(r"^[a-z0-9-]{1,40}$")
@@ -177,6 +186,7 @@ class Checks:
             return {"set": None, "items": []}
         items = [{"id": it["id"], "kind": it["kind"],
                   "question": PAIR_Q[it["descriptor"]] if it["kind"] == "pair" else "How does it end?",
+                  "hint": HINTS[it["descriptor"]] if it["kind"] == "pair" else HINTS["role"],
                   "options": PAIR_ANSWERS if it["kind"] == "pair" else ROLE_ANSWERS,
                   "clips": [f"/files/_check/{s['set']}/{f}" for f in it["files"]]} for it in s["items"]]
         ans = self.answers(s["set"])
