@@ -358,3 +358,63 @@ provenance check, which finishes around Sunday, and then waits for it.
 `rejected` are left out when building pieces. The first 8 pieces were read under the old
 whole-piece rule; apply `piece_status(pages_read, len(rejected))` to every row rather
 than trusting its `status`.
+
+## Publishing the corpus (planned, 2026-12-11)
+
+Decided: the OMR corpus will be published. Nothing is set up on any
+platform yet.
+
+**Why:** the goal is better data. Publishing is how it gets checked,
+corrected and extended by the people who train on it, and how the
+provenance claim becomes something others can verify.
+
+**Where:**
+- **Hugging Face** is the main home: the living, versioned dataset.
+  Releases are git tags; reports come in through the Community tab.
+- **Zenodo** holds a frozen copy of a settled version, made only after
+  the Hugging Face release has been out a while. Zenodo keeps withdrawn
+  files forever behind a tombstone, so mistakes should be found first.
+- **GitHub** is not a good fit for the data (size limits); it suits the
+  build code.
+
+**Account and name:** published under an organisation owned by the
+user's real-name account (Hugging Face requires accurate account
+details). The organisation and dataset name should **not** use "spark":
+that is the hardware, not the project, and the hardware will change over the datasets' lifetime. Name to be chosen.
+
+**What gets published:**
+- MusicXML for kept pages, CC0. No scans; each file links to its
+  archive.org item and IMSLP page.
+- Provenance records, facts and links only (no copied IMSLP prose).
+- Quality flags per file: dropped pages, which accuracy check covers
+  that kind of music, the measured accuracy.
+- Scrubbed of local paths, usernames and email addresses.
+
+**How fixes work:** the corpus is always rebuilt by the pipeline, so
+reports become pipeline inputs, never hand-edited files:
+- an exclusions list (drop a file or page; also how takedowns are
+  handled: challenged files are removed, never contested);
+- a corrections list (replacement output for a page, applied after OMR);
+- rule fixes when many reports share a cause.
+
+**Dataset card must say:** public domain in the US (not claimed
+elsewhere), no warranty, measured accuracy and its limits (note lengths
+and ties unchecked; orchestral scores have no accuracy check), how to
+report a problem, and that challenged files are removed on request.
+
+**Timing:** a clearly labelled preview (v0) can go out early, once the
+card and the exclusions/corrections mechanism exist; it does not need
+to wait for the full run.
+
+**Demand (checked 2026-12-11):** comparable datasets get roughly
+1,000–7,500 Hugging Face downloads a month (PDMX about 2,600) and tens
+of citations in their first year or two. No comparable public OMR
+corpus of IMSLP scores was found on Hugging Face or Zenodo; the closest
+is `lambda2026/imslp-mining` (571 works, internal STARRY format, no
+licence). A group called ReScore (`cminst/imslp-raw-pdf-collection`)
+is collecting IMSLP PDFs and may publish OMR output later.
+
+**Before release:** the user checks their employment agreement's IP /
+outside-work clause; read Hugging Face's supplementary terms and privacy
+policy and Zenodo's help pages; confirm homr puts no conditions on its
+output.
