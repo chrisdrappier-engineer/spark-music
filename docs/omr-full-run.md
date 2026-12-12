@@ -389,6 +389,10 @@ that is the hardware, not the project, and the hardware will change over the dat
 - Quality flags per file: dropped pages, which accuracy check covers
   that kind of music, the measured accuracy.
 - Scrubbed of local paths, usernames and email addresses.
+- The provenance rules (`docs/provenance-rules.md`), the code that applies
+  them, the audit results, and the provenance record of every file judged,
+  including rejected and held ones. Anyone should be able to re-run the
+  judgement and the audit and get the same answers.
 
 **How fixes work:** the corpus is always rebuilt by the pipeline, so
 reports become pipeline inputs, never hand-edited files:
@@ -418,3 +422,26 @@ is collecting IMSLP PDFs and may publish OMR output later.
 outside-work clause; read Hugging Face's supplementary terms and privacy
 policy and Zenodo's help pages; confirm homr puts no conditions on its
 output.
+
+## Code versus these rules (2026-12-11)
+
+`docs/provenance-rules.md` (version 2026.1) is now the standard. The
+provenance code that has been running since 2026-12-10 differs from it in
+these ways, measured on the 17,474 records written so far (1,347 accepted):
+
+| Gap | Effect now |
+|---|---|
+| No `hold` verdict; uncertain cases are either rejected or accepted | undated editions are rejected rather than held |
+| Reprints after 1930 or undated are accepted (R3) | 65 accepted files should be held (43 dated 1931 or later, 22 undated) |
+| No margin for estimated dates (R2) | 2 accepted files dated "n.d. [1926]" or similar should be held |
+| Translators are not checked (section 4) | 40 accepted files name a translator; only 10 give life dates |
+| No life-plus-70 flag (section 6) | missing |
+| Records lack checksums, IMSLP revision, fetch time, code and rules version (section 8) | records can't yet be re-checked independently |
+| No evidence from the scan (section 5) | not built |
+| Cutoff year hard-coded to 1931 (section 10) | must become date-driven |
+| Reason codes are free text | must become the codes in section 8 |
+
+None of this blocks the reading run: it reads accepted files, and the
+re-judgement will drop anything that no longer qualifies before release. The
+cached IMSLP pages mean the existing records can be re-judged and filled in
+without fetching anything again, except the revision ids.
