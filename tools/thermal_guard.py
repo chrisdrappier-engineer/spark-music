@@ -13,7 +13,8 @@ Run once a minute by a systemd timer (deploy/systemd/spark-thermal-guard.*). Eac
      SIGCONT;
    - **alert** (ntfy, the same `spark-alerts` topic as spark-health, no model or harness involved):
      hot for several passes, a pause, a resume, a pause lasting long, a fan reading 0 rpm while the GPU
-     is busy, an NVMe drive running hot, or anything at the emergency level;
+     is busy on FAN_PASSES passes in a row (one 0 rpm read is a sensor glitch this board produces now and
+     then), an NVMe drive running hot, or anything at the emergency level;
 3. appends one line per pass to ~/.local/state/spark-thermal-guard/temps-YYYY-MM.jsonl.
 
 Training processes are found by command line (TRAIN_PATTERNS, default `tools/train.py`). Only those are
@@ -23,7 +24,7 @@ Note: a paused run's wall clock keeps going, so time spent paused counts against
 Give long runs a generous cap.
 
 Thresholds can be changed in ~/.config/spark-thermal-guard/guard.env (KEY=value lines):
-PAUSE_AT, RESUME_AT, WARN_AT, EMERGENCY_AT, NVME_WARN_AT (°C), WARN_PASSES, LONG_PAUSE_MIN,
+PAUSE_AT, RESUME_AT, WARN_AT, EMERGENCY_AT, NVME_WARN_AT (°C), WARN_PASSES, FAN_PASSES, LONG_PAUSE_MIN,
 REALERT_MIN, TRAIN_PATTERNS (comma separated).
 
     python3 thermal_guard.py            # one pass (what the timer runs)
@@ -59,6 +60,7 @@ DEFAULTS = {
     "LONG_PAUSE_MIN": 60,   # alert again if training has been paused this long
     "REALERT_MIN": 30,      # repeat a standing warning at most this often
     "BUSY_W": 30.0,         # GPU power above this counts as busy (for the fan check)
+    "FAN_PASSES": 2,        # busy passes in a row with a fan at 0 rpm before alerting
     "TRAIN_PATTERNS": "tools/train.py",
 }
 # nvidia-smi clock event reasons that mean the GPU is slowing itself down for heat.
@@ -213,7 +215,9 @@ def decide(r: dict, state: dict, cfg: dict, t: dt.datetime) -> tuple[str | None,
         s["last_nvme"] = t.isoformat()
         alerts.append({"title": "Spark SSD running hot", "lines": [desc], "priority": "default", "tags": "thermometer"})
     busy = (gpu.get("power") or 0) >= cfg["BUSY_W"]
-    if busy and any(f == 0 for f in r.get("fans", [])) and due("last_fan"):
+    fan_zero = busy and any(f == 0 for f in r.get("fans", []))
+    s["fan_passes"] = s.get("fan_passes", 0) + 1 if fan_zero else 0
+    if s["fan_passes"] >= cfg["FAN_PASSES"] and due("last_fan"):
         s["last_fan"] = t.isoformat()
         alerts.append({"title": "Spark fan reads 0 rpm under load", "lines": [desc, "A fan may have failed."],
                        "priority": "high", "tags": "warning"})

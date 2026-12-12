@@ -73,9 +73,24 @@ class Decide(unittest.TestCase):
         titles = [t for _, ts in out for t in ts]
         self.assertEqual(titles.count("Training still paused: Spark not cooling"), 1)
 
-    def test_fan_zero_under_load_alerts(self):
-        _, alerts, _ = tg.decide(reading(70, fans=(2500, 0)), {}, CFG, T0)
-        self.assertIn("Spark fan reads 0 rpm under load", [a["title"] for a in alerts])
+    def test_fan_zero_under_load_twice_alerts(self):
+        out, _ = run([70, 70], fans=(2500, 0))
+        self.assertEqual(out[0][1], [])
+        self.assertIn("Spark fan reads 0 rpm under load", out[1][1])
+
+    def test_single_fan_zero_glitch_is_quiet(self):
+        # One 0 rpm read between normal ones (seen 2026-12-12 07:37) is a sensor glitch, not a failure.
+        state, titles = {}, []
+        for i, fans in enumerate([(3058, 3159), (0, 3157), (3061, 3166), (0, 3160), (3064, 3169)]):
+            _, alerts, state = tg.decide(reading(58, fans=fans), state, CFG, T0 + dt.timedelta(minutes=i))
+            titles += [a["title"] for a in alerts]
+        self.assertEqual(titles, [])
+
+    def test_fan_zero_count_resets_when_idle(self):
+        _, _, state = tg.decide(reading(70, fans=(0, 0)), {}, CFG, T0)
+        _, _, state = tg.decide(reading(40, fans=(0, 0), power=5), state, CFG, T0 + dt.timedelta(minutes=1))
+        _, alerts, _ = tg.decide(reading(70, fans=(0, 0)), state, CFG, T0 + dt.timedelta(minutes=2))
+        self.assertEqual(alerts, [])
 
     def test_fan_zero_idle_is_quiet(self):
         _, alerts, _ = tg.decide(reading(40, fans=(0, 0), power=5), {}, CFG, T0)
