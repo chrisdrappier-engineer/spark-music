@@ -480,8 +480,9 @@ including no large-scale hand downloading.
    The card credits IMSLP and invites changes to how it is credited or
    linked.
 5. **Then:** email IMSLP through the founder's contact page
-   (User:Feldmahler#Contact). The draft is in the 2026-12-11 session; it
-   gets the v0 link, the audit summary and the corrections. The user sends
+   (User:Feldmahler#Contact), written fresh at that point around the v0
+   link, the audit summary and the corrections. The 2026-12-11 draft was a
+   pre-release version and isn't kept. The user sends
    it; taking the $22/yr membership first is optional.
 
 **Corrections delivered with the request:**
