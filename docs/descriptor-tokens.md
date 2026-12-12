@@ -1,6 +1,8 @@
 # Descriptor tokens (design, for dataset v4)
 
-**Status:** design only, 2026-12-11. Nothing here is built yet.
+**Status (2026-12-11):** the rules are built (`spark_music/descriptors.py`,
+15 tests) and every v3.1 bar is labelled (`descriptors.jsonl` next to the
+dataset). The tokens, training, generation and studio parts are not built.
 
 ## Why
 
@@ -70,6 +72,37 @@ training takes about 12% longer per pass. Writing them only when they change
 would be cheaper, but a window starting at any bar would then lack them; the
 same reason `INST` is repeated in every bar.
 
+## The rules on v3.1
+
+All 13,641 pieces (940,600 bars) take 19 seconds.
+
+| Descriptor | Share of bars per level |
+|---|---|
+| `ACT` | held 15%, one per beat 29%, two per beat 32%, busy 11%, running 14% |
+| `VOI` | silence 1%, 1: 4%, 2: 16%, 3: 20%, 4–5: 45%, 6+: 16% |
+| `REG` | low 8%, low-middle 26%, middle 32%, high-middle 21%, high 13% |
+| `MOT` | smooth 23%, mixed 35%, leaping 29%, not enough moves 13% |
+| `TEN` | none 48%, some 31%, high 21% |
+
+Every level is used; the four-or-five-voice level is the largest because
+hymns, part-songs and quartets dominate the data.
+
+**A musical sanity check:** tension falls where the music comes to rest.
+Bars without a clash are 69% of full-cadence bars and 67% of codetta
+(appendix) bars, against 42–49% of bars in the middle of a phrase. That is
+partly built in, because the role labeller requires a cadence's arrival to
+be mostly chord tones, but the full-cadence bar also includes what leads up
+to the arrival, so it isn't only circular.
+
+Details of the rules:
+- a beat is a quarter note in every time signature;
+- notes held over from the previous bar count for voices, register and
+  tension, not for activity or motion, so a bar of held chords is
+  `ACT_0 VOI_3`;
+- motion needs at least two moves in the top line, otherwise it is left
+  out for that bar;
+- a silent bar is `VOI_0` with no register, motion or tension.
+
 ## Training: every descriptor is optional
 
 In training, each descriptor token in each bar is dropped with probability
@@ -107,7 +140,6 @@ At generation:
    About half a day each with the Assistant down.
 
 Code to write:
-- `spark_music/descriptors.py`: the rules, with tests on made-up bars;
 - `spark_music/tokens.py`: a vocabulary version with `ROLE`, `ACT`, `VOI`,
   `REG`, `MOT`, `TEN`, and the bar prefix;
 - the dataset build: label roles and descriptors after encoding, then
