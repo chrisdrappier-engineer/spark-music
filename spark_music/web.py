@@ -190,8 +190,10 @@ STUDIO_ACTIONS = ("new", "candidates", "choose", "edit", "preview", "save")
 
 
 def make_handler(root: Path, taste: TasteLog, studio: Studio | None = None):
+    from .listening_check import Checks
     root = root.resolve()
     studio = studio or Studio(root, taste)
+    checks = Checks(root, taste)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
@@ -238,6 +240,12 @@ def make_handler(root: Path, taste: TasteLog, studio: Studio | None = None):
                 self._json(list_renders(root, taste))
             elif path == "/api/studio":
                 self._json({"options": studio.options(), "drafts": studio.drafts()})
+            elif path == "/api/check":
+                from urllib.parse import parse_qs
+                try:
+                    self._json(checks.view((parse_qs(query).get("set") or [None])[0]))
+                except ValueError as e:
+                    self._json({"error": str(e)}, 404)
             elif path == "/api/studio/draft":
                 from urllib.parse import parse_qs
                 try:
@@ -264,6 +272,18 @@ def make_handler(root: Path, taste: TasteLog, studio: Studio | None = None):
                                             "(the taste event log); reload the player"}, 410)
             if path.startswith("/api/studio/") and path.rsplit("/", 1)[1] in STUDIO_ACTIONS:
                 return self._studio(path.rsplit("/", 1)[1])
+            if path == "/api/check/answer":
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                    if n > 4_000:
+                        raise ValueError("too large")
+                    body = json.loads(self.rfile.read(n) or b"{}")
+                    session = body.get("session") if isinstance(body, dict) else None
+                    if not isinstance(session, str) or not SESSION_RE.match(session):
+                        raise ValueError("session must be a short id")
+                    return self._json(checks.answer(body, session))
+                except ValueError as e:
+                    return self._json({"error": str(e)}, 400)
             if path != "/api/events":
                 return self._json({"error": "not found"}, 404)
             try:

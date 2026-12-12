@@ -158,13 +158,17 @@ section[hidden] { display: none; }
 .status.err { color: var(--warn); }
 .drafts { margin-top: 16px; font-size: 13px; }
 .drafts button { display: block; margin: 4px 0; }
+#c-card .tools, #c-card .head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+#c-card .head { justify-content: space-between; }
+#c-report table { border-collapse: collapse; margin: 6px 0 12px; font-size: 13px; }
+#c-report td, #c-report th { border-bottom: 1px solid var(--line); padding: 4px 10px; text-align: left; }
 @media (max-width: 560px) { .slots { grid-template-columns: repeat(4, 1fr); } }
 </style></head><body><main>
 <h1>spark-music</h1>
 <p class="sub">New music written by a small transformer trained only on public-domain and openly licensed scores
 (composers who died before 1931, plus traditional tunes), for solo piano and small ensembles. Tags say what the model
 was asked for, not who wrote it: every piece here is new.</p>
-<nav class="tabs"><button class="tab on" id="tab-listen">Listen</button><button class="tab" id="tab-studio">Compose</button></nav>
+<nav class="tabs"><button class="tab on" id="tab-listen">Listen</button><button class="tab" id="tab-studio">Compose</button><button class="tab" id="tab-check">Check</button></nav>
 
 <section id="listen">
 <div class="progress" id="progress" hidden>
@@ -227,6 +231,19 @@ was asked for, not who wrote it: every piece here is new.</p>
   <div class="status" id="s-status"></div>
 </div>
 <audio id="saudio" preload="auto"></audio>
+</section>
+
+<section id="check" hidden>
+<p class="sub">Short excerpts from real pieces in the training data. The rules have labelled each one; you answer
+without seeing the label, and at the end you see how often you and the rules agree. Skip anything you can't judge.</p>
+<div class="card" id="c-card">
+  <div class="head"><div class="big" id="c-q">Loading…</div><span class="status" id="c-n"></span></div>
+  <div class="tools" id="c-clips"></div>
+  <div class="tools" id="c-opts"></div>
+  <div class="tools"><button class="linkbtn" id="c-back">Previous</button> <button class="linkbtn" id="c-skip">Skip</button></div>
+</div>
+<div class="card" id="c-report" hidden></div>
+<audio id="caudio" preload="auto"></audio>
 </section>
 </main>
 
@@ -663,15 +680,83 @@ document.addEventListener("keydown", e => {
 const S = {opts: null, draft: null, busy: false, playing: null, heard: new Set()};
 const saudio = $("#saudio");
 function setTab(t) {
-  const studio = t === "studio";
-  $("#listen").hidden = studio; $("#studio").hidden = !studio;
-  $("#tab-listen").classList.toggle("on", !studio); $("#tab-studio").classList.toggle("on", studio);
-  $("#player").hidden = studio || !cur;
-  if (studio) { if (!audio.paused) audio.pause(); studioOpen(); } else saudio.pause();
-  if (location.hash !== (studio ? "#compose" : "")) history.replaceState(null, "", studio ? "#compose" : location.pathname);
+  const studio = t === "studio", check = t === "check";
+  $("#listen").hidden = t !== "listen"; $("#studio").hidden = !studio; $("#check").hidden = !check;
+  $("#tab-listen").classList.toggle("on", t === "listen"); $("#tab-studio").classList.toggle("on", studio);
+  $("#tab-check").classList.toggle("on", check);
+  $("#player").hidden = t !== "listen" || !cur;
+  if (t !== "listen" && !audio.paused) audio.pause();
+  if (!studio) saudio.pause();
+  if (!check) $("#caudio").pause();
+  if (studio) studioOpen();
+  if (check) checkOpen();
+  const hash = studio ? "#compose" : check ? "#check" : "";
+  if (location.hash !== hash) history.replaceState(null, "", hash || location.pathname);
 }
 $("#tab-listen").onclick = () => setTab("listen");
 $("#tab-studio").onclick = () => setTab("studio");
+$("#tab-check").onclick = () => setTab("check");
+
+// ---------------------------------------------------------------- listening check
+// Blind: the page never sees the rule's label. Answers go to POST /api/check/answer.
+const C = {set: null, items: [], answers: {}, i: 0};
+const caudio = $("#caudio");
+const ANSWER_LABEL = {"stops": "Stops (finished)", "pauses": "Pauses (unfinished stop)",
+  "surprise": "Surprise (expected to stop, didn't)", "goes on": "Goes on", "A": "A", "B": "B", "same": "No difference"};
+async function checkOpen() {
+  try {
+    const r = await fetch("/api/check", {cache: "no-store"}); const j = await r.json();
+    C.set = j.set; C.items = j.items || []; C.answers = j.answers || {};
+    C.i = Math.max(0, C.items.findIndex(it => !(it.id in C.answers)));
+    if (C.items.length && C.items.every(it => it.id in C.answers)) C.i = C.items.length;
+    if (j.report) showReport(j.report);
+  } catch (e) { $("#c-q").textContent = "Couldn't load the check: " + e; return; }
+  if (!C.set) { $("#c-q").textContent = "No listening check has been made yet."; return; }
+  checkDraw();
+}
+function playClip(url) { caudio.src = url; caudio.currentTime = 0; caudio.play(); }
+function checkDraw() {
+  const n = C.items.length, done = Object.keys(C.answers).length;
+  $("#c-n").textContent = `${done} of ${n} answered`;
+  if (C.i >= n) { $("#c-q").textContent = "All done. Thank you."; $("#c-clips").innerHTML = ""; $("#c-opts").innerHTML = ""; return; }
+  const it = C.items[C.i];
+  $("#c-q").textContent = `${C.i + 1}. ${it.question}`;
+  $("#c-clips").innerHTML = it.clips.map((u, k) =>
+    `<button class="ghost" data-u="${u}">▶ ${it.clips.length > 1 ? "Play " + "AB"[k] : "Play"}</button>`).join(" ");
+  $("#c-clips").querySelectorAll("button").forEach(b => b.onclick = () => playClip(b.dataset.u));
+  $("#c-opts").innerHTML = it.options.map(o =>
+    `<button class="${C.answers[it.id] === o ? "pill" : "ghost"}" data-o="${o}">${ANSWER_LABEL[o] || o}</button>`).join(" ");
+  $("#c-opts").querySelectorAll("button").forEach(b => b.onclick = () => checkAnswer(b.dataset.o));
+  if (it.clips.length === 1) playClip(it.clips[0]);
+}
+async function checkAnswer(a) {
+  const it = C.items[C.i];
+  try {
+    const r = await fetch("/api/check/answer", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({session: SESSION, set: C.set, item: it.id, answer: a})});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    C.answers[it.id] = a;
+    if (j.report) showReport(j.report);
+  } catch (e) { $("#c-n").textContent = "Not saved: " + e.message; return; }
+  caudio.pause(); C.i += 1; checkDraw();
+}
+$("#c-skip").onclick = () => checkAnswer("skip");
+$("#c-back").onclick = () => { if (C.i > 0) { caudio.pause(); C.i -= 1; checkDraw(); } };
+const DESC_NAME = {act: "Busier", voi: "Fuller", reg: "Higher", mot: "Leapier", ten: "Tenser"};
+function showReport(r) {
+  const rows = Object.entries(r.pairs || {}).map(([k, c]) =>
+    `<tr><td>${DESC_NAME[k] || k}</td><td>${c.agree || 0}</td><td>${c.disagree || 0}</td><td>${c.same || 0}</td></tr>`).join("");
+  const order = ["stops", "pauses", "surprise", "goes on"];
+  const rrows = order.filter(t => r.roles && r.roles[t]).map(t =>
+    `<tr><td>${ANSWER_LABEL[t]}</td>${order.map(a => `<td>${r.roles[t][a] || 0}</td>`).join("")}</tr>`).join("");
+  $("#c-report").innerHTML = `<div class="big">How you and the rules agree</div>
+    <p>Comparisons (A or B): you agreed, disagreed, or heard no difference.</p>
+    <table><tr><th></th><th>Agree</th><th>Disagree</th><th>No difference</th></tr>${rows}</table>
+    <p>Endings: the rules' label (rows) against your answer (columns). Agreement ${r.role_agreement == null ? "–" : Math.round(100 * r.role_agreement) + "%"}.</p>
+    <table><tr><th>Rules said</th>${order.map(a => `<th>${ANSWER_LABEL[a].split(" ")[0]}</th>`).join("")}</tr>${rrows}</table>`;
+  $("#c-report").hidden = false;
+}
 async function sapi(action, body) {
   const res = await fetch("/api/studio/" + action, {method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify(Object.assign({session: SESSION}, body || {}))});
@@ -818,6 +903,7 @@ $("#s-save").onclick = async () => {
   catch (e) { sstatus(e.message, true); } finally { S.busy = false; }
 };
 if (location.hash === "#compose") setTab("studio");
+if (location.hash === "#check") setTab("check");
 
 // ---------------------------------------------------------------- errors + refresh
 function oops(msg) {

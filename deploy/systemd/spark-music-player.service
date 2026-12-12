@@ -1,0 +1,18 @@
+[Unit]
+Description=spark-music web player (Listen, Compose, Check) on the tailnet, port 8770
+Documentation=file://%h/opencode/spark-music/docs/player.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/opencode/spark-music
+ExecStart=%h/opencode/spark-music/.venv/bin/python -u -m spark_music serve --host 100.117.217.58
+# The tailnet address may not exist yet at boot: keep retrying.
+Restart=always
+RestartSec=15
+StandardOutput=append:%h/opencode/spark-music/data/raw/player.log
+StandardError=inherit
+
+[Install]
+WantedBy=default.target

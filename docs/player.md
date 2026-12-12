@@ -6,6 +6,16 @@ app.
 
 ## Running it
 
+It runs as a user service, `spark-music-player`, that starts at boot and
+restarts if it stops (`deploy/systemd/spark-music-player.service`; log in
+`data/raw/player.log`). To install or update the unit:
+
+```bash
+cp deploy/systemd/spark-music-player.service ~/.config/systemd/user/ && systemctl --user daemon-reload && systemctl --user enable --now spark-music-player
+```
+
+By hand, it's:
+
 ```bash
 .venv/bin/python -m spark_music serve --host 100.117.217.58   # on the tailnet, port 8770
 ```
@@ -21,9 +31,7 @@ sudo tailscale serve --bg --https=8771 http://100.117.217.58:8770
 The server binds to 127.0.0.1 unless `--host` is given. It has no login, so
 keep it on localhost or the tailnet.
 
-To deploy a new player, find the running server's PID with
-`pgrep -f "spark_music serve"` and kill that PID alone (never `pkill` by
-pattern). Then start it again from the main checkout. The page version is a
+To deploy a new player, `systemctl --user restart spark-music-player`. The page version is a
 hash of the files in `spark_music/player/`, so browsers pick up the new
 player after the restart.
 
@@ -59,6 +67,26 @@ The Compose tab writes a piece bar by bar with you (`spark_music/studio.py`).
   (an extra bar: deceptive close, insertion or appendix); undo.
 - **Saving:** a draft is saved as an ordinary render. Every choice and edit
   goes to the taste log.
+
+## Check (listening check)
+
+The Check tab asks whether the rule labels match what you hear
+(`spark_music/listening_check.py`). Each item is a short excerpt from a real
+training piece, on the sample piano, answered blind:
+- **Endings:** two bars and a labelled bar; does it stop, pause, surprise
+  you, or go on? (full cadence, half cadence, deceptive, anything else)
+- **Comparisons:** two 2-bar excerpts, A and B, that differ in one
+  [descriptor](descriptor-tokens.md) by at least two levels and are
+  similar in the others: which is busier, fuller, higher, leapier, tenser?
+
+Answers go to the taste log as `check.answer` events with the rule's label
+beside them. When every item is answered, the tab shows how often you and
+the rules agree. Skips don't count; a changed answer replaces the old one.
+
+A set is made with
+`.venv/bin/python -I tools/make_listening_check.py data/raw/dataset_v3_1 renders --seed 1`
+(8 items per ending and per descriptor, 72 in all, about 20 seconds). It
+lands in `renders/_check/<set>/`; the tab shows the newest set.
 
 ## Ratings, notes and the taste log
 
