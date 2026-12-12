@@ -446,3 +446,61 @@ None of this blocks the reading run: it reads accepted files, and the
 re-judgement will drop anything that no longer qualifies before release. The
 cached IMSLP pages mean the existing records can be re-judged and filled in
 without fetching anything again, except the revision ids.
+
+## Release v0, then ask IMSLP (planned 2026-12-11)
+
+The 2012 archive.org mirror holds well under half of the usable files for
+the works it covers, and about 10% of IMSLP's works. More needs IMSLP's
+permission:
+- IMSLP's robots.txt bars automated file downloads;
+- it now shows a CAPTCHA to automated requests;
+- an old forum answer turned down bulk dumps over copyright mixing and
+  server load.
+
+Plan: publish what we have first, then ask, with the published dataset and
+a first set of corrections to IMSLP's catalogue in hand. Nothing is
+downloaded from IMSLP in bulk without its OK, and a "no" is respected,
+including no large-scale hand downloading.
+
+**Sequence:**
+1. **By about 19 Dec:** the reading run finishes the mirror.
+2. **Late December:**
+   - bring `omr_corpus.py` up to `docs/provenance-rules.md`, closing every
+     gap in "Code versus these rules", including route L and date-driven
+     cutoffs;
+   - build the scan checks (rules section 5) and the life-date lookup from
+     authority records (Wikidata, VIAF, national libraries) with citations;
+   - run audits A1–A5, including the 300-file hand sample per route;
+   - write the dataset card;
+   - scrub local paths, usernames and email addresses;
+   - pick a public name (no "spark").
+3. **2 Jan 2027:** the cutoff reminder fires. Re-judge under rules
+   2027.1.
+4. **Early January:** publish v0 on Hugging Face under the organisation.
+   The card credits IMSLP and invites changes to how it is credited or
+   linked.
+5. **Then:** email IMSLP through the founder's contact page
+   (User:Feldmahler#Contact). The draft is in the 2026-12-11 session; it
+   gets the v0 link, the audit summary and the corrections. The user sends
+   it; taking the $22/yr membership first is optional.
+
+**Corrections delivered with the request:**
+- **Sources:**
+  - missing life dates for editors, arrangers and translators, each from
+    an authority record with its citation;
+  - clear scan-versus-page disagreements in publisher, plate number or
+    date, each with a cropped image of the evidence.
+- **Curated:** only 20–50 of the clearest, written in IMSLP's own
+  format for publisher and plate information, with more on request.
+- **Every item checked by a person** (the user or Claude reviewing the
+  evidence), never on OMR or model output alone.
+- **Delivered as an attached list,** not wiki edits. The email offers to
+  submit them directly if IMSLP prefers; an IMSLP account is only needed
+  then.
+
+**What the request asks for:** first, only the missing files of works
+already in the mirror (estimated 10,000–13,000; exact count once the
+public-domain check finishes), fetched slowly at IMSLP's chosen rate and
+hours, or by whatever method it prefers. All of IMSLP (about 264,000
+works, roughly 2 million usable pages by a rough estimate) is a later
+conversation, only if the first goes well.
