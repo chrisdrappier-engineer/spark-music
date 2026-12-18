@@ -531,3 +531,50 @@ public-domain check finishes), fetched slowly at IMSLP's chosen rate and
 hours, or by whatever method it prefers. All of IMSLP (about 264,000
 works, roughly 2 million usable pages by a rough estimate) is a later
 conversation, only if the first goes well.
+
+## Early dataset v4 built (2026-12-18)
+
+**The run stopped early.** It ended on 17 December saying every accepted file was read.
+It had judged its file list on 13 December at 21:50, before provenance finished on 14
+December at 03:10, so 873 accepted files (15,855 pages) were never read. Another 369
+files had failed, mostly on archive.org errors, and counted as done. Both are fixed:
+the run only finishes if provenance was complete when it started, and failed files are
+tried up to three times. It was restarted on 18 December to read both groups.
+
+**Changes from the plan above:**
+
+- **Instruments** can't come from part names: homr calls every single staff "Voice" and
+  every braced pair "Piano". They come from IMSLP's "For violin, piano" categories, page
+  by page, and a page whose staves don't fit is dropped. That leaves out full orchestral
+  scores, transposing winds and brass, and four-hand piano with one player per page.
+- **v4 is v3.1 plus OMR pieces** (`tools/build_dataset_v4.py`), not a rebuild with
+  `--with-omr`. v3.1's tokens, vocabulary and validation pieces are copied unchanged.
+- **Page check.** A page is dropped if over 20% of its bars are too long for the metre,
+  or over 40% don't fill it exactly.
+- **Validation leaks.** One misread note hides an 8-bar melody match, so two 4-bar
+  matches count too, and the whole file is dropped. On validation pieces with 5% of
+  notes altered, this catches 94%; the 8-bar test alone caught 70%.
+- **CC BY-SA files** are left out, as `provenance-rules.md` requires.
+
+**Result** (`data/dataset_v4_early_summary.json`), from the files read by 17 December:
+
+| | v3.1 | OMR added |
+|---|---|---|
+| Pieces | 13,641 | 22,814 |
+| Tokens | 46.4M | 54.9M |
+| Notes per bar | 17.7 | 13.7 |
+
+- 66,252 of about 131,000 pages were used. 37,828 were dropped for instruments, 20,947
+  for bars that don't fit, 5,377 because homr's staves disagreed.
+- OMR is 56% of training samples at source weight 1.0.
+- **It is more data, not denser data.** Within solo keyboard, songs and chamber music,
+  notes per bar are about the same as v3.1.
+- **Wrong-note signs** are close to the clean sources in the same era. In romantic
+  music, 90.1% of notes are in the written key (clean sources 89.7%) and 0.83% of chords
+  have a semitone clash (0.68%). Baroque is the noisiest: 1.38% against 0.18%.
+
+**Rebuild** after more files are read (a few minutes, the Assistant stays up):
+
+```bash
+.venv/bin/python -I tools/omr_to_pieces.py --workers 10 && .venv/bin/python -I tools/build_dataset_v4.py data/raw/dataset_v4_early data/dataset_v4_early_summary.json --workers=10
+```

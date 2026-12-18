@@ -1,0 +1,323 @@
+{
+ "base": {
+  "dataset": "dataset_v3_1",
+  "pieces": 13641,
+  "tokens": 46413505,
+  "notes_per_bar": 17.67
+ },
+ "omr": {
+  "pieces": 22814,
+  "files": 7195,
+  "tokens": 54937723,
+  "notes_per_bar": 13.73
+ },
+ "pieces": 36455,
+ "tokens": 101351228,
+ "omr_share_of_training_samples": 0.556,
+ "omr_by_era": {
+  "modern": {
+   "pieces": 12358,
+   "tokens": 29663559
+  },
+  "romantic": {
+   "pieces": 9273,
+   "tokens": 22844466
+  },
+  "baroque": {
+   "pieces": 596,
+   "tokens": 1244799
+  },
+  "classical": {
+   "pieces": 379,
+   "tokens": 855775
+  },
+  "renaissance": {
+   "pieces": 208,
+   "tokens": 329124
+  }
+ },
+ "omr_by_family": {
+  "solo keyboard": {
+   "pieces": 12995,
+   "tokens": 32041089
+  },
+  "mixed chamber": {
+   "pieces": 4898,
+   "tokens": 11995291
+  },
+  "voice(s) + keyboard": {
+   "pieces": 3962,
+   "tokens": 8701724
+  },
+  "strings": {
+   "pieces": 516,
+   "tokens": 1533937
+  },
+  "choir / voices": {
+   "pieces": 396,
+   "tokens": 515750
+  },
+  "winds / brass": {
+   "pieces": 47,
+   "tokens": 149932
+  }
+ },
+ "omr_by_licence": {
+  "Public domain in the US (scan), our transcription": {
+   "pieces": 22219,
+   "tokens": 53462405
+  },
+  "CC BY": {
+   "pieces": 579,
+   "tokens": 1402027
+  },
+  "CC0": {
+   "pieces": 16,
+   "tokens": 73291
+  }
+ },
+ "omr_top_lineups": {
+  "piano": {
+   "pieces": 11522,
+   "tokens": 28788716
+  },
+  "piano+voice": {
+   "pieces": 3172,
+   "tokens": 6586171
+  },
+  "piano+violin": {
+   "pieces": 1836,
+   "tokens": 4636095
+  },
+  "organ": {
+   "pieces": 1353,
+   "tokens": 3000082
+  },
+  "piano+violin+cello": {
+   "pieces": 824,
+   "tokens": 2028286
+  },
+  "piano+cello": {
+   "pieces": 954,
+   "tokens": 2025755
+  },
+  "piano+violin+viola+cello": {
+   "pieces": 463,
+   "tokens": 1203131
+  },
+  "violin+viola+cello": {
+   "pieces": 318,
+   "tokens": 1095167
+  },
+  "piano+flute": {
+   "pieces": 269,
+   "tokens": 756633
+  },
+  "piano+soprano+alto+tenor+bass": {
+   "pieces": 320,
+   "tokens": 747144
+  },
+  "piano+soprano+alto+tenor+bass+voice": {
+   "pieces": 102,
+   "tokens": 491757
+  },
+  "soprano+alto+tenor+bass": {
+   "pieces": 212,
+   "tokens": 301820
+  },
+  "harp": {
+   "pieces": 130,
+   "tokens": 279792
+  },
+  "organ+soprano+alto+tenor+bass": {
+   "pieces": 120,
+   "tokens": 274856
+  },
+  "organ+voice": {
+   "pieces": 132,
+   "tokens": 274185
+  },
+  "piano+viola": {
+   "pieces": 113,
+   "tokens": 261182
+  },
+  "harpsichord": {
+   "pieces": 120,
+   "tokens": 252291
+  },
+  "violin": {
+   "pieces": 119,
+   "tokens": 225074
+  },
+  "voice": {
+   "pieces": 175,
+   "tokens": 189242
+  },
+  "piano+oboe": {
+   "pieces": 75,
+   "tokens": 168205
+  },
+  "harpsichord+voice": {
+   "pieces": 70,
+   "tokens": 164772
+  },
+  "guitar": {
+   "pieces": 44,
+   "tokens": 132900
+  },
+  "organ+soprano+alto+tenor+bass+voice": {
+   "pieces": 31,
+   "tokens": 132684
+  },
+  "violin+cello": {
+   "pieces": 36,
+   "tokens": 125328
+  },
+  "piano+violin+viola": {
+   "pieces": 35,
+   "tokens": 105987
+  }
+ },
+ "omr_by_composer_token": {
+  "(other)": {
+   "pieces": 21777,
+   "tokens": 52294631
+  },
+  "Josef_Rheinberger": {
+   "pieces": 226,
+   "tokens": 665873
+  },
+  "Antonin_Dvorak": {
+   "pieces": 116,
+   "tokens": 339463
+  },
+  "Czerny_C": {
+   "pieces": 138,
+   "tokens": 325219
+  },
+  "Camille_Saint_Saens": {
+   "pieces": 104,
+   "tokens": 274696
+  },
+  "Fryderyk_Chopin": {
+   "pieces": 80,
+   "tokens": 236118
+  },
+  "Jean_Philippe_Rameau": {
+   "pieces": 38,
+   "tokens": 121757
+  },
+  "Gioacchino_Rossini": {
+   "pieces": 28,
+   "tokens": 104179
+  },
+  "Max_Reger": {
+   "pieces": 30,
+   "tokens": 72804
+  },
+  "Gabriel_Faure": {
+   "pieces": 39,
+   "tokens": 63771
+  },
+  "Clara_Wieck": {
+   "pieces": 25,
+   "tokens": 59835
+  },
+  "H_P_Danks": {
+   "pieces": 36,
+   "tokens": 49078
+  },
+  "Orlando_Lasso": {
+   "pieces": 37,
+   "tokens": 42759
+  },
+  "Modest_Mussorgsky": {
+   "pieces": 23,
+   "tokens": 42069
+  },
+  "Charles_Gounod": {
+   "pieces": 15,
+   "tokens": 39806
+  },
+  "Augusta_Holmes": {
+   "pieces": 22,
+   "tokens": 35359
+  },
+  "Georg_Friedrich_Handel": {
+   "pieces": 9,
+   "tokens": 28971
+  },
+  "Johann_Friedrich_Franz_Burgmuller": {
+   "pieces": 8,
+   "tokens": 27824
+  },
+  "Tomas_Luis_de_Victoria": {
+   "pieces": 20,
+   "tokens": 24610
+  },
+  "Pauline_Viardot": {
+   "pieces": 8,
+   "tokens": 22071
+  },
+  "Stanis_aw_Moniuszko": {
+   "pieces": 6,
+   "tokens": 19645
+  },
+  "Henry_Thomas_Smart": {
+   "pieces": 8,
+   "tokens": 11053
+  },
+  "Jan_Pieterszoon_Sweelinck": {
+   "pieces": 2,
+   "tokens": 8693
+  },
+  "Lili_Boulanger": {
+   "pieces": 6,
+   "tokens": 7117
+  },
+  "Josquin_des_Prez": {
+   "pieces": 4,
+   "tokens": 6197
+  },
+  "Maria_Szymanowska": {
+   "pieces": 3,
+   "tokens": 3087
+  },
+  "Giovanni_Gabrieli": {
+   "pieces": 1,
+   "tokens": 2620
+  },
+  "Gustav_Mahler": {
+   "pieces": 1,
+   "tokens": 2607
+  },
+  "Hans_Leo_Hassler": {
+   "pieces": 1,
+   "tokens": 2323
+  },
+  "Thomas_Arne": {
+   "pieces": 1,
+   "tokens": 1902
+  }
+ },
+ "omr_dropped": {
+  "low both_hands": 1351,
+  "duplicate of a kept piece": 786,
+  "low notes": 228,
+  "low poly": 100,
+  "parse: measures": 60,
+  "no era": 30,
+  "low staves": 28,
+  "low notes_per_bar": 25,
+  "shares a melody with validation (whole file)": 24,
+  "ensemble: too few notes": 19,
+  "ensemble: fewer than 2 active parts": 11
+ },
+ "omr_files_sharing_melody_with_validation": 5,
+ "rules": {
+  "source_weight": 1.0,
+  "duplicate_share": 0.25,
+  "max_overfull": 0.2
+ },
+ "vocab_size": 591
+}

@@ -322,3 +322,12 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
 Source: the Ubuntu/Debian `fluid-soundfont-gm` package (originally distributed
 via musescore.org). Its README says the bank was built from public-domain
 samples and the author's own recordings.
+
+## IMSLP scans read with homr: training data from dataset v4 on
+
+Scores scanned by IMSLP contributors, taken from the archive.org `imslp` collection and
+read with homr (`docs/omr-full-run.md`). Most are in the public domain in the US. Some are
+modern editions their makers released under CC0 or CC BY; CC BY-SA editions are not used.
+Each piece's `credit`, `licence` and `imslp` fields in the dataset's `pieces.jsonl` name
+the licensor and link the IMSLP page. That file is not in the repository, so a release of
+the dataset or of a model trained on it must include the CC BY credits from it.
