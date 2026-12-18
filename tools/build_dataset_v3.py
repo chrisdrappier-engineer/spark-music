@@ -394,7 +394,7 @@ def work(c):
                 s = parse_mxl(c["fallback_xml"])  # the publisher's MusicXML of the same file
                 c = dict(c, fmt="mxl", path=c["fallback_xml"], kern_path=c["path"])
         else:
-            s = parse_mxl(c["path"])
+            s = parse_mxl(c["path"], max_irregular=c.get("max_irregular", 0.05))
     except ScoreError as e:
         return c, None, f"parse: {str(e).split(':')[0].split(' ')[-1]}"
     except Exception as e:
