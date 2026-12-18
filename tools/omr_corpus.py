@@ -446,6 +446,7 @@ HOMR = ROOT / "tools/omr/homr-venv/bin/homr"          # CPU build
 HOMR_GPU = ROOT / "tools/omr/homr-gpu-venv/bin/homr"  # onnxruntime-gpu; same notes (docs/omr-full-run.md)
 # Exit codes the systemd unit must not restart on (RestartPreventExitStatus).
 EXIT_STOPPED, EXIT_FINISHED = 3, 4
+MAX_TRIES = 3  # a failed file is tried again on later starts, up to this many times in all
 GUARD_STATE = Path.home() / ".local/state/spark-thermal-guard/state.json"
 
 
@@ -545,8 +546,24 @@ def omr_piece(row: dict, folder: Path, homr: Path = HOMR) -> dict:
     return out
 
 
+def reading_queue(todo: list[dict], log: list[dict]) -> list[tuple[str, dict]]:
+    """(id, row) still to read: files never tried first, then failed ones (mostly
+    archive.org errors) that have been tried fewer than MAX_TRIES times."""
+    fails = Counter(r["id"] for r in log if r["status"].startswith("failed"))
+    settled = {r["id"] for r in log if not r["status"].startswith("failed")}
+    fresh, again = [], []
+    for row in todo:
+        pid = hashlib.sha1(f"{row['item']}/{row['file']}".encode()).hexdigest()[:12]
+        if pid not in settled and fails[pid] < MAX_TRIES:
+            (again if fails[pid] else fresh).append((pid, row))
+    return fresh + again
+
+
 def cmd_run(a):
     sys.path.insert(0, str(ROOT))
+    # Read before judging: if provenance finishes while this run reads, the files it
+    # added meanwhile are not in this run's list, and another start has to pick them up.
+    all_judged = (OUT / "provenance.done").exists()
     # Verdicts come from the provenance rules (docs/provenance-rules.md), re-judged from
     # the cached evidence at every start, so files the provenance step has fetched since
     # the last start are included and any rules change applies at once.
@@ -556,7 +573,6 @@ def cmd_run(a):
              "desc": r["desc"]}
             for r in read_log(OUT / "judged.jsonl") if r.get("verdict") == "accept"]
     log = OUT / "run.jsonl"
-    done = {r["id"] for r in read_log(log)}
     stop = OUT / "STOP"
     day = time.strftime("%Y-%m-%d")
     tally = Counter()
@@ -591,10 +607,7 @@ def cmd_run(a):
     stopped = False
     with ThreadPoolExecutor(max_workers=a.jobs) as pool:
         running = set()
-        for row in todo:
-            pid = hashlib.sha1(f"{row['item']}/{row['file']}".encode()).hexdigest()[:12]
-            if pid in done:
-                continue
+        for pid, row in reading_queue(todo, read_log(log)):
             if stop.exists():
                 print("STOP file found, stopping after the pieces in hand", flush=True)
                 stopped = True
@@ -616,10 +629,12 @@ def cmd_run(a):
         sys.exit(EXIT_STOPPED)
     if a.pages and pages_done >= a.pages:
         return
-    if (OUT / "provenance.done").exists():
+    left = len(reading_queue(todo, read_log(log)))
+    if all_judged and not left:
         print("every accepted file has been read", flush=True)
         sys.exit(EXIT_FINISHED)
-    print("caught up with provenance; more files will come", flush=True)
+    print(f"caught up; {left} failed files to try again" if all_judged
+          else "caught up with provenance; more files may come", flush=True)
 
 
 def main():
