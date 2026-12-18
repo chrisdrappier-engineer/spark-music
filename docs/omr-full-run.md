@@ -582,3 +582,21 @@ tried up to three times. It was restarted on 18 December to read both groups.
 ```bash
 .venv/bin/python -I tools/omr_to_pieces.py --workers 10 && .venv/bin/python -I tools/build_dataset_v4.py data/raw/dataset_v4_early data/dataset_v4_early_summary.json --workers=10
 ```
+
+## The retrain is armed (2026-12-18)
+
+The user chose to wait for the missed files rather than train on the partial set, then
+to start training as soon as the reading ends (about 7 am on 2026-12-19).
+`tools/retrain_v4.sh arm` runs as the user unit `spark-music-retrain-v4.service`:
+
+1. Waits for `spark-music-omr-run.service` to finish (exit 4).
+2. Rebuilds into `data/raw/dataset_v4` and checks it: v3.1 tokens, vocabulary and
+   validation pieces unchanged, and at least as much OMR music as the early build.
+3. Stops the Assistant stack and trains `data/raw/models/v4-50m` with v3_1-50m's
+   settings (d640 × 10 layers, 10 heads, 15,000-step schedule). v3_1-50m had no time
+   limit and stopped by itself after 188 minutes; this run is capped at 270.
+4. Starts the Assistant again, also if training fails or the unit is stopped.
+
+If the dataset isn't ready by 11 am, it doesn't train and says so through ntfy.
+Progress is in `data/raw/retrain_v4.log` and `data/raw/models/v4-50m.out`. Cancel with
+`systemctl --user stop spark-music-retrain-v4.service`. A reboot cancels it too.
