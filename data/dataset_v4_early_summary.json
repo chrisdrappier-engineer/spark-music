@@ -6,182 +6,182 @@
   "notes_per_bar": 17.67
  },
  "omr": {
-  "pieces": 22814,
-  "files": 7195,
-  "tokens": 54937723,
-  "notes_per_bar": 13.73
+  "pieces": 16607,
+  "files": 5144,
+  "tokens": 40477268,
+  "notes_per_bar": 13.54
  },
- "pieces": 36455,
- "tokens": 101351228,
- "omr_share_of_training_samples": 0.556,
+ "pieces": 30248,
+ "tokens": 86890773,
+ "omr_share_of_training_samples": 0.48,
  "omr_by_era": {
   "modern": {
-   "pieces": 12358,
-   "tokens": 29663559
+   "pieces": 8304,
+   "tokens": 19750928
   },
   "romantic": {
-   "pieces": 9273,
-   "tokens": 22844466
+   "pieces": 7260,
+   "tokens": 18508316
   },
   "baroque": {
-   "pieces": 596,
-   "tokens": 1244799
+   "pieces": 553,
+   "tokens": 1175430
   },
   "classical": {
-   "pieces": 379,
-   "tokens": 855775
+   "pieces": 317,
+   "tokens": 742719
   },
   "renaissance": {
-   "pieces": 208,
-   "tokens": 329124
+   "pieces": 173,
+   "tokens": 299875
   }
  },
  "omr_by_family": {
   "solo keyboard": {
-   "pieces": 12995,
-   "tokens": 32041089
+   "pieces": 9517,
+   "tokens": 23804642
   },
   "mixed chamber": {
-   "pieces": 4898,
-   "tokens": 11995291
+   "pieces": 3519,
+   "tokens": 8753496
   },
   "voice(s) + keyboard": {
-   "pieces": 3962,
-   "tokens": 8701724
+   "pieces": 2954,
+   "tokens": 6613130
   },
   "strings": {
-   "pieces": 516,
-   "tokens": 1533937
+   "pieces": 282,
+   "tokens": 739498
   },
   "choir / voices": {
-   "pieces": 396,
-   "tokens": 515750
+   "pieces": 294,
+   "tokens": 422232
   },
   "winds / brass": {
-   "pieces": 47,
-   "tokens": 149932
+   "pieces": 41,
+   "tokens": 144270
   }
  },
  "omr_by_licence": {
   "Public domain in the US (scan), our transcription": {
-   "pieces": 22219,
-   "tokens": 53462405
+   "pieces": 16374,
+   "tokens": 39865378
   },
   "CC BY": {
-   "pieces": 579,
-   "tokens": 1402027
+   "pieces": 221,
+   "tokens": 551053
   },
   "CC0": {
-   "pieces": 16,
-   "tokens": 73291
+   "pieces": 12,
+   "tokens": 60837
   }
  },
  "omr_top_lineups": {
   "piano": {
-   "pieces": 11522,
-   "tokens": 28788716
+   "pieces": 8437,
+   "tokens": 21415289
   },
   "piano+voice": {
-   "pieces": 3172,
-   "tokens": 6586171
+   "pieces": 2399,
+   "tokens": 5048142
   },
   "piano+violin": {
-   "pieces": 1836,
-   "tokens": 4636095
+   "pieces": 1268,
+   "tokens": 3205167
   },
   "organ": {
-   "pieces": 1353,
-   "tokens": 3000082
-  },
-  "piano+violin+cello": {
-   "pieces": 824,
-   "tokens": 2028286
+   "pieces": 1008,
+   "tokens": 2221671
   },
   "piano+cello": {
-   "pieces": 954,
-   "tokens": 2025755
+   "pieces": 741,
+   "tokens": 1660940
   },
-  "piano+violin+viola+cello": {
-   "pieces": 463,
-   "tokens": 1203131
-  },
-  "violin+viola+cello": {
-   "pieces": 318,
-   "tokens": 1095167
+  "piano+violin+cello": {
+   "pieces": 591,
+   "tokens": 1487332
   },
   "piano+flute": {
-   "pieces": 269,
-   "tokens": 756633
+   "pieces": 247,
+   "tokens": 696459
+  },
+  "piano+violin+viola+cello": {
+   "pieces": 233,
+   "tokens": 613485
   },
   "piano+soprano+alto+tenor+bass": {
-   "pieces": 320,
-   "tokens": 747144
+   "pieces": 226,
+   "tokens": 555264
   },
   "piano+soprano+alto+tenor+bass+voice": {
-   "pieces": 102,
-   "tokens": 491757
+   "pieces": 86,
+   "tokens": 445518
+  },
+  "violin+viola+cello": {
+   "pieces": 121,
+   "tokens": 397078
   },
   "soprano+alto+tenor+bass": {
-   "pieces": 212,
-   "tokens": 301820
+   "pieces": 150,
+   "tokens": 237847
   },
   "harp": {
-   "pieces": 130,
-   "tokens": 279792
-  },
-  "organ+soprano+alto+tenor+bass": {
-   "pieces": 120,
-   "tokens": 274856
-  },
-  "organ+voice": {
-   "pieces": 132,
-   "tokens": 274185
-  },
-  "piano+viola": {
-   "pieces": 113,
-   "tokens": 261182
-  },
-  "harpsichord": {
-   "pieces": 120,
-   "tokens": 252291
+   "pieces": 100,
+   "tokens": 223529
   },
   "violin": {
-   "pieces": 119,
-   "tokens": 225074
+   "pieces": 109,
+   "tokens": 202487
   },
-  "voice": {
-   "pieces": 175,
-   "tokens": 189242
+  "organ+voice": {
+   "pieces": 94,
+   "tokens": 193006
   },
-  "piano+oboe": {
-   "pieces": 75,
-   "tokens": 168205
+  "piano+viola": {
+   "pieces": 72,
+   "tokens": 176939
+  },
+  "harpsichord": {
+   "pieces": 72,
+   "tokens": 167682
   },
   "harpsichord+voice": {
-   "pieces": 70,
-   "tokens": 164772
+   "pieces": 69,
+   "tokens": 162644
+  },
+  "voice": {
+   "pieces": 137,
+   "tokens": 161056
+  },
+  "piano+oboe": {
+   "pieces": 59,
+   "tokens": 139376
   },
   "guitar": {
    "pieces": 44,
    "tokens": 132900
   },
-  "organ+soprano+alto+tenor+bass+voice": {
-   "pieces": 31,
-   "tokens": 132684
+  "organ+soprano+alto+tenor+bass": {
+   "pieces": 57,
+   "tokens": 132751
   },
   "violin+cello": {
-   "pieces": 36,
-   "tokens": 125328
+   "pieces": 24,
+   "tokens": 82993
   },
-  "piano+violin+viola": {
-   "pieces": 35,
-   "tokens": 105987
+  "flute": {
+   "pieces": 32,
+   "tokens": 80647
+  },
+  "harpsichord+violin": {
+   "pieces": 26,
+   "tokens": 74317
   }
  },
  "omr_by_composer_token": {
   "(other)": {
-   "pieces": 21777,
-   "tokens": 52294631
+   "pieces": 15570,
+   "tokens": 37834176
   },
   "Josef_Rheinberger": {
    "pieces": 226,
@@ -301,23 +301,24 @@
   }
  },
  "omr_dropped": {
-  "low both_hands": 1351,
-  "duplicate of a kept piece": 786,
-  "low notes": 228,
-  "low poly": 100,
-  "parse: measures": 60,
-  "no era": 30,
-  "low staves": 28,
-  "low notes_per_bar": 25,
+  "composer not verifiably dead before 1931": 6969,
+  "low both_hands": 952,
+  "duplicate of a kept piece": 609,
+  "low notes": 135,
+  "low poly": 76,
+  "parse: measures": 52,
   "shares a melody with validation (whole file)": 24,
-  "ensemble: too few notes": 19,
-  "ensemble: fewer than 2 active parts": 11
+  "low notes_per_bar": 16,
+  "low staves": 15,
+  "ensemble: too few notes": 11,
+  "ensemble: fewer than 2 active parts": 10
  },
  "omr_files_sharing_melody_with_validation": 5,
  "rules": {
   "source_weight": 1.0,
   "duplicate_share": 0.25,
-  "max_overfull": 0.2
+  "max_overfull": 0.2,
+  "composers": "died before 1931"
  },
  "vocab_size": 591
 }

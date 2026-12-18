@@ -7,6 +7,9 @@ v3.1's tokens, vocabulary, splits and weights are copied, not rebuilt, so a mode
 trained on v4 can be compared with v3_1-50m: same token ids, same validation pieces.
 Every OMR piece goes to the training split, after these checks:
 
+  - the composer verifiably died before 1931, the README's rule for every source. The
+    provenance rules alone (edition published before 1931, or openly licensed) are
+    wider; --any-composer builds with everything they accept;
   - the same texture and ensemble rules as every other source (build_dataset_v3.work),
     with up to 20% overfull bars allowed: homr's pages were already checked one by one;
   - validation stays unseen: if any piece of a file shares an 8-bar melody with a
@@ -92,6 +95,9 @@ def main(out_dir, summary_json, *flags):
         if r["composer"] not in who:
             who[r["composer"]] = classify(natural_name(r["composer"]), comps)
         status, detail, qid, died = who[r["composer"]]
+        if status != "safe" and "--any-composer" not in flags:
+            why["composer not verifiably dead before 1931"] += 1
+            continue
         era = (era_of("safe", died) if qid else None) or PERIOD_ERA.get(r["period"])
         if era is None:
             why["no era"] += 1
@@ -175,7 +181,8 @@ def main(out_dir, summary_json, *flags):
         "omr_by_era": table("era"), "omr_by_family": table("family"), "omr_by_licence": table("licence"),
         "omr_top_lineups": table("lineup", 25), "omr_by_composer_token": table("composer", 30),
         "omr_dropped": dict(why.most_common()), "omr_files_sharing_melody_with_validation": len(leaky),
-        "rules": {"source_weight": SOURCE_WEIGHT, "duplicate_share": DUP_SHARE, "max_overfull": 0.2},
+        "rules": {"source_weight": SOURCE_WEIGHT, "duplicate_share": DUP_SHARE, "max_overfull": 0.2,
+                  "composers": "any accepted" if "--any-composer" in flags else "died before 1931"},
         "vocab_size": len(vocab),
     }
     Path(summary_json).write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n")

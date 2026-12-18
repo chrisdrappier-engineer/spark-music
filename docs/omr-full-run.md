@@ -555,21 +555,25 @@ tried up to three times. It was restarted on 18 December to read both groups.
   matches count too, and the whole file is dropped. On validation pieces with 5% of
   notes altered, this catches 94%; the 8-bar test alone caught 70%.
 - **CC BY-SA files** are left out, as `provenance-rules.md` requires.
+- **Composers must have verifiably died before 1931**, the README's rule.
+  `provenance-rules.md` is wider: it goes by publication date and also takes openly
+  licensed editions. Using everything it accepts (`--any-composer`) gave 22,814 pieces
+  and 54.9M tokens. Open question for the user: which rule governs a releasable model?
 
 **Result** (`data/dataset_v4_early_summary.json`), from the files read by 17 December:
 
 | | v3.1 | OMR added |
 |---|---|---|
-| Pieces | 13,641 | 22,814 |
-| Tokens | 46.4M | 54.9M |
-| Notes per bar | 17.7 | 13.7 |
+| Pieces | 13,641 | 16,607 |
+| Tokens | 46.4M | 40.5M |
+| Notes per bar | 17.7 | 13.5 |
 
-- 66,252 of about 131,000 pages were used. 37,828 were dropped for instruments, 20,947
+- Before the composer rule, 66,252 of about 131,000 pages were used. 37,828 were dropped for instruments, 20,947
   for bars that don't fit, 5,377 because homr's staves disagreed.
-- OMR is 56% of training samples at source weight 1.0.
+- OMR is 48% of training samples at source weight 1.0.
 - **It is more data, not denser data.** Within solo keyboard, songs and chamber music,
   notes per bar are about the same as v3.1.
-- **Wrong-note signs** are close to the clean sources in the same era. In romantic
+- **Wrong-note signs**, measured before the composer rule was applied, are close to the clean sources in the same era. In romantic
   music, 90.1% of notes are in the written key (clean sources 89.7%) and 0.83% of chords
   have a semitone clash (0.68%). Baroque is the noisiest: 1.38% against 0.18%.
 
